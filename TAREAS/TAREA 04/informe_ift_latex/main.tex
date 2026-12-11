@@ -1,0 +1,444 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools}
+\usepackage{geometry}
+\geometry{top=2.3cm, bottom=2.3cm, left=2.2cm, right=2.2cm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta,positioning}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+
+% Espaciado cómodo y legible (no compacto)
+\setstretch{1.15}
+\setlength{\parskip}{0.6em}
+\setlength{\parindent}{0pt}
+\setlist{topsep=2pt, itemsep=4pt}
+
+% Colores institucionales UNSAAC y de presentación
+\definecolor{unsaacred}{RGB}{140, 29, 34}
+\definecolor{darkblue}{RGB}{20, 50, 110}
+\definecolor{lightgraybg}{RGB}{248, 249, 250}
+\definecolor{bordergray}{RGB}{215, 220, 225}
+\definecolor{boxgreen}{RGB}{236, 248, 238}
+\definecolor{boxgreenborder}{RGB}{46, 125, 50}
+\definecolor{boxyellow}{RGB}{255, 250, 230}
+\definecolor{boxyellowborder}{RGB}{230, 140, 0}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    citecolor=unsaacred,
+    urlcolor=darkblue
+}
+
+% Encabezados y pies de página
+\pagestyle{fancy}
+\setlength{\headheight}{16pt}
+\fancyhf{}
+\lhead{\textcolor{darkblue}{\textbf{UNSAAC}} \small| Visión Computacional}
+\rhead{\small Tarea 04: Algoritmo IFT}
+\cfoot{\small Página \thepage}
+
+% Cajas de contenido estilizadas y amplias
+\tcbset{
+    boxBase/.style={
+        sharp corners,
+        boxrule=1.2pt,
+        breakable,
+        enhanced,
+        fonttitle=\bfseries\large,
+        before skip=10pt,
+        after skip=12pt
+    },
+    ideaBox/.style={
+        boxBase,
+        colback=blue!3!white,
+        colframe=darkblue,
+        coltitle=white,
+        attach boxed title to top left={yshift=-2.5mm,xshift=5mm},
+        boxed title style={sharp corners, colback=darkblue}
+    },
+    ejemploBox/.style={
+        boxBase,
+        colback=boxgreen,
+        colframe=boxgreenborder,
+        coltitle=white,
+        attach boxed title to top left={yshift=-2.5mm,xshift=5mm},
+        boxed title style={sharp corners, colback=boxgreenborder}
+    },
+    docenteBox/.style={
+        boxBase,
+        colback=boxyellow,
+        colframe=boxyellowborder,
+        coltitle=white,
+        attach boxed title to top left={yshift=-2.5mm,xshift=5mm},
+        boxed title style={sharp corners, colback=boxyellowborder}
+    },
+    algoritmoBox/.style={
+        boxBase,
+        colback=lightgraybg,
+        colframe=unsaacred,
+        coltitle=white,
+        attach boxed title to top left={yshift=-2.5mm,xshift=5mm},
+        boxed title style={sharp corners, colback=unsaacred}
+    }
+}
+
+\begin{document}
+
+% ==================== ENCABEZADO INSTITUCIONAL ====================
+\begin{minipage}[c]{0.16\textwidth}
+    \includegraphics[width=\linewidth]{escudo.png}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.81\textwidth}
+    {\large\textbf{UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO}}\\[0.15cm]
+    {\normalsize\textbf{Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica}}\\[0.1cm]
+    {\small\textbf{Escuela Profesional de Ingeniería Informática y de Sistemas}}\\[0.25cm]
+    {\large\textbf{CURSO: VISIÓN COMPUTACIONAL}}\\[0.1cm]
+    {\textbf{DOCENTE:} Ing. Hans Harley Ccacyahuillca Bejar}
+\end{minipage}
+
+\vspace{0.3cm}
+\hrule height 1.8pt color unsaacred
+\vspace{0.4cm}
+
+\begin{center}
+    {\LARGE\bfseries\textcolor{darkblue}{TAREA 04: SEGMENTACIÓN DE IMÁGENES}}\\[0.25cm]
+    {\Large\bfseries Algoritmo IFT (\textit{Image Foresting Transform})}\\[0.15cm]
+    {\normalsize\textbf{Transformada de Bosques de Imagen: Fundamento, Algoritmo y Aplicación Práctica}}
+\end{center}
+
+\vspace{0.2cm}
+
+\begin{tcolorbox}[colback=gray!8!white, colframe=bordergray, boxrule=0.8pt, sharp corners]
+    \centering
+    \textbf{Estudiante:} Noe Franklin Choquenaira Quispe \quad | \quad 
+    \textbf{Código:} 133962 \quad | \quad 
+    \textbf{Tema Asignado:} N° 7 -- Algoritmo IFT
+\end{tcolorbox}
+
+\vspace{0.3cm}
+
+% ==================== SECCIÓN 1 ====================
+\section{¿Qué es el Algoritmo IFT y cuál es su Intuición?}
+
+El algoritmo \textbf{IFT} (\textit{Image Foresting Transform} o \textbf{Transformada de Bosques de Imagen}), propuesto por Alexandre X. Falcão, Jorge Stolfi y Roberto de Alencar Lotufo (UNICAMP, 2004), es un marco matemático y algorítmico general para procesar y segmentar imágenes digitales mediante la teoría de grafos.
+
+\begin{tcolorbox}[ideaBox, title=La Analogía Intuitiva: Frentes de Crecimiento Compitiendo]
+Imagine que en un terreno seco colocamos varios puntos de ignición controlada o fuentes de agua coloreada (las \textbf{semillas}):
+\begin{itemize}
+    \item Unas semillas representan al \textbf{Objeto} (tinte rojo).
+    \item Otras semillas representan al \textbf{Fondo} (tinte azul).
+\end{itemize}
+El frente de cada semilla avanza píxel a píxel a través del terreno. La ``resistencia'' o dificultad de propagación entre píxeles vecinos viene dada por el cambio brusco de color (el \textbf{gradiente}). 
+
+Las semillas compiten vorazmente: cada píxel de la imagen es conquistado por aquella semilla que le ofrezca el camino de menor costo. Cuando dos frentes de distinto color se encuentran, se detienen, formándose con extrema precisión la \textbf{frontera de segmentación}.
+\end{tcolorbox}
+
+\subsection{Doble Naturaleza: Grafos y Crecimiento de Región}
+El algoritmo IFT responde exactamente a las dos temáticas de la Tarea 04:
+\begin{enumerate}
+    \item \textbf{Basado en Grafos:} La imagen completa es vista como una red matemática $G = (V, A)$, donde el resultado es un \textbf{Bosque de Caminos Óptimos} (\textit{Optimum-Path Forest}).
+    \item \textbf{Crecimiento de Regiones (*Region Growing*):} Es una versión óptima y simultánea de crecimiento de regiones guiada por una cola de prioridad, eliminando los clásicos defectos de fuga en bordes débiles o dependencia del orden de visita.
+\end{enumerate}
+
+\subsection{Poder de Unificación}
+La gran virtud de IFT es que \textbf{unifica algoritmos que antes se consideraban independientes}:
+\begin{itemize}
+    \item \textbf{Watershed (Cuenca Hidrográfica):} IFT con función de costo minimax ($f_{\max}$).
+    \item \textbf{Transformadas de Distancia y Dijkstra:} IFT con función de costo suma acumulada ($f_{\text{sum}}$).
+    \item \textbf{Contornos Activos Interactivos (*Live Wire*):} Búsqueda de caminos óptimos en tiempo real.
+\end{itemize}
+
+\newpage
+
+% ==================== SECCIÓN 2 ====================
+\section{Modelado Matemático y los Tres Mapas de Salida}
+
+\subsection{Definición Formal del Grafo de la Imagen}
+Sea $I$ una imagen digital 2D:
+\begin{itemize}
+    \item \textbf{Vértices ($V$):} El conjunto de todos los píxeles de la imagen, $p = (x, y) \in V$.
+    \item \textbf{Aristas ($A$):} Relación de adyacencia espacial entre píxeles contiguos, comúnmente la \textbf{4-vecindad} ($N_4$) o la \textbf{8-vecindad} ($N_8$).
+    \item \textbf{Peso de Aristas $w(p, q)$:} Mide el costo local de pasar del píxel $p$ al vecino $q$. En segmentación, representa la diferencia o gradiente de intensidad:
+    \begin{equation}
+        w(p, q) = |I(p) - I(q)| \quad \text{o} \quad w(p, q) = \|\nabla I(q)\|
+    \end{equation}
+    Si la zona es plana y homogénea, $w(p, q)$ es cercano a 0; si hay un contorno o borde, $w(p, q)$ es elevado.
+    \item \textbf{Semillas ($S \subset V$):} Conjunto de píxeles marcados inicialmente con etiquetas conocidas (por ejemplo, semillas de objeto y semillas de fondo).
+\end{itemize}
+
+\subsection{Función de Costo de Camino $f(\pi)$}
+Un camino $\pi$ es una secuencia de píxeles adyacentes desde una semilla hasta un píxel destino: $\pi = \langle s, \dots, p, q \rangle$. Para segmentación tipo Watershed se utiliza la \textbf{función de costo máximo} ($f_{\max}$):
+\begin{equation}
+    f_{\max}(\pi \cdot \langle p, q \rangle) = \max\Big( f_{\max}(\pi), \, w(p, q) \Big)
+\end{equation}
+Esta función evalúa la mayor arista encontrada en el trayecto. El algoritmo busca el camino cuyo ``peor obstáculo'' sea el mínimo posible (camino \textit{minimax}).
+
+\subsection{Los Tres Mapas Fundamentales de Salida}
+El IFT genera simultáneamente tres matrices bidimensionales con las mismas dimensiones que la imagen original:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|c|p{4.2cm}|p{8.8cm}|}
+\hline
+\rowcolor{darkblue!15}
+\textbf{Mapa} & \textbf{Nombre y Dominio} & \textbf{Significado e Interpretación Práctica} \\
+\hline
+\textbf{$C(p)$} & \textbf{Mapa de Costos} \newline $C: V \to \mathbb{R}^+$ & Almacena el costo del camino óptimo desde el conjunto de semillas $S$ hasta el píxel $p$. Indica la resistencia mínima para alcanzar dicho píxel. \\
+\hline
+\textbf{$P(p)$} & \textbf{Mapa de Predecesores} \newline $P: V \to V \cup \{\text{nil}\}$ & Contiene el píxel padre desde el cual $p$ fue conquistado. Todos los punteros juntos dibujan los árboles del \textbf{Bosque de Caminos Óptimos}. \\
+\hline
+\textbf{$L(p)$} & \textbf{Mapa de Etiquetas} \newline $L: V \to \{1, 2, \dots, K\}$ & Almacena la etiqueta de la semilla original de la cual desciende $p$. \textbf{¡Esta matriz es directamente la imagen segmentada!} \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.4cm}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.9, thick]
+    % Árbol 1 (Objeto - Rojo)
+    \node[circle, draw=unsaacred, fill=red!15, very thick, inner sep=4pt] (s1) at (0, 1.2) {Semilla $s_1$};
+    \node[circle, draw=unsaacred, fill=red!10, inner sep=3.5pt] (u) at (3, 2.0) {Píxel $u$};
+    \node[circle, draw=unsaacred, fill=red!10, inner sep=3.5pt] (v) at (3, 0.4) {Píxel $v$};
+    \node[circle, draw=unsaacred, fill=red!10, inner sep=3.5pt] (w) at (6, 1.2) {Píxel $p$};
+
+    \draw[->, unsaacred, line width=1.4pt] (s1) -- (u) node[midway, above, sloped, font=\small] {$P(u)=s_1$};
+    \draw[->, unsaacred, line width=1.4pt] (s1) -- (v) node[midway, below, sloped, font=\small] {$P(v)=s_1$};
+    \draw[->, unsaacred, line width=1.4pt] (u) -- (w) node[midway, above, sloped, font=\small] {$P(p)=u$};
+
+    % Árbol 2 (Fondo - Azul)
+    \node[circle, draw=darkblue, fill=blue!15, very thick, inner sep=4pt] (s2) at (11, 1.2) {Semilla $s_2$};
+    \node[circle, draw=darkblue, fill=blue!10, inner sep=3.5pt] (q) at (8, 1.2) {Píxel $q$};
+
+    \draw[->, darkblue, line width=1.4pt] (s2) -- (q) node[midway, above, sloped, font=\small] {$P(q)=s_2$};
+
+    % Frontera
+    \draw[dashed, red!60!black, line width=2pt] (7.0, 2.6) -- (7.0, -0.2) 
+        node[below, font=\bfseries] {Frontera de Segmentación ($L(p) \neq L(q)$)};
+\end{tikzpicture}
+\end{center}
+
+\newpage
+
+% ==================== SECCIÓN 3 ====================
+\section{Algoritmo y Pseudocódigo Formal}
+
+El algoritmo se implementa mediante una \textbf{Cola de Prioridad ($Q$)} ordenada de menor a mayor costo $C$.
+
+\begin{tcolorbox}[algoritmoBox, title=Pseudocódigo Formal: Image Foresting Transform (IFT)]
+\textbf{Entrada:}
+\begin{itemize}[noitemsep]
+    \item Grafo $G = (V, A)$ y pesos locales $w(p, q) = |I(p) - I(q)|$.
+    \item Conjunto de semillas $S \subset V$ con etiquetas $\lambda(s) \in \{1, 2, \dots, K\}$.
+\end{itemize}
+\textbf{Salida:} Matrices de Costos $C$, Predecesores $P$ y Etiquetas de Segmentación $L$.
+
+\vspace{0.3cm}
+\hrule
+\vspace{0.3cm}
+
+\textbf{1. FASE DE INICIALIZACIÓN:}
+\begin{enumerate}[noitemsep]
+    \item Para cada píxel $v \in V$:
+    \begin{itemize}[noitemsep]
+        \item $C(v) \leftarrow +\infty$
+        \item $P(v) \leftarrow \text{nil}$
+        \item $L(v) \leftarrow 0$
+    \end{itemize}
+    \item Inicializar la cola de prioridad vacía $Q \leftarrow \emptyset$.
+    \item Para cada semilla $s \in S$:
+    \begin{itemize}[noitemsep]
+        \item $C(s) \leftarrow 0$
+        \item $L(s) \leftarrow \lambda(s)$
+        \item $P(s) \leftarrow s$
+        \item Insertar $s$ en $Q$ con costo prioritario $0$.
+    \end{itemize}
+\end{enumerate}
+
+\vspace{0.2cm}
+\textbf{2. FASE DE PROPAGACIÓN COMPETITIVA VORAZ:}
+\begin{enumerate}[resume, noitemsep]
+    \item Mientras $Q$ no esté vacía:
+    \begin{enumerate}[noitemsep]
+        \item Extraer de $Q$ el píxel $p$ que posea el menor costo $C(p)$.
+        \item Para cada píxel vecino $q \in N(p)$ tal que $(p, q) \in A$:
+        \begin{itemize}[noitemsep]
+            \item Calcular el costo candidato del camino a través de $p$:
+            $$c' \leftarrow \max\Big( C(p), \, w(p, q) \Big)$$
+            \item Si $c' < C(q)$ entonces \textbf{(¡se encontró un camino más óptimo!)}:
+            \begin{itemize}[noitemsep]
+                \item Si $C(q) \neq +\infty$, actualizar la posición de $q$ en $Q$ con el nuevo costo $c'$.
+                \item Si $C(q) = +\infty$, insertar $q$ en la cola $Q$ con costo $c'$.
+                \item $C(q) \leftarrow c'$
+                \item $L(q) \leftarrow L(p)$ \quad \textit{(El vecino hereda la etiqueta del árbol de $p$)}
+                \item $P(q) \leftarrow p$ \quad \textit{($p$ pasa a ser el padre de $q$)}
+            \end{itemize}
+        \end{itemize}
+    \end{enumerate}
+    \item Retornar las matrices $(C, P, L)$.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection{Complejidad Temporal Lineal $O(N)$ con la Cola de Dial}
+\begin{itemize}
+    \item Con un montículo ordinario (\textit{binary heap}), la complejidad es $O(N \log N)$.
+    \item Sin embargo, como las diferencias de intensidad en imágenes digitales son enteros acotados ($w \in [0, 255]$), se utiliza la \textbf{Cola Circular de Dial} (\textit{Dial's Bucket Queue}), reduciendo las operaciones de inserción y extracción a tiempo constante $O(1)$.
+    \item Resultado final: **El algoritmo IFT opera en tiempo lineal $O(N)$**, donde $N$ es la cantidad de píxeles, siendo óptimo para imágenes masivas en tiempo real.
+\end{itemize}
+
+\newpage
+
+% ==================== SECCIÓN 4 ====================
+\section{Ejemplo Numérico Práctico Paso a Paso (Matriz 3$\times$3)}
+
+Este ejemplo está diseñado con valores claros para que pueda reproducirse a mano de forma impecable en la entrega.
+
+\subsection{Definición del Problema}
+Sea la imagen $I$ de $3 \times 3$ con conectividad de 4-vecinos ($N_4$):
+\begin{equation}
+I = \begin{bmatrix}
+90 & 85 & 40 \\
+80 & 50 & 20 \\
+30 & 20 & 10
+\end{bmatrix}
+\end{equation}
+
+\textbf{Semillas definidas:}
+\begin{itemize}
+    \item \textbf{Semilla 1 (Objeto):} Píxel $(0, 0)$ con valor $90$, etiqueta $L=1$, costo inicial $C(0,0)=0$.
+    \item \textbf{Semilla 2 (Fondo):} Píxel $(2, 2)$ con valor $10$, etiqueta $L=2$, costo inicial $C(2,2)=0$.
+\end{itemize}
+
+\subsection{Evolución Detallada de las Iteraciones}
+
+\begin{tcolorbox}[ejemploBox, title=Traza Paso a Paso de la Cola de Prioridad $Q$]
+\begin{enumerate}
+    \item \textbf{Estado Inicial:} $Q = \{ ((0,0), 0), ((2,2), 0) \}$. Todos los demás píxeles tienen $C = \infty$.
+    
+    \item \textbf{Paso 1: Se extrae $(0, 0)$ con Costo $0$ (Etiqueta 1 - Objeto)}
+    \begin{itemize}
+        \item Vecino derecho $(0, 1)$ ($I=85$): $w = |90 - 85| = 5$. Costo candidato: $\max(0, 5) = 5 < \infty$. \\
+        $\implies C(0,1) \gets 5, \quad L(0,1) \gets 1, \quad P(0,1) \gets (0,0)$. Entra a $Q$.
+        \item Vecino inferior $(1, 0)$ ($I=80$): $w = |90 - 80| = 10$. Costo candidato: $\max(0, 10) = 10 < \infty$. \\
+        $\implies C(1,0) \gets 10, \quad L(1,0) \gets 1, \quad P(1,0) \gets (0,0)$. Entra a $Q$.
+    \end{itemize}
+
+    \item \textbf{Paso 2: Se extrae $(2, 2)$ con Costo $0$ (Etiqueta 2 - Fondo)}
+    \begin{itemize}
+        \item Vecino superior $(1, 2)$ ($I=20$): $w = |10 - 20| = 10$. Costo candidato: $\max(0, 10) = 10 < \infty$. \\
+        $\implies C(1,2) \gets 10, \quad L(1,2) \gets 2, \quad P(1,2) \gets (2,2)$. Entra a $Q$.
+        \item Vecino izquierdo $(2, 1)$ ($I=20$): $w = |10 - 20| = 10$. Costo candidato: $\max(0, 10) = 10 < \infty$. \\
+        $\implies C(2,1) \gets 10, \quad L(2,1) \gets 2, \quad P(2,1) \gets (2,2)$. Entra a $Q$.
+    \end{itemize}
+
+    \item \textbf{Paso 3: Se extrae $(0, 1)$ con Costo $5$ (Etiqueta 1)}
+    \begin{itemize}
+        \item Vecino $(0, 2)$ ($I=40$): $w = |85 - 40| = 45$. Costo candidato: $\max(5, 45) = 45$. \\
+        $\implies C(0,2) \gets 45, \quad L(0,2) \gets 1, \quad P(0,2) \gets (0,1)$. Entra a $Q$.
+        \item Vecino $(1, 1)$ ($I=50$): $w = |85 - 50| = 35$. Costo candidato: $\max(5, 35) = 35$. \\
+        $\implies C(1,1) \gets 35, \quad L(1,1) \gets 1, \quad P(1,1) \gets (0,1)$. Entra a $Q$.
+    \end{itemize}
+
+    \item \textbf{Paso 4: Se extrae $(1, 0)$ con Costo $10$ (Etiqueta 1)}
+    \begin{itemize}
+        \item Vecino $(1, 1)$ ($I=50$): $w = |80 - 50| = 30$. Costo candidato: $\max(10, 30) = 30$. \\
+        Como $30 < C(1,1) = 35$, \textbf{¡mejora el costo!}: $C(1,1) \gets 30, \quad P(1,1) \gets (1,0)$.
+        \item Vecino $(2, 0)$ ($I=30$): $w = |80 - 30| = 50 \implies C(2,0) \gets 50, \quad L(2,0) \gets 1$.
+    \end{itemize}
+
+    \item \textbf{Paso 5: Se extrae $(1, 2)$ con Costo $10$ (Etiqueta 2 - Fondo)}
+    \begin{itemize}
+        \item Vecino $(0, 2)$ ($I=40$): $w = |20 - 40| = 20$. Costo candidato: $\max(10, 20) = 20$. \\
+        Como $20 < C(0,2) = 45$, \textbf{¡la Semilla 2 arrebata el píxel $(0,2)$ a la Semilla 1!}: \\
+        $\implies C(0,2) \gets 20, \quad L(0,2) \gets 2, \quad P(0,2) \gets (1,2)$.
+    \end{itemize}
+
+    \item \textbf{Paso 6: Se extrae $(2, 1)$ con Costo $10$ (Etiqueta 2 - Fondo)}
+    \begin{itemize}
+        \item Vecino $(2, 0)$ ($I=30$): $w = |20 - 30| = 10$. Costo candidato: $\max(10, 10) = 10$. \\
+        Como $10 < C(2,0) = 50$, \textbf{¡la Semilla 2 también arrebata el píxel $(2,0)$!}: \\
+        $\implies C(2,0) \gets 10, \quad L(2,0) \gets 2, \quad P(2,0) \gets (2,1)$.
+    \end{itemize}
+
+    \item \textbf{Pasos 7 a 9:} Se extraen los píxeles restantes sin que ocurran nuevas mejoras.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection{Matrices Finales de Salida}
+\begin{equation}
+\text{Costo Acumulado } C = \begin{bmatrix}
+0 & 5 & 20 \\
+10 & 30 & 10 \\
+10 & 10 & 0
+\end{bmatrix}, \qquad
+\text{\textbf{Segmentación Final }} L = \begin{bmatrix}
+\mathbf{1} & \mathbf{1} & 2 \\
+\mathbf{1} & \mathbf{1} & 2 \\
+2 & 2 & 2
+\end{bmatrix}
+\end{equation}
+
+\vspace{0.2cm}
+\begin{equation}
+\text{Árboles de Predecesores } P = \begin{bmatrix}
+(0,0) & (0,0) & (1,2) \\
+(0,0) & (1,0) & (2,2) \\
+(2,1) & (2,2) & (2,2)
+\end{bmatrix}
+\end{equation}
+
+\textbf{Resultado de la Segmentación:}
+\begin{itemize}
+    \item \textbf{Región Objeto (Etiqueta 1):} Formada por los 4 píxeles $\{(0,0), (0,1), (1,0), (1,1)\}$ con intensidades altas $\{90, 85, 80, 50\}$.
+    \item \textbf{Región Fondo (Etiqueta 2):} Formada por los 5 píxeles $\{(0,2), (1,2), (2,0), (2,1), (2,2)\}$ con intensidades bajas $\{40, 20, 30, 20, 10\}$.
+\end{itemize}
+La frontera se fijó con total exactitud donde la diferencia de gradiente fue más pronunciada.
+
+% ==================== SECCIÓN 5 ====================
+\section{Guía de Explicación Rápida para el Docente y Compañeros}
+
+Si el docente o tus compañeros te piden explicar el algoritmo en 2 minutos en la pizarra o durante la revisión, utiliza estos 4 puntos clave:
+
+\begin{tcolorbox}[docenteBox, title=Guion Clave para Explicar en 2 Minutos]
+\begin{enumerate}
+    \item \textbf{¿Qué es?}\\
+    ``Es un marco unificador de segmentación sobre grafos propuesto por Falcão en 2004. Generaliza el algoritmo de Dijkstra para múltiples semillas simultáneas.''
+    \item \textbf{¿Por qué es Crecimiento de Regiones y Basado en Grafos?}\\
+    ``Es basado en grafos porque modela la imagen como una red $G=(V,A)$ y halla un Bosque de Caminos Óptimos. Y es crecimiento de regiones porque las semillas crecen compitiendo por costo mediante una cola de prioridad.''
+    \item \textbf{¿Qué produce como resultado?}\\
+    ``Genera 3 matrices: la de Costos $C$, la de Predecesores $P$ que guarda los árboles, y la de Etiquetas $L$, que es directamente la segmentación final.''
+    \item \textbf{¿Cuál es su gran ventaja competitiva?}\\
+    ``Que si usamos la Cola de Dial, corre en tiempo lineal $O(N)$, siendo mucho más rápido que métodos como Graph Cuts y libre de fugas de frontera.''
+\end{enumerate}
+\end{tcolorbox}
+
+% ==================== SECCIÓN 6 ====================
+\section{Simulación Computacional}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\textwidth]{ift_segmentation_results.png}
+    \caption{Validación experimental del algoritmo IFT en Python: (1) Imagen original con semillas de objeto (rojo) y fondo (azul); (2) Mapa de magnitud del gradiente; (3) Mapa de Costos resultante $C(p)$; (4) Mapa de Segmentación final $L(p)$.}
+\end{figure}
+
+% ==================== REFERENCIAS ====================
+\section*{Referencias Bibliográficas}
+\begin{enumerate}[label={[\arabic*]}]
+    \item Falcão, A. X., Stolfi, J., \& de Alencar Lotufo, R. (2004). \textit{The image foresting transform: Theory, algorithms, and applications}. IEEE Transactions on Pattern Analysis and Machine Intelligence, 26(1), 19-29.
+    \item Ciesielski, K. C., Falcão, A. X., \& Miranda, P. A. (2012). \textit{Path-value functions for which the image foresting transform algorithm is correct}. Journal of Mathematical Imaging and Vision, 43(3), 292-304.
+\end{enumerate}
+
+\end{document}
