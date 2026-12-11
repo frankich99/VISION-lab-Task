@@ -1,0 +1,186 @@
+\section{Metodología}
+
+\subsection{Ficha de la práctica}
+
+\begin{table}[H]
+\centering
+\caption{Datos generales del Laboratorio 09}
+\label{tab:ficha}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Campo} & \textbf{Detalle} \\
+\midrule
+Universidad & Universidad Nacional de San Antonio Abad del Cusco \\
+Facultad & Ingeniería Eléctrica, Electrónica, Informática y Mecánica \\
+Escuela & Ingeniería Informática y de Sistemas \\
+Asignatura & Visión por Computador (2026-II) \\
+Docente & Mg. Hans Harley Ccacyahuillca Bejar \\
+Estudiante & Noe Franklin Choquenaira Quispe \\
+Código & 133962 \\
+Práctica & Laboratorio 09 — Detección de Objetos con YOLOv8 \\
+Datasets & \code{YOLOimages_eye_mouth}, \code{urbanview}, \code{street_test}, \code{traffic_test}, \code{testface} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Entorno de ejecución}
+
+Las prácticas se ejecutaron con Python 3.12.8, PyTorch 2.7.1+cu118 y Ultralytics 8.4.190. El entrenamiento y la inferencia se realizaron en una GPU NVIDIA GeForce GTX 1650 de 4 GB. Los cuadernos también son compatibles con Google Colab; en ese caso se activa la GPU desde \emph{Entorno de ejecución} y se suben los archivos de \code{MATERIAL/}.
+
+\begin{table}[H]
+\centering
+\caption{Entorno y herramientas utilizadas}
+\label{tab:entorno}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Elemento} & \textbf{Detalle} \\
+\midrule
+Lenguaje & Python 3.12.8 \\
+Framework & PyTorch 2.7.1+cu118 \\
+Librería de detección & Ultralytics 8.4.190 \\
+Modelo base & YOLOv8s (\code{yolov8s.pt}) \\
+GPU & NVIDIA GeForce GTX 1650, 4 GB \\
+Dataset & \code{YOLOimages_eye_mouth.zip} (198 imágenes) \\
+Entrada 09.01 & \code{urbanview.jpg}, \code{street_test.jpg}, \code{traffic_test.mp4} \\
+Entrada 09.02 & \code{testface.png} (prueba externa) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Práctica 09.01: inferencia con pesos preentrenados}
+
+\subsubsection*{Diseño}
+
+Se cargó \code{yolov8s.pt}, entrenado sobre las 80 clases de COCO, y se ejecutó únicamente \code{model.predict()}. No se llamó a \code{model.train()}, no se congelaron capas y no se modificó ningún peso. La configuración fue: confianza $0.25$, IoU de NMS $0.45$, tamaño de inferencia $640$ y dispositivo GPU cuando estaba disponible.
+
+\subsubsection*{Entradas}
+
+\begin{itemize}
+    \item \code{urbanview.jpg}: escena urbana de $880 \times 587$ píxeles con personas, autos, un perro y vegetación.
+    \item \code{street_test.jpg}: escena urbana de $810 \times 1080$ píxeles con un bus y varias personas.
+    \item \code{traffic_test.mp4}: video de $768 \times 432$ píxeles, 12 fps y 647 frames, con tráfico vehicular y peatones.
+\end{itemize}
+
+\subsubsection*{Procesamiento del video}
+
+El video se procesó en streaming para no cargar los 647 frames en memoria. Por cada frame se obtuvo la predicción, se dibujaron las cajas con \code{result.plot()} y se escribió el frame anotado en un nuevo MP4. Además, se acumularon las detecciones por clase y por frame para construir la línea de tiempo y la tabla de frecuencias.
+
+\subsection{Práctica 09.02: detector de mascarillas}
+
+\subsubsection*{Carga y validación del dataset}
+
+Se extrajo \code{YOLOimages_eye_mouth.zip} y se validó que existieran 198 imágenes JPG de $256 \times 256$. Se descartó la carpeta \code{__MACOSX} generada por el ZIP. Cada nombre se descompuso en persona (\code{FM000xxx}) y número de foto (\code{nn}).
+
+\subsubsection*{Anotaciones}
+
+Se generó el archivo \code{anotaciones_mascarilla.csv} con 99 filas, una por cada imagen con mascarilla (33 personas $\times$ 3 fotos). Todas las filas usan la caja fija del enunciado y la clase 0. Se verificó que no hubiera archivos duplicados ni personas faltantes.
+
+\subsubsection*{Labels YOLO}
+
+Para cada fila del CSV se escribió un archivo \code{<nombre>.txt} en \code{labels/} con una sola línea:
+\begin{center}
+\code{0 0.500000 0.656250 0.609375 0.453125}
+\end{center}
+Las imágenes sin mascarilla no generan archivo de label; se conservan como fondos negativos para que el modelo aprenda a no detectar mascarillas donde no las hay.
+
+\subsubsection*{Partición de datos}
+
+Se ordenaron los 198 nombres y se asignaron los primeros 125 a entrenamiento, los siguientes 14 a validación y los últimos 59 a prueba. La Tabla~\ref{tab:split} muestra la composición. La imagen \code{FM000155_04.jpg} quedó en el conjunto de prueba, como exige el enunciado.
+
+\begin{table}[H]
+\centering
+\caption{Participación del dataset de mascarillas}
+\label{tab:split}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Subconjunto} & \textbf{Imágenes} & \textbf{Con mascarilla} & \textbf{Sin mascarilla} & \textbf{Rango} \\
+\midrule
+Entrenamiento & 125 & 62 & 63 & \code{FM000008_01} -- \code{FM000132_05} \\
+Validación    & 14  & 7  & 7  & \code{FM000132_06} -- \code{FM000145_01} \\
+Prueba        & 59  & 30 & 29 & \code{FM000145_02} -- \code{FM000164_06} \\
+\midrule
+Total         & 198 & 99 & 99 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Archivo \code{data.yaml}}
+
+Se definió un YAML con ruta absoluta, subcarpetas de imágenes y una única clase:
+\begin{lstlisting}[language=Python,caption={Archivo \code{data.yaml} del detector de mascarillas.},label={lst:yaml}]
+path: .../PYTHON/runs_lab09_02/data
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: mascarilla
+\end{lstlisting}
+
+\subsubsection*{Entrenamiento}
+
+Se partió de \code{yolov8s.pt} y se ajustó con las 125 imágenes de entrenamiento. La configuración se resume en la Tabla~\ref{tab:train}. Se usó el optimizador automático de Ultralytics, semilla 0, entrenamiento determinista y caché en RAM.
+
+\begin{table}[H]
+\centering
+\caption{Hiperparámetros del entrenamiento}
+\label{tab:train}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Valor} \\
+\midrule
+Modelo base & \code{yolov8s.pt} (COCO) \\
+Épocas & 10 (recomendado; 100 en el enunciado) \\
+Batch & 8 \\
+Tamaño de imagen & $256 \times 256$ \\
+Optimizador & Auto (AdamW en la ejecución) \\
+Semilla & 0 \\
+Caché & RAM \\
+GPU & GTX 1650 (4 GB) \\
+Tiempo de entrenamiento & 50.8 s (10 épocas) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Evaluación}
+
+El modelo se evaluó con \code{model.val(split="test", iou=0.5)} sobre las 59 imágenes de prueba. Se reportan Precision, Recall, mAP@50 y mAP@50-95. También se generaron la curva Precision-Recall, la matriz de confusión y las predicciones sobre \code{FM000155_04.jpg} y \code{testface.png}.
+
+\subsection{Estructura del proyecto}
+
+La organización de archivos sigue la estructura solicitada:
+
+\begin{lstlisting}[language=bash,caption={Estructura de carpetas de la entrega.},label={lst:estructura}]
+UND3/
+|-- COLAB/
+|   |-- P09_133962_9.01_PesosPreentrenados.ipynb
+|   `-- P09_133962_9.02_MaskDetection.ipynb
+|-- LATEX/
+|   |-- main.tex
+|   |-- main.pdf
+|   |-- img/
+|   `-- secciones/
+|-- PYTHON/
+|   |-- p09_01_pretrained_inference.py
+|   |-- p09_02_mask_detection.py
+|   |-- make_report_figures.py
+|   |-- build_notebooks.py
+|   |-- run_notebooks.py
+|   |-- requirements.txt
+|   `-- runs_lab09_01/ y runs_lab09_02/
+`-- MATERIAL/
+    |-- YOLOimages_eye_mouth.zip
+    |-- YOLObb_eye_mouth.csv
+    |-- urbanview.jpg, street_test.jpg, testface.png
+    `-- traffic_test.mp4, tracking_example.mp4
+\end{lstlisting}
+
+\subsection{Reproducibilidad}
+
+Los cuadernos de \code{COLAB/} contienen las celdas ejecutadas y sus salidas. Los scripts de \code{PYTHON/} permiten reproducir el pipeline desde la terminal:
+
+\begin{lstlisting}[language=bash,caption={Comandos principales de reproducción.},label={lst:comandos}]
+python PYTHON/p09_01_pretrained_inference.py
+python PYTHON/p09_02_mask_detection.py --epochs 10
+python PYTHON/p09_02_mask_detection.py --epochs 100   # version literal
+python PYTHON/make_report_figures.py
+\end{lstlisting}

@@ -1,0 +1,108 @@
+\section{Resultados de la práctica 09.01}
+
+\subsection{Ejercicio 1: detección en imágenes externas}
+
+Se ejecutó \code{yolov8s.pt} sobre las dos imágenes externas sin ningún entrenamiento. La Tabla~\ref{tab:img901} resume las detecciones y la Figura~\ref{fig:img901} muestra las cajas obtenidas.
+
+\begin{table}[H]
+\centering
+\caption{Detecciones con pesos preentrenados en las imágenes externas}
+\label{tab:img901}
+\begin{tabularx}{\textwidth}{@{}lccX@{}}
+\toprule
+\textbf{Imagen} & \textbf{Resolución} & \textbf{Detecciones} & \textbf{Clases detectadas (conteo)} \\
+\midrule
+\code{urbanview.jpg} & $880 \times 587$ & 13 & auto (9), persona (1), perro (1), camión (1), planta (1) \\
+\code{street_test.jpg} & $810 \times 1080$ & 5 & persona (4), bus (1) \\
+\midrule
+Total & --- & 18 & 6 clases distintas \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{09_01_urbanview_pred.jpg}
+    \caption{Detecciones sobre \code{urbanview.jpg} con YOLOv8s preentrenado en COCO. No hubo entrenamiento.}
+    \label{fig:img901}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.74\textwidth]{09_01_street_test_pred.jpg}
+    \caption{Detecciones sobre \code{street_test.jpg}. Se reconocen un bus y cuatro personas.}
+    \label{fig:street901}
+\end{figure}
+
+Los resultados muestran que el modelo reconoce correctamente las clases genéricas. En \code{urbanview.jpg} la persona y el perro tienen confianzas altas; los autos se detectan en primer y segundo plano, aunque algunas cajas lejanas presentan confianzas moderadas. En \code{street_test.jpg} el bus y las cuatro personas se detectan con confianza alta. La confianza media fue 0.5728 en la primera imagen y 0.8380 en la segunda.
+
+\subsection{Ejercicio 2: detección en video}
+
+Se procesaron los 647 frames de \code{traffic_test.mp4}. El video anotado se guardó en \code{runs_lab09_01/video/}. La Tabla~\ref{tab:video901} presenta el conteo acumulado por clase y la Figura~\ref{fig:video901} un frame representativo.
+
+\begin{table}[H]
+\centering
+\caption{Detecciones acumuladas en el video de tráfico (647 frames)}
+\label{tab:video901}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+\textbf{Clase} & \textbf{Detecciones} & \textbf{Observación} \\
+\midrule
+persona & 235 & clase dominante, coherente con la escena \\
+auto & 85 & vehículos en movimiento y estacionados \\
+bicicleta & 80 & ciclistas y bicicletas en la vía \\
+tennis racket & 45 & falso positivo recurrente \\
+celular & 15 & falso positivo \\
+patineta & 10 & falso positivo \\
+bote & 9 & falso positivo por el dominio COCO \\
+maleta & 6 & falso positivo \\
+avión & 5 & falso positivo \\
+\midrule
+Total & 490 & 647 frames procesados \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{09_01_video_frame.jpg}
+    \caption{Frame del video de tráfico procesado con YOLOv8s preentrenado. Se observan personas, autos y bicicletas detectadas.}
+    \label{fig:video901}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{09_01_conteo_clases.png}
+    \caption{Conteo de detecciones por clase en las imágenes y en el video (práctica 09.01).}
+    \label{fig:conteo901}
+\end{figure}
+
+\subsection{Rendimiento y observaciones}
+
+El video se procesó a 25.78 fps en la GTX 1650, con un tiempo total de 25.1 s para 647 frames. El máximo de objetos simultáneos en un frame fue 5. La confianza media de las detecciones del video fue 0.6615.
+
+Se identificaron dos fenómenos:
+
+\begin{itemize}
+    \item \textbf{Detecciones correctas:} personas, autos y bicicletas aparecen de forma consistente en la mayoría de los frames. La media móvil de las clases principales muestra una dinámica estable.
+    \item \textbf{Falsos positivos:} con un umbral de confianza de 0.25, el modelo asigna clases como \emph{tennis racket}, \emph{cell phone}, \emph{boat} o \emph{airplane} a regiones del video que no corresponden. Estos errores son propios del \emph{domain gap} entre COCO y una escena de tráfico con resoluciones y ángulos distintos.
+\end{itemize}
+
+En conclusión, la práctica 09.01 cumple el objetivo de usar únicamente pesos preentrenados. El modelo es útil para clases genéricas, pero no sustituye a un detector ajustado para clases específicas. La comparación con el modelo de ojos y boca se resume en la Tabla~\ref{tab:comparacion}.
+
+\begin{table}[H]
+\centering
+\caption{Comparación entre el modelo preentrenado y el modelo ajustado de ojos/boca}
+\label{tab:comparacion}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Aspecto} & \textbf{YOLOv8s preentrenado (COCO)} & \textbf{Modelo ajustado del cuaderno base} \\
+\midrule
+Entrenamiento & Ninguno; solo inferencia & 100 épocas sobre el dataset propio \\
+Clases & 80 clases genéricas & ojo (0) y boca (1) \\
+Fortaleza & Personas, vehículos, animales, objetos comunes & Regiones faciales del dataset \code{FM000xxx} \\
+Limitación & No detecta ojos ni boca & No detecta clases genéricas \\
+Uso en este informe & Práctica 09.01 & Referencia comparativa \\
+\bottomrule
+\end{tabularx}
+\end{table}

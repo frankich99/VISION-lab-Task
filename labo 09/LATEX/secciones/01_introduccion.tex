@@ -1,0 +1,31 @@
+\section{Introducción}
+
+La detección de objetos es una de las tareas centrales de la visión por computadora. A diferencia de la clasificación, que asigna una etiqueta a toda la imagen, la detección localiza cada instancia mediante un \emph{bounding box} y le asigna una clase. Esta capacidad sustenta aplicaciones como la vigilancia inteligente, la conducción autónoma, el conteo de personas, el control de aforo y la verificación de equipos de protección personal.
+
+En este laboratorio se abordan dos escenarios complementarios. El primero, correspondiente a la práctica 09.01, estudia el uso de un modelo YOLOv8s ya entrenado sobre el conjunto COCO para detectar clases genéricas en imágenes y video, \textbf{sin realizar ningún entrenamiento}. El segundo, correspondiente a la práctica 09.02, construye un detector específico de mascarillas a partir de un dataset de rostros, generando las anotaciones y los archivos YOLO, dividiendo los datos y ajustando el modelo con pesos preentrenados.
+
+\subsection{Planteamiento del problema}
+
+Un modelo entrenado sobre COCO reconoce ochenta categorías generales, pero no reconoce categorías propias de un problema particular, como \emph{ojo} o \emph{mascarilla}. Por otro lado, entrenar desde cero un detector requiere grandes volúmenes de datos y tiempo de cómputo. La transferencia de aprendizaje resuelve parcialmente este problema: se parte de un modelo preentrenado y se ajusta con un dataset pequeño. Sin embargo, la calidad del ajuste depende de la calidad de las anotaciones, de la partición de los datos y de la elección de hiperparámetros como el número de épocas.
+
+La práctica 09.02 utiliza una simplificación didáctica: como las caras están centradas y todas las imágenes miden $256 \times 256$ píxeles, se asume una caja fija para la mascarilla. Esta decisión reduce el costo de anotación, pero introduce un sesgo que debe evaluarse críticamente.
+
+\subsection{Objetivos}
+
+\subsubsection*{Objetivo general}
+
+Aplicar YOLOv8 en dos escenarios de detección de objetos: inferencia con pesos preentrenados sobre COCO y ajuste fino para la detección de mascarillas, evaluando el desempeño con métricas estándar.
+
+\subsubsection*{Objetivos específicos}
+
+\begin{enumerate}
+    \item Ejecutar YOLOv8s preentrenado sobre imágenes externas y un video, sin entrenamiento, identificando las clases detectadas y sus limitaciones.
+    \item Construir el dataset de mascarillas a partir de 198 imágenes, generar las anotaciones y los labels en formato YOLO, y establecer la partición 125/14/59.
+    \item Entrenar YOLOv8s con pesos preentrenados y evaluar el modelo en el conjunto de prueba mediante Precision, Recall, mAP@50 y mAP@50-95.
+    \item Analizar la conveniencia de usar 10 épocas frente a las 100 épocas del enunciado, considerando tiempo, estabilidad y riesgo de sobreajuste.
+    \item Comparar cualitativamente el modelo preentrenado con el modelo ajustado y discutir el efecto de la caja fija y del dominio COCO.
+\end{enumerate}
+
+\subsection{Alcance y organización}
+
+La práctica 09.01 se limita a inferencia: no se ejecuta \code{model.train()} ni se modifican los pesos. La práctica 09.02 sí entrena, pero con un dataset pequeño y una única clase. El informe se organiza en marco teórico, metodología, resultados de cada práctica, discusión, conclusiones, referencias y anexos.

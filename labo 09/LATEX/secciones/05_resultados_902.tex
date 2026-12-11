@@ -1,0 +1,145 @@
+\section{Resultados de la práctica 09.02}
+
+\subsection{Validación del dataset y de las anotaciones}
+
+Se validaron las 198 imágenes y se generaron 99 anotaciones de mascarilla, correspondientes a 33 personas con 3 fotos cada una. La Tabla~\ref{tab:split} de la metodología resume la partición. La Figura~\ref{fig:muestra902} muestra la caja fija sobre \code{FM000155_04.jpg} y la Figura~\ref{fig:label902} explica la conversión al formato YOLO normalizado.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.60\textwidth]{09_02_muestra_bbox.png}
+    \caption{Anotación sintética de la mascarilla sobre \code{FM000155_04.jpg}. La caja fija es $(x_1,y_1,x_2,y_2)=(50,110,206,226)$.}
+    \label{fig:muestra902}
+\end{figure}
+
+La caja cubre desde la nariz hasta el mentón y deja fuera los ojos y la frente; por eso la etiqueta representa la mascarilla y no el rostro completo. Como todas las imágenes están centradas, la misma caja se reutiliza en las 99 fotografías con mascarilla.
+
+La Figura~\ref{fig:split902} muestra el balance de clases por subconjunto. El entrenamiento tiene 62 imágenes con mascarilla y 63 sin mascarilla; la validación, 7 y 7; la prueba, 30 y 29. Este balance es adecuado para una clase única y evita un sesgo fuerte hacia los positivos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.60\textwidth]{09_02_label_normalizado.png}
+    \caption{Conversión de la caja al formato YOLO normalizado: $x_n=0.500$, $y_n=0.656$, $w_n=0.609$, $h_n=0.453$.}
+    \label{fig:label902}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{09_02_split.png}
+    \caption{Distribución de imágenes con y sin mascarilla en train, val y test.}
+    \label{fig:split902}
+\end{figure}
+
+\subsection{Entrenamiento}
+
+El entrenamiento de 10 épocas finalizó en 50.8 s. La Figura~\ref{fig:curvas902} muestra la evolución de mAP y de las pérdidas. El mAP@50 de validación pasó de 0.039 en la época 1 a 0.701 en la época 2, 0.953 en la época 5 y 0.995 en la época 8. La pérdida de caja descendió de 1.369 a 0.964 y la pérdida de clasificación de 4.361 a 0.755. No se observa un aumento sostenido de la pérdida de validación que sugiera sobreajuste severo en 10 épocas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{09_02_curvas_entrenamiento.png}
+    \caption{Evolución del mAP y de las pérdidas durante las 10 épocas de entrenamiento.}
+    \label{fig:curvas902}
+\end{figure}
+
+La Figura~\ref{fig:valpred902} presenta un lote de validación con las etiquetas reales y las predicciones del modelo. Se observa que las cajas predichas coinciden con la región de la mascarilla y que las imágenes sin mascarilla no generan detecciones, lo que confirma el aprendizaje de los fondos negativos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{09_02_val_prediccion.jpg}
+    \caption{Predicciones del modelo sobre un lote de validación. Las cajas verdes corresponden a las predicciones y las etiquetas muestran la clase \code{mascarilla}.}
+    \label{fig:valpred902}
+\end{figure}
+
+\subsection{Evaluación en el conjunto de prueba}
+
+La Tabla~\ref{tab:metricas902} presenta las métricas sobre las 59 imágenes de prueba. El modelo alcanzó un \textbf{mAP@50 de 0.9940} y un \textbf{mAP@50-95 de 0.7335}, con Precision 0.9645 y Recall 1.0000.
+
+\begin{table}[H]
+\centering
+\caption{Métricas del detector de mascarillas en test (59 imágenes, 30 instancias positivas)}
+\label{tab:metricas902}
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Métrica} & \textbf{Valor} \\
+\midrule
+Precision & 0.9645 \\
+Recall & 1.0000 \\
+mAP@50 & 0.9940 \\
+mAP@50-95 & 0.7335 \\
+Instancias positivas & 30 \\
+Imágenes de prueba & 59 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{09_02_metricas_test.png}
+    \caption{Comparación visual de las métricas de prueba del detector de mascarillas.}
+    \label{fig:metricas902}
+\end{figure}
+
+La curva Precision-Recall se muestra en la Figura~\ref{fig:pr902}. La curva se mantiene cerca de Precision = 1.0 hasta un recall cercano a 1.0, y cae abruptamente al final. Esta forma es característica de un problema con una sola clase, cajas muy consistentes y un conjunto de prueba pequeño. El valor mAP@50 = 0.994 se lee directamente del área bajo la curva.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{09_02_curva_pr.png}
+    \caption{Curva Precision-Recall del conjunto de prueba. mAP@50 = 0.994.}
+    \label{fig:pr902}
+\end{figure}
+
+La matriz de confusión (Figura~\ref{fig:cm902}) muestra que la mayoría de las instancias se clasifican correctamente como \code{mascarilla}. Los pocos errores corresponden a falsos positivos o a cajas con IoU menor al umbral, no a confusión entre clases, porque solo existe una clase.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{09_02_matriz_confusion.png}
+    \caption{Matriz de confusión del detector de mascarillas en test.}
+    \label{fig:cm902}
+\end{figure}
+
+\subsection{Detección en testing}
+
+Se predijeron las 59 imágenes de prueba. La Figura~\ref{fig:pred155} muestra el resultado para \code{FM000155_04.jpg}. El modelo detectó una mascarilla con confianza 0.9731 y coordenadas $(60.2, 112.5, 210.9, 237.9)$, muy cercanas a la caja fija de anotación $(50, 110, 206, 226)$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{09_02_pred_FM000155_04.jpg}
+    \caption{Detección sobre \code{FM000155_04.jpg} (test). Confianza 0.9731.}
+    \label{fig:pred155}
+\end{figure}
+
+\subsection{Prueba con una imagen nueva}
+
+La Figura~\ref{fig:testface} muestra la predicción sobre \code{testface.png}, una imagen que no pertenece al dataset. El modelo detectó una mascarilla con confianza 0.7966. La caja se ajusta razonablemente bien, aunque la imagen tiene una posición y una escala distintas a las del conjunto de entrenamiento, lo que confirma la capacidad de generalización del detector y también el efecto de la caja fija.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{09_02_pred_testface.jpg}
+    \caption{Detección sobre la imagen nueva \code{testface.png}. Confianza 0.7966.}
+    \label{fig:testface}
+\end{figure}
+
+\subsection{Resumen de resultados}
+
+\begin{table}[H]
+\centering
+\caption{Resumen de los resultados de la práctica 09.02}
+\label{tab:resumen902}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Elemento} & \textbf{Resultado} \\
+\midrule
+Imágenes procesadas & 198 (33 personas $\times$ 6 fotos) \\
+Anotaciones de mascarilla & 99 (una por foto 4, 5 y 6) \\
+Labels YOLO generados & 99 \\
+Partición & 125 train / 14 val / 59 test \\
+Modelo & YOLOv8s con pesos COCO \\
+Épocas & 10 (recomendado) \\
+Tiempo de entrenamiento & 50.8 s en GTX 1650 \\
+mAP@50 en test & 0.9940 \\
+mAP@50-95 en test & 0.7335 \\
+Precision / Recall & 0.9645 / 1.0000 \\
+Predicción \code{FM000155_04.jpg} & 1 mascarilla, confianza 0.9731 \\
+Predicción \code{testface.png} & 1 mascarilla, confianza 0.7966 \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,71 @@
+\section{Marco teórico}
+
+\subsection{Detección de objetos}
+
+Un detector recibe una imagen $I \in \mathbb{R}^{H \times W \times 3}$ y devuelve un conjunto de detecciones
+\begin{equation}
+    \mathcal{D} = \{(c_i, s_i, x_{1,i}, y_{1,i}, x_{2,i}, y_{2,i})\}_{i=1}^{N},
+\end{equation}
+donde $c_i$ es la clase, $s_i$ la confianza y $(x_{1,i}, y_{1,i}, x_{2,i}, y_{2,i})$ las esquinas del bounding box. En YOLO, cada objeto se representa por el centro, el ancho y el alto normalizados:
+\begin{align}
+    x_n &= \frac{x_1 + x_2}{2W}, & y_n &= \frac{y_1 + y_2}{2H},\\
+    w_n &= \frac{x_2 - x_1}{W}, & h_n &= \frac{y_2 - y_1}{H}.
+\end{align}
+Esta representación es la que se escribe en cada archivo \code{.txt} del formato YOLO: una fila por objeto, con los valores \code{c xn yn wn hn}.
+
+\subsection{La familia YOLO}
+
+YOLO (\emph{You Only Look Once}) propuso en 2016 un detector de una sola etapa que predice cajas y clases directamente desde la imagen, en contraste con los detectores de dos etapas como R-CNN. La familia evolucionó con YOLOv3, YOLOv4, YOLOv5 y YOLOv8, mejorando la precisión y la eficiencia.
+
+YOLOv8, desarrollado por Ultralytics, incorpora una columna vertebral CSPDarknet con bloques C2f, un cuello PAN-FPN para fusionar información multiescala y una cabeza desacoplada que predice por separado la clasificación y la regresión de cajas. Es un detector \emph{anchor-free}, lo que simplifica el diseño y reduce el número de hiperparámetros. El modelo \code{yolov8s.pt} es la variante \emph{small}; existen también \code{n}, \code{m}, \code{l} y \code{x}, con distinto equilibrio entre precisión y costo computacional.
+
+\subsection{Transferencia de aprendizaje}
+
+Entrenar un detector desde cero exige millones de imágenes y muchas horas de GPU. La transferencia de aprendizaje reutiliza los pesos de un modelo entrenado en un dominio amplio (por ejemplo, COCO) y los adapta a un dominio específico. En la práctica 09.01 se usa el modelo directamente, sin adaptación; en la 09.02 se realiza un ajuste fino supervisado con 125 imágenes.
+
+El preentrenamiento aporta filtros de bajo y medio nivel (bordes, texturas, formas) que son útiles incluso cuando las clases cambian. Las capas finales se reemplazan o adaptan para el nuevo número de clases; en Ultralytics, al cargar \code{yolov8s.pt} con \code{nc=1}, la cabeza de detección se reinicializa y el resto de los pesos se transfiere.
+
+\subsection{Conjunto COCO}
+
+COCO (\emph{Common Objects in Context}) es un conjunto de imágenes naturales con 80 categorías, entre ellas persona, bicicleta, auto, motocicleta, bus, camión, semáforo, perro, gato, mochila y celular. Es el estándar habitual para evaluar detectores de propósito general. Su fortaleza es la diversidad de escenas; su limitación, para este laboratorio, es que no contiene clases como \emph{ojo} o \emph{mascarilla}.
+
+\subsection{Métricas de evaluación}
+
+\subsubsection*{Intersección sobre unión (IoU)}
+
+Dadas una caja predicha $B_p$ y una caja real $B_g$,
+\begin{equation}
+    \mathrm{IoU}(B_p, B_g) = \frac{|B_p \cap B_g|}{|B_p \cup B_g|}.
+\end{equation}
+Una detección se considera verdadera positiva si su clase coincide y $\mathrm{IoU} \geq \tau$. Para mAP@50 se usa $\tau = 0.50$; para mAP@50-95 se promedian los umbrales $\tau \in \{0.50, 0.55, \ldots, 0.95\}$.
+
+\subsubsection*{Precisión y recall}
+
+\begin{align}
+    P &= \frac{TP}{TP + FP}, & R &= \frac{TP}{TP + FN},
+\end{align}
+donde $TP$ son verdaderos positivos, $FP$ falsos positivos y $FN$ falsos negativos. La precisión mide cuántas detecciones son correctas; el recall, cuántos objetos reales se recuperan.
+
+\subsubsection*{Average Precision y mAP}
+
+Para cada clase se ordenan las detecciones por confianza y se calcula el área bajo la curva Precision-Recall:
+\begin{equation}
+    AP = \int_0^1 P(R)\,dR.
+\end{equation}
+El \emph{mean Average Precision} es el promedio de $AP$ sobre las clases:
+\begin{equation}
+    \mathrm{mAP} = \frac{1}{C}\sum_{c=1}^{C} AP_c.
+\end{equation}
+En este informe se reportan mAP@50 (umbral único) y mAP@50-95 (promedio de diez umbrales), que es la métrica principal de COCO.
+
+\subsubsection*{Supresión de no máximos (NMS)}
+
+Un detector genera muchas cajas candidatas alrededor del mismo objeto. NMS ordena las cajas por confianza y elimina las que tienen IoU alto con una caja ya conservada. El umbral de IoU de NMS controla cuánto se solapan dos cajas antes de considerarse duplicadas. En la práctica se usa \code{iou=0.5} para evitar detecciones duplicadas sobre una misma mascarilla.
+
+\subsection{Dataset de rostros y anotación sintética}
+
+El dataset \code{YOLOimages_eye_mouth.zip} contiene 198 imágenes JPG de $256 \times 256$ píxeles, correspondientes a 33 personas y 6 fotografías por persona. Las fotos 1, 2 y 3 no tienen mascarilla; las fotos 4, 5 y 6 sí. El nombre sigue el patrón \code{FM000xxx_nn.jpg}. Para la práctica 09.02 se usa una única clase, \code{mascarilla} (clase 0), y la caja fija:
+\begin{equation}
+    (x_1, y_1, x_2, y_2) = (50, 110, 206, 226).
+\end{equation}
+Esta caja produce los valores normalizados $x_n = 0.500$, $y_n = 0.656$, $w_n = 0.609$ y $h_n = 0.453$. La simplificación es razonable porque las caras están centradas, pero no captura variaciones de escala, pose o posición de la mascarilla.

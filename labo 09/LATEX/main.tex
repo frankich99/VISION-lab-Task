@@ -1,0 +1,192 @@
+% ===========================================================================
+% INFORME DE LABORATORIO 09 — DETECCIÓN DE OBJETOS CON YOLOv8
+% Universidad Nacional de San Antonio Abad del Cusco
+% Visión por Computador — 2026-II
+% Formato APA 7, español, compilable con pdflatex
+% ===========================================================================
+\documentclass[11pt,a4paper]{article}
+
+% --- Codificación e idioma -------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\decimalpoint
+
+% --- Geometría APA 7 (2.54 cm) --------------------------------------------
+\usepackage{geometry}
+\geometry{left=2.54cm,right=2.54cm,top=2.54cm,bottom=2.54cm,headheight=15pt}
+
+% --- Tipografía ------------------------------------------------------------
+\usepackage{mathptmx}
+\usepackage{setspace}
+\onehalfspacing
+
+% --- Matemáticas -----------------------------------------------------------
+\usepackage{amsmath,amssymb,amsfonts}
+
+% --- Tablas ----------------------------------------------------------------
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage[most]{tcolorbox}
+
+% --- Figuras ---------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\graphicspath{{img/}{./img/}}
+\captionsetup{font=small,labelfont=bf,justification=centering}
+
+% --- Código ----------------------------------------------------------------
+\usepackage{xcolor}
+\definecolor{codegreen}{rgb}{0.10,0.50,0.10}
+\definecolor{codegray}{rgb}{0.45,0.45,0.45}
+\definecolor{codeblue}{rgb}{0.05,0.20,0.65}
+\definecolor{backcolour}{rgb}{0.97,0.97,0.98}
+\usepackage{listings}
+\lstdefinestyle{pythonstyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen}\itshape,
+    keywordstyle=\color{codeblue}\bfseries,
+    stringstyle=\color{red!60!black},
+    basicstyle=\ttfamily\scriptsize,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    numberstyle=\tiny\color{codegray},
+    frame=single,
+    rulecolor=\color{codegray!40},
+    tabsize=4,
+    showstringspaces=false,
+    aboveskip=4pt,
+    belowskip=4pt,
+}
+\lstset{style=pythonstyle}
+
+% --- Encabezados -----------------------------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape UNSAAC — Visión por Computador}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% --- Enlaces ---------------------------------------------------------------
+\usepackage{xurl}
+\usepackage[unicode=true,pdfencoding=auto,psdextra]{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!45!black,
+    citecolor=blue!45!black,
+    urlcolor=blue!55!black,
+    pdftitle={Informe de Laboratorio 09: Detección de objetos con YOLOv8},
+    pdfauthor={Noe Franklin Choquenaira Quispe},
+}
+
+% --- Listas ----------------------------------------------------------------
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.2cm,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.2cm,itemsep=2pt,topsep=3pt}
+
+% --- Utilidades ------------------------------------------------------------
+\DeclareRobustCommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\figref}[1]{Figura~\ref{#1}}
+\newcommand{\tabref}[1]{Tabla~\ref{#1}}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+\begin{document}
+
+% ===========================================================================
+% PORTADA
+% ===========================================================================
+\begin{titlepage}
+    \centering
+    {\fontsize{13}{16}\selectfont \textbf{UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO}}\\[0.25cm]
+    {\fontsize{11}{14}\selectfont \textbf{FACULTAD DE INGENIERÍA ELÉCTRICA, ELECTRÓNICA,}}\\
+    {\fontsize{11}{14}\selectfont \textbf{INFORMÁTICA Y MECÁNICA}}\\[0.2cm]
+    {\fontsize{11}{14}\selectfont \textbf{ESCUELA PROFESIONAL DE INGENIERÍA INFORMÁTICA Y DE SISTEMAS}}\\[0.5cm]
+    \includegraphics[width=4.2cm,keepaspectratio]{escudo.png}\\[0.45cm]
+    {\fontsize{13}{16}\selectfont \textbf{INFORME DE LABORATORIO 09}}\\[0.2cm]
+    \rule{\textwidth}{1.2pt}\\[0.22cm]
+    {\fontsize{14}{17}\selectfont \textbf{DETECCIÓN DE OBJETOS CON YOLOv8}}\\[0.12cm]
+    {\fontsize{11.5}{14}\selectfont \textit{Inferencia con pesos preentrenados y ajuste fino para mascarillas}}\\[0.22cm]
+    \rule{\textwidth}{1.2pt}
+    \vfill
+    \begin{tcolorbox}[
+        width=0.90\textwidth,
+        colback=white,
+        colframe=blue!45!black,
+        arc=3mm,
+        boxrule=0.7pt,
+        left=7pt,
+        right=7pt,
+        top=5pt,
+        bottom=5pt
+    ]
+        \fontsize{11.3}{14.2}\selectfont
+        \linespread{1.12}\selectfont
+        \textbf{Asignatura:} Visión por Computador (2026-II)\\[0.22cm]
+        \textbf{Docente:} Mg. Hans Harley Ccacyahuillca Bejar\\[0.22cm]
+        \textbf{Estudiante:} Noe Franklin Choquenaira Quispe\\[0.22cm]
+        \textbf{Código:} 133962\\[0.22cm]
+        \textbf{Práctica:} Laboratorio 09 — Detección de Objetos con YOLOv8\\[0.22cm]
+        \textbf{Datasets:} YOLOimages\_eye\_mouth, urbanview, street\_test,\\
+        \hspace*{2.05cm} traffic\_test y testface
+    \end{tcolorbox}
+    \vfill
+    {\fontsize{11}{14}\selectfont \textbf{Cusco — Perú}}\\[0.1cm]
+    {\fontsize{10}{12}\selectfont \textbf{2026}}
+\end{titlepage}
+
+% ===========================================================================
+% RESUMEN
+% ===========================================================================
+\pagenumbering{roman}
+\section*{Resumen}
+\addcontentsline{toc}{section}{Resumen}
+
+El presente informe documenta dos prácticas de detección de objetos con YOLOv8. La primera (09.01) evalúa un modelo \code{yolov8s.pt} preentrenado sobre COCO, sin ningún entrenamiento, en dos imágenes urbanas y un video de tráfico. Se obtuvieron 18 detecciones en las imágenes (personas, autos, bus, camión, perro y planta) y 490 detecciones en 647 frames del video, procesado a 25.78 fps. La segunda práctica (09.02) construye un detector de mascarillas a partir de 198 imágenes de 33 personas, con anotaciones sintéticas fijas, 99 labels YOLO y una partición 125/14/59. Se ajustó YOLOv8s durante 10 épocas —valor recomendado y autorizado para reducir el tiempo— y se evaluó en 59 imágenes de prueba, obteniendo Precision = 0.9645, Recall = 1.0000, mAP@50 = 0.9940 y mAP@50-95 = 0.7335. Los resultados confirman que el preentrenamiento permite una inferencia inmediata en clases genéricas, mientras que el ajuste fino es indispensable para clases específicas como la mascarilla. Se discute críticamente el efecto de la caja fija, el dominio COCO y la decisión entre 10 y 100 épocas.
+
+\vspace{0.4cm}
+\noindent\textbf{Palabras clave:} YOLOv8, detección de objetos, transferencia de aprendizaje, mAP, mascarillas, COCO.
+
+\newpage
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ===========================================================================
+% SECCIONES
+% ===========================================================================
+\input{secciones/01_introduccion}
+\input{secciones/02_marco_teorico}
+\input{secciones/03_metodologia}
+\clearpage
+\input{secciones/04_resultados_901}
+\clearpage
+\input{secciones/05_resultados_902}
+\clearpage
+\input{secciones/06_discusion}
+\clearpage
+\input{secciones/07_conclusiones}
+\clearpage
+\input{secciones/09_referencias}
+\clearpage
+\input{secciones/10_anexos}
+
+\end{document}

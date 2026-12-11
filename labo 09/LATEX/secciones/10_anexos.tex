@@ -1,0 +1,119 @@
+\appendix
+
+\section{Anexo A: lista de verificación del enunciado}
+
+\begin{table}[H]
+\centering
+\caption{Cumplimiento de los puntos solicitados en la práctica 09.02}
+\label{tab:rubric}
+\begin{tabularx}{\textwidth}{@{}clXc@{}}
+\toprule
+\textbf{Punto} & \textbf{Requisito} & \textbf{Evidencia en la entrega} & \textbf{Estado} \\
+\midrule
+0 & Cambiar el nombre del archivo & \code{P09_133962_9.02_MaskDetection.ipynb} & Cumplido \\
+1 & Cargar la base de datos & 198 imágenes validadas y muestra visual & Cumplido \\
+2 & CSV con anotaciones y \code{df} & \code{anotaciones_mascarilla.csv}, 99 filas & Cumplido \\
+2.1 & Imagen con bounding box & Figura~\ref{fig:muestra902} & Cumplido \\
+3 & Labels en formato YOLO & 99 archivos \code{.txt} normalizados & Cumplido \\
+4 & Split 125/14/59 & Tabla~\ref{tab:split} y carpetas \code{data/} & Cumplido \\
+5 & Archivo \code{data.yaml} & Listado~\ref{lst:yaml} & Cumplido \\
+6 & Instalar YOLO & Ultralytics 8.4.190 & Cumplido \\
+7 & Variables de entrenamiento & Celda 7 del cuaderno & Cumplido \\
+8 & Entrenar YOLOv8 & 10 épocas, 50.8 s & Cumplido \\
+10 & Detección en testing & \code{FM000155_04.jpg}, Figura~\ref{fig:pred155} & Cumplido \\
+11 & Curva PR y mAP & Figura~\ref{fig:pr902}, mAP@50 = 0.994 & Cumplido \\
+12 & Imagen nueva & \code{testface.png}, Figura~\ref{fig:testface} & Cumplido \\
+--- & Informe en LaTeX & Este documento & Cumplido \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Anexo B: correspondencia entre archivos y secciones}
+
+\begin{table}[H]
+\centering
+\caption{Archivos principales de la entrega}
+\label{tab:archivos}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Archivo} & \textbf{Contenido} \\
+\midrule
+\code{COLAB/P09_133962_9.01_PesosPreentrenados.ipynb} & Cuaderno ejecutado de inferencia COCO, imágenes y video \\
+\code{COLAB/P09_133962_9.02_MaskDetection.ipynb} & Cuaderno ejecutado del detector de mascarillas \\
+\code{PYTHON/p09_01_pretrained_inference.py} & Script CLI de inferencia preentrenada \\
+\code{PYTHON/p09_02_mask_detection.py} & Pipeline completo: datos, entrenamiento, evaluación y predicción \\
+\code{PYTHON/make_report_figures.py} & Generación de figuras del informe \\
+\code{PYTHON/runs_lab09_01/} & Imágenes, video, CSV y JSON de la práctica 09.01 \\
+\code{PYTHON/runs_lab09_02/} & Dataset preparado, pesos, curvas, métricas y predicciones \\
+\code{LATEX/main.tex} & Informe fuente en LaTeX \\
+\code{LATEX/main.pdf} & Informe compilado \\
+\code{MATERIAL/} & ZIP, CSV y archivos de entrada originales \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Anexo C: comandos de reproducción}
+
+\begin{lstlisting}[language=bash,caption={Reproducción desde la raíz del proyecto.},label={lst:repro}]
+# 1. Dependencias (entorno local o Colab)
+pip install -r PYTHON/requirements.txt
+
+# 2. Practica 09.01: solo pesos preentrenados, sin entrenamiento
+python PYTHON/p09_01_pretrained_inference.py
+
+# 3. Practica 09.02: pipeline completo con 10 epocas
+python PYTHON/p09_02_mask_detection.py --epochs 10
+
+# 4. Version literal del enunciado (100 epocas)
+python PYTHON/p09_02_mask_detection.py --epochs 100
+
+# 5. Figuras del informe
+python PYTHON/make_report_figures.py
+
+# 6. Compilar el informe
+cd LATEX
+pdflatex main.tex
+pdflatex main.tex
+\end{lstlisting}
+
+\section{Anexo D: fragmento representativo del pipeline}
+
+\begin{lstlisting}[language=Python,caption={Variables y entrenamiento del detector de mascarillas.},label={lst:train}]
+YOLO_MODEL       = "yolov8s"
+TRAIN_WEIGHTS    = YOLO_MODEL + ".pt"
+BATCH            = 8
+IMG_SIZE         = 256
+YAMLFILE         = str(DATA_DIR / "data.yaml")
+EPOCHS           = 10          # recomendado y autorizado
+EPOCHS_ENUNCIADO = 100         # valor literal del enunciado
+
+model = YOLO(TRAIN_WEIGHTS)
+model.train(
+    data=YAMLFILE,
+    epochs=EPOCHS,
+    batch=BATCH,
+    imgsz=IMG_SIZE,
+    project=str(WORKDIR / "runs"),
+    name="mask_yolov8s",
+    exist_ok=True,
+    pretrained=True,
+    optimizer="auto",
+    seed=0,
+    deterministic=True,
+    cache=True,
+    plots=True,
+    device=0 if torch.cuda.is_available() else "cpu",
+)
+\end{lstlisting}
+
+\section{Anexo E: salidas verificables}
+
+\begin{itemize}
+    \item \code{PYTHON/runs_lab09_01/json/resumen.json}: conteos y confianzas de las imágenes y del video.
+    \item \code{PYTHON/runs_lab09_01/video/traffic_test_pred.mp4}: video anotado de 647 frames.
+    \item \code{PYTHON/runs_lab09_02/anotaciones_mascarilla.csv}: 99 anotaciones.
+    \item \code{PYTHON/runs_lab09_02/data/data.yaml}: configuración del dataset.
+    \item \code{PYTHON/runs_lab09_02/metricas_test.json}: Precision, Recall, mAP@50 y mAP@50-95.
+    \item \code{PYTHON/runs_lab09_02/runs/mask_yolov8s/weights/best.pt}: pesos entrenados.
+    \item \code{PYTHON/runs_lab09_02/runs/val_test/BoxPR_curve.png}: curva Precision-Recall.
+\end{itemize}

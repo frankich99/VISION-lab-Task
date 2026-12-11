@@ -1,0 +1,74 @@
+\section{Discusión}
+
+\subsection{¿10 o 100 épocas?}
+
+El enunciado solicita \code{EPOCHS = 100}. El docente autorizó reducirlo a 10 para evitar demoras. La decisión no es arbitraria: en un dataset de 125 imágenes, con una sola clase y cajas casi constantes, el modelo converge muy rápido. La Tabla~\ref{tab:epochs} compara ambos escenarios.
+
+\begin{table}[H]
+\centering
+\caption{Comparación entre 10 y 100 épocas para este dataset}
+\label{tab:epochs}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Criterio} & \textbf{10 épocas} & \textbf{100 épocas} \\
+\midrule
+Tiempo en GTX 1650 & 50.8 s (medido) & $\approx$ 8.5 min (estimado lineal) \\
+Cumple el enunciado literal & No, pero cuenta con autorización & Sí \\
+mAP@50 en validación & 0.995 desde la época 8 & No medido \\
+Riesgo de sobreajuste & Bajo & Mayor por dataset pequeño \\
+Costo de cómputo & Bajo & Alto para una demo \\
+Decisión & \textbf{Usar en la entrega} & Usar solo si el rubric exige 100 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Con 10 épocas, el mAP@50 de validación ya es 0.953 en la época 5, 0.978 en la época 6 y 0.995 en la época 8. Las épocas 9 y 10 no mejoran el mAP@50, aunque sí estabilizan el mAP@50-95 (de 0.722 a 0.785). Esto indica que el modelo encontró un mínimo adecuado y que añadir 90 épocas no cambiaría sustancialmente la conclusión pedagógica. En un entorno de producción sí se justificaría un entrenamiento más largo con validación temprana y un conjunto de datos mayor.
+
+\subsection{Ventajas y límites del preentrenamiento}
+
+La práctica 09.01 demuestra que un modelo COCO puede usarse de inmediato para clases genéricas. No requiere entrenamiento, no necesita GPU dedicada para una imagen y ofrece resultados interpretables. Sin embargo, el modelo no detecta ojos ni boca, y en el video de tráfico aparecen falsos positivos como \emph{avión}, \emph{bote} o \emph{raqueta de tenis}. Estos errores no son un fallo del algoritmo, sino una consecuencia de la distribución de COCO: el modelo aprendió a reconocer patrones de objetos que no existen en la escena, pero que se parecen a regiones de la imagen.
+
+La práctica 09.02 muestra la otra cara: con solo 125 imágenes y 10 épocas, el ajuste fino alcanza mAP@50 = 0.994. La diferencia clave es que ahora el modelo ve ejemplos de la clase objetivo y aprende su apariencia, escala y posición. El preentrenamiento aporta representaciones generales; el ajuste fino las especializa.
+
+\subsection{El efecto de la caja fija}
+
+La anotación sintética con una caja fija es una simplificación didáctica potente: permite generar 99 labels sin anotación manual y obtener métricas altas. Sin embargo, también infla el desempeño aparente. Si todas las mascarillas están en la misma región, el modelo puede aprender principalmente la posición, no la forma de la mascarilla. La prueba con \code{testface.png} es más exigente porque la cara y la mascarilla están en otra posición y escala; aun así, el modelo detecta correctamente con confianza 0.7966. Para un sistema real, sería necesario anotar cajas reales, incluir variaciones de pose, iluminación y oclusión, y evaluar con imágenes de otras fuentes.
+
+\subsection{Interpretación de las métricas}
+
+Un mAP@50 de 0.994 y un recall de 1.000 en 59 imágenes de prueba deben interpretarse con cautela:
+
+\begin{itemize}
+    \item El conjunto de prueba tiene solo 30 instancias positivas; un solo error cambia varias décimas.
+    \item Las cajas de ground truth son casi idénticas entre sí, por lo que el problema de localización es más fácil que en un dataset real.
+    \item La clase es única; no hay confusión entre categorías.
+    \item El umbral de IoU para mAP@50 es permisivo; el mAP@50-95 (0.7335) refleja mejor la calidad de localización.
+\end{itemize}
+
+Por ello, el resultado es válido para el objetivo del laboratorio, pero no debe presentarse como evidencia de un detector listo para producción.
+
+\subsection{Supresión de no máximos}
+
+En una primera predicción sobre \code{testface.png} se obtuvieron dos cajas superpuestas para la misma mascarilla, con confianzas 0.80 y 0.41. Al fijar \code{iou=0.5} en NMS, la caja redundante se eliminó y quedó una sola detección con confianza 0.7966. Este caso ilustra la importancia del umbral de NMS: un valor demasiado alto conserva duplicados y uno demasiado bajo puede eliminar objetos cercanos. El valor 0.5 es un compromiso razonable para este dataset.
+
+\subsection{Comparación integrada}
+
+La Tabla~\ref{tab:integrada} integra los hallazgos de ambas prácticas.
+
+\begin{table}[H]
+\centering
+\caption{Comparación integrada de las dos prácticas}
+\label{tab:integrada}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Dimensión} & \textbf{09.01: preentrenado COCO} & \textbf{09.02: ajuste fino de mascarilla} \\
+\midrule
+Entrenamiento & Ninguno & 10 épocas \\
+Datos & 2 imágenes y 1 video & 198 imágenes, 99 positivas \\
+Clases & 80 clases genéricas & 1 clase específica \\
+Métrica principal & Conteo y confianza & mAP@50 = 0.994 \\
+Fortaleza & Inmediato, general & Preciso en el dominio \\
+Limitación & No detecta clases finas & Sesgo por caja fija \\
+\bottomrule
+\end{tabularx}
+\end{table}

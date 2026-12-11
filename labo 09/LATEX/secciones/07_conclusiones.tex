@@ -1,0 +1,15 @@
+\section{Conclusiones}
+
+\begin{enumerate}
+    \item \textbf{Inferencia con pesos preentrenados.} La práctica 09.01 se completó sin entrenamiento. YOLOv8s preentrenado en COCO detectó correctamente personas, autos, bus, camión, perro y planta en las imágenes externas, y personas, autos y bicicletas en el video. El procesamiento de 647 frames a 25.78 fps demuestra que el modelo es adecuado para inferencia en tiempo casi real en una GPU modesta.
+
+    \item \textbf{Limitación del dominio COCO.} El modelo preentrenado no detecta ojos ni boca, y en el video aparecieron falsos positivos propios del dominio (avión, bote, raqueta de tenis). Esto confirma que el preentrenamiento no reemplaza al ajuste fino cuando las clases son específicas.
+
+    \item \textbf{Pipeline completo de mascarillas.} La práctica 09.02 construyó el dataset, generó 99 anotaciones y 99 labels YOLO, estableció la partición 125/14/59 y entrenó YOLOv8s. El flujo es reproducible y está implementado tanto en cuaderno como en scripts.
+
+    \item \textbf{Desempeño en prueba.} El modelo ajustado alcanzó Precision = 0.9645, Recall = 1.0000, mAP@50 = 0.9940 y mAP@50-95 = 0.7335 en las 59 imágenes de prueba. La predicción sobre \code{FM000155_04.jpg} tuvo confianza 0.9731 y la imagen nueva \code{testface.png} fue detectada con 0.7966.
+
+    \item \textbf{Decisión sobre épocas.} Diez épocas son suficientes para este dataset y para la demostración: el mAP@50 se estabiliza en la época 8 y el entrenamiento tarda 50.8 s. Las 100 épocas del enunciado solo se justifican si el rubric exige el valor literal; en ese caso basta cambiar una variable.
+
+    \item \textbf{Calidad de la evidencia.} Las métricas altas deben matizarse por el tamaño reducido del test, la única clase y la caja fija. El mAP@50-95 = 0.7335 es una medida más exigente de la localización y muestra que aún hay margen de mejora.
+\end{enumerate}
