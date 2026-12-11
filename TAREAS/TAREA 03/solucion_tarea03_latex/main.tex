@@ -1,0 +1,1354 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathtools}
+\usepackage{geometry}
+\geometry{top=2.5cm, bottom=2.5cm, left=2.2cm, right=2.2cm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta,decorations.pathmorphing,backgrounds,positioning,fit,babel}
+\usepackage{fancyhdr}
+\usepackage{listings}
+
+\makeatletter
+% Mantiene las ecuaciones centradas sin mostrar números laterales.
+\renewcommand{\tagform@}[1]{}
+\makeatother
+\setlength{\parskip}{0.15em}
+\setlist{nosep}
+
+\definecolor{unsaacred}{RGB}{140, 29, 34}
+\definecolor{darkblue}{RGB}{20, 50, 110}
+\definecolor{codegray}{RGB}{245, 245, 245}
+\definecolor{bordergray}{RGB}{210, 210, 210}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    citecolor=darkblue,
+    urlcolor=darkblue
+}
+
+\pagestyle{fancy}
+\setlength{\headheight}{15pt}
+\fancyhf{}
+\rhead{\textbf{Visión por Computador} -- Tarea 03}
+\lhead{UNSAAC | Transformaciones 2D y 3D}
+\cfoot{\thepage}
+
+\tcbset{
+    problemaBox/.style={
+        colback=blue!5!white,
+        colframe=darkblue,
+        fonttitle=\bfseries\large,
+        coltitle=white,
+        sharp corners,
+        boxrule=1pt,
+        breakable,
+        enhanced,
+        attach boxed title to top left={yshift=-2mm,xshift=5mm},
+        boxed title style={sharp corners, colback=darkblue}
+    },
+    resBox/.style={
+        colback=green!5!white,
+        colframe=green!50!black,
+        fonttitle=\bfseries,
+        coltitle=white,
+        sharp corners,
+        boxrule=0.8pt,
+        breakable
+    },
+    notaBox/.style={
+        colback=orange!5!white,
+        colframe=orange!80!black,
+        fonttitle=\bfseries,
+        coltitle=white,
+        sharp corners,
+        boxrule=0.8pt,
+        breakable
+    }
+}
+
+\lstset{
+    backgroundcolor=\color{codegray},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    commentstyle=\color{green!50!black},
+    keywordstyle=\color{blue},
+    numbers=left,
+    numbersep=5pt,
+    numberstyle=\tiny\color{gray},
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    stringstyle=\color{red!70!black},
+    tabsize=4,
+    frame=single,
+    rulecolor=\color{bordergray}
+}
+
+\title{
+    \vspace{-1.5cm}
+    \includegraphics[width=2.5cm]{figura_pinhole.jpg}\\[0.3cm]
+    \Large\textbf{UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO}\\[0.2cm]
+    \large\textbf{FACULTAD DE INGENIERÍA ELÉCTRICA, ELECTRÓNICA, INFORMÁTICA Y MECÁNICA}\\[0.1cm]
+    \normalsize\textbf{DEPARTAMENTO ACADÉMICO DE INFORMÁTICA}\\[0.5cm]
+    \LARGE\textbf{CURSO: VISIÓN POR COMPUTADOR}\\[0.3cm]
+    \huge\textbf{\textcolor{unsaacred}{SOLUCIÓN ANALÍTICA Y MATRICIAL}}\\[0.2cm]
+    \Large\textbf{GUÍA DE PROBLEMAS: TRANSFORMACIONES 2D Y 3D}\\[0.4cm]
+    \normalsize\textbf{Tarea 03 | Modelos Geométricos, Homografías y Proyección de Perspectiva}
+}
+\author{\textbf{Estudiante:} Área de Visión Computacional e Inteligencia Artificial}
+\date{\textbf{Fecha:} Semestre Académico 2026}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\vspace{-0.5cm}
+\hrule height 1.5pt
+\vspace{0.8cm}
+
+\begin{abstract}
+Desarrollo paso a paso de los cinco problemas de transformaciones geométricas 2D y 3D.
+\end{abstract}
+
+\newpage
+
+% La teoría general se omite para dejar únicamente enunciados y procedimientos.
+\iffalse
+\section{Fundamentos Matemáticos y Notación Canónica}
+
+En visión computacional, el tratamiento de transformaciones rígidas, afines y proyectivas se formula elegantemente mediante \textbf{coordenadas homogéneas}.
+
+\subsection{Coordenadas Homogéneas en 2D ($\mathbb{P}^2$)}
+Un punto euclidiano $\mathbf{p} = (x, y)^T \in \mathbb{R}^2$ se representa en el plano proyectivo $\mathbb{P}^2$ como una clase de equivalencia de vectores no nulos:
+\begin{equation}
+\tilde{\mathbf{x}} = \begin{bmatrix} \lambda x \\ \lambda y \\ \lambda \end{bmatrix} \sim \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}, \quad \lambda \neq 0
+\end{equation}
+El paso inverso (deshomogeneización o proyección euclídea) está dado por:
+\begin{equation}
+x = \frac{\tilde{x}_1}{\tilde{x}_3}, \quad y = \frac{\tilde{x}_2}{\tilde{x}_3}
+\end{equation}
+
+\subsection{Transformación Proyectiva Plana (Homografía)}
+La relación general entre dos planos o dos sistemas de coordenadas homogéneas $\tilde{\mathbf{x}} = [x, y, 1]^T$ y $\tilde{\mathbf{x}}' = [x', y', 1]^T$ se modela mediante una matriz $H \in \mathbb{R}^{3\times 3}$ de rango 3 (definida salvo un factor de escala no nulo $\lambda$):
+\begin{equation}
+\lambda \begin{bmatrix} x \\ y \\ 1 \end{bmatrix} = H \begin{bmatrix} x' \\ y' \\ 1 \end{bmatrix} = \begin{bmatrix} h_{11} & h_{12} & h_{13} \\ h_{21} & h_{22} & h_{23} \\ h_{31} & h_{32} & h_{33} \end{bmatrix} \begin{bmatrix} x' \\ y' \\ 1 \end{bmatrix} \label{eq:homografia_fundamental}
+\end{equation}
+
+\subsection{Dualidad Punto-Recta en $\mathbb{P}^2$}
+Una recta $l$ en $\mathbb{R}^2$ con ecuación implícita $a x + b y + c = 0$ se representa en coordenadas homogéneas por el vector $\mathbf{l} = [a, b, c]^T$.
+\begin{itemize}
+    \item \textbf{Incidencia punto-recta:} Un punto $\mathbf{x}$ pertenece a la recta $\mathbf{l}$ si y solo si:
+    \begin{equation}
+    \mathbf{l}^T \mathbf{x} = 0 \iff a x + b y + c = 0
+    \end{equation}
+    \item \textbf{Recta que une dos puntos:} Dados $\mathbf{p}_1$ y $\mathbf{p}_2$, la recta incidente es:
+    \begin{equation}
+    \mathbf{l} = \mathbf{p}_1 \times \mathbf{p}_2
+    \end{equation}
+    \item \textbf{Transformación de rectas:} Si los puntos se transforman como $\mathbf{x} = H \mathbf{x}'$ (de modo que $\mathbf{x}' = H^{-1} \mathbf{x}$), la condición de pertenencia en el espacio original se reescribe como:
+    \begin{equation}
+    {\mathbf{l}'}^T \mathbf{x}' = 0 \iff {\mathbf{l}'}^T (H^{-1} \mathbf{x}) = 0 \iff (H^{-T} \mathbf{l}')^T \mathbf{x} = 0
+    \end{equation}
+    Por consiguiente, la recta transformada en el sistema de llegada es:
+    \begin{equation}
+    \mathbf{l} = H^{-T} \mathbf{l}'
+    \end{equation}
+\end{itemize}
+
+\newpage
+\fi
+
+% -------------------------------------------------------------
+% EJERCICIO 1
+% -------------------------------------------------------------
+\section{Problema 1: Transformación Euclídea 2D}
+
+\begin{tcolorbox}[problemaBox, title={Enunciado del Problema 1}]
+Se tienen dos sistemas de coordenadas en centímetros: $(x,y)$ y $(x',y')$. El origen del segundo sistema de coordenadas se encuentra $3\text{ cm}$ a la derecha y $2\text{ cm}$ hacia arriba del origen del primer sistema de coordenadas. Los ejes del segundo sistema de coordenadas se encuentran rotados $30^\circ$ (en sentido antihorario) con respecto al primer sistema de coordenadas.
+
+\begin{enumerate}[label=\textbf{\alph*.}]
+    \item Encuentre la matriz de transformación $H$ tal que:
+    \begin{equation}
+    \lambda \begin{bmatrix} x \\ y \\ 1 \end{bmatrix} = H \begin{bmatrix} x' \\ y' \\ 1 \end{bmatrix}
+    \end{equation}
+    \item Usando la ecuación anterior, si un punto en el sistema $(x',y')$ se encuentra en las coordenadas $(x'=1, y'=2)$, calcule las coordenadas de este punto en el sistema $(x,y)$.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection{Deducción Matemática de la Parte a: Matriz $H$}
+
+Sea el sistema canónico de referencia $(x, y)$ con base ortonormal $\{\mathbf{e}_1, \mathbf{e}_2\}$ y origen $O = (0,0)^T$.
+
+El segundo sistema de referencia $(x', y')$ posee:
+\begin{enumerate}
+    \item \textbf{Vector de traslación del origen $O'$ expresado en el marco $(x, y)$:}
+    \begin{equation}
+    \mathbf{t} = \begin{bmatrix} t_x \\ t_y \end{bmatrix} = \begin{bmatrix} 3 \\ 2 \end{bmatrix}\text{ cm}
+    \end{equation}
+    \item \textbf{Orientación angular:} Los ejes de $(x', y')$ están rotados un ángulo $\theta = +30^\circ$ en sentido antihorario respecto a los ejes de $(x, y)$. La matriz de rotación ortogonal canónica $R(\theta) \in SO(2)$ que lleva las componentes del sistema rotado al sistema base es:
+    \begin{equation}
+    R(\theta) = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}
+    \end{equation}
+\end{enumerate}
+
+Para $\theta = 30^\circ = \frac{\pi}{6}\text{ rad}$:
+\begin{align}
+\cos(30^\circ) &= \frac{\sqrt{3}}{2} \approx 0.8660254038 \\
+\sin(30^\circ) &= \frac{1}{2} = 0.5
+\end{align}
+Por ende:
+\begin{equation}
+R(30^\circ) = \begin{bmatrix} \frac{\sqrt{3}}{2} & -\frac{1}{2} \\[0.2em] \frac{1}{2} & \frac{\sqrt{3}}{2} \end{bmatrix} \approx \begin{bmatrix} 0.866025 & -0.500000 \\ 0.500000 & 0.866025 \end{bmatrix}
+\end{equation}
+
+La transformación euclídea (isométrica) relaciona cualquier vector de posición euclidiano como:
+\begin{equation}
+\begin{bmatrix} x \\ y \end{bmatrix} = R(30^\circ) \begin{bmatrix} x' \\ y' \end{bmatrix} + \mathbf{t}
+\end{equation}
+Expandiendo por componentes:
+\begin{align}
+x &= x' \cos(30^\circ) - y' \sin(30^\circ) + 3 = \frac{\sqrt{3}}{2} x' - \frac{1}{2} y' + 3 \\
+y &= x' \sin(30^\circ) + y' \cos(30^\circ) + 2 = \frac{1}{2} x' + \frac{\sqrt{3}}{2} y' + 2
+\end{align}
+
+Expresando en forma matricial homogénea $3\times 3$, agregando la fila canónica $[0, 0, 1]$ con factor de escala global $\lambda = 1$:
+\begin{equation}
+\lambda \begin{bmatrix} x \\ y \\ 1 \end{bmatrix} = \begin{bmatrix}
+\cos(30^\circ) & -\sin(30^\circ) & t_x \\
+\sin(30^\circ) &  \cos(30^\circ) & t_y \\
+0 & 0 & 1
+\end{bmatrix} \begin{bmatrix} x' \\ y' \\ 1 \end{bmatrix}
+\end{equation}
+
+Sustituyendo los valores analíticos:
+\begin{tcolorbox}[resBox, title={Resultado Parte a: Matriz $H$}]
+Forma analítica exacta:
+\begin{equation}
+H = \begin{bmatrix}
+\dfrac{\sqrt{3}}{2} & -\dfrac{1}{2} & 3 \\[0.8em]
+\dfrac{1}{2} & \dfrac{\sqrt{3}}{2} & 2 \\[0.8em]
+0 & 0 & 1
+\end{bmatrix}
+\end{equation}
+Forma decimal aproximada (6 cifras significativas):
+\begin{equation}
+H \approx \begin{bmatrix}
+0.866025 & -0.500000 & 3.000000 \\
+0.500000 &  0.866025 & 2.000000 \\
+0.000000 &  0.000000 & 1.000000
+\end{bmatrix}
+\end{equation}
+\end{tcolorbox}
+
+\subsection{Cálculo de la Parte b: Transformación del Punto $(x'=1, y'=2)$}
+
+Dado el vector en coordenadas homogéneas del sistema $(x', y')$:
+\begin{equation}
+\tilde{\mathbf{x}}' = \begin{bmatrix} x' \\ y' \\ 1 \end{bmatrix} = \begin{bmatrix} 1 \\ 2 \\ 1 \end{bmatrix}
+\end{equation}
+
+Efectuamos el producto matricial fila por columna sin omitir pasos:
+\begin{align}
+\lambda \begin{bmatrix} x \\ y \\ 1 \end{bmatrix} &= \begin{bmatrix}
+\dfrac{\sqrt{3}}{2} & -\dfrac{1}{2} & 3 \\[0.8em]
+\dfrac{1}{2} & \dfrac{\sqrt{3}}{2} & 2 \\[0.8em]
+0 & 0 & 1
+\end{bmatrix} \begin{bmatrix} 1 \\ 2 \\ 1 \end{bmatrix} \\[0.5em]
+&= \begin{bmatrix}
+\left(\dfrac{\sqrt{3}}{2}\right)(1) + \left(-\dfrac{1}{2}\right)(2) + (3)(1) \\[0.8em]
+\left(\dfrac{1}{2}\right)(1) + \left(\dfrac{\sqrt{3}}{2}\right)(2) + (2)(1) \\[0.8em]
+(0)(1) + (0)(2) + (1)(1)
+\end{bmatrix} \\[0.5em]
+&= \begin{bmatrix}
+\dfrac{\sqrt{3}}{2} - 1 + 3 \\[0.8em]
+\dfrac{1}{2} + \sqrt{3} + 2 \\[0.8em]
+1
+\end{bmatrix} = \begin{bmatrix}
+\dfrac{\sqrt{3}}{2} + 2 \\[0.8em]
+\sqrt{3} + \dfrac{5}{2} \\[0.8em]
+1
+\end{bmatrix}
+\end{align}
+
+Observamos que la tercera componente es idénticamente 1, por lo que el factor de escala homogéneo es $\lambda = 1$.
+
+Deshomogeneizando directamente:
+\begin{align}
+x &= \frac{\sqrt{3}}{2} + 2 \approx 0.866025 + 2 = 2.866025\text{ cm} \\
+y &= \sqrt{3} + \frac{5}{2} \approx 1.732051 + 2.5 = 4.232051\text{ cm}
+\end{align}
+
+\begin{tcolorbox}[resBox, title={Resultado Parte b: Coordenadas en el Sistema $(x, y)$}]
+\begin{equation}
+(x, y) = \left(2 + \frac{\sqrt{3}}{2},\, \frac{5}{2} + \sqrt{3}\right)\text{ cm} \approx (2.866025,\, 4.232051)\text{ cm}
+\end{equation}
+\end{tcolorbox}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.2, >=Stealth]
+    % Rejilla suave
+    \draw[very thin, gray!30] (-1,-1) grid (6,6);
+    % Ejes (x, y)
+    \draw[->, thick, darkblue] (0,0) -- (5.5,0) node[right] {$x\text{ [cm]}$};
+    \draw[->, thick, darkblue] (0,0) -- (0,5.5) node[above] {$y\text{ [cm]}$};
+    \node[below left, darkblue] at (0,0) {$O(0,0)$};
+    
+    % Origen O'
+    \coordinate (Oprime) at (3,2);
+    \draw[fill=unsaacred] (Oprime) circle (2pt) node[below right, unsaacred] {$O'(3,2)$};
+    \draw[dashed, gray] (3,0) -- (3,2) -- (0,2);
+    
+    % Ejes rotados (x', y')
+    \draw[->, thick, unsaacred] (Oprime) -- ++(30:3) node[right] {$x'$};
+    \draw[->, thick, unsaacred] (Oprime) -- ++(120:3) node[above left] {$y'$};
+    
+    % Arco de angulo 30
+    \draw[->, thin] (Oprime) ++(0:1.2) arc (0:30:1.2);
+    \node at ($(Oprime)+(15:1.5)$) {\small $30^\circ$};
+    
+    % Punto P
+    \coordinate (P) at (2.866, 4.232);
+    \draw[fill=black] (P) circle (2.5pt);
+    \node[above right] at (P) {$\mathbf{P} \begin{cases} (x'=1, y'=2) \\ (x=2.866, y=4.232) \end{cases}$};
+    
+    \draw[dotted, thick, unsaacred] (Oprime) -- ++(30:1) -- (P);
+    \draw[dashed, darkblue] (2.866,0) -- (P) -- (0,4.232);
+\end{tikzpicture}
+\end{center}
+
+\newpage
+
+% -------------------------------------------------------------
+% EJERCICIO 2
+% -------------------------------------------------------------
+\section{Problema 2: Transformación de Similaridad 2D}
+
+\begin{tcolorbox}[problemaBox, title={Enunciado del Problema 2}]
+Se tienen dos sistemas de coordenadas:
+\begin{enumerate}[label=\textbf{\alph*)}]
+    \item $(x,y)$ en centímetros, y
+    \item $(x',y')$ en píxeles.
+\end{enumerate}
+El origen del segundo sistema de coordenadas se encuentra $1\text{ cm}$ a la derecha y $3\text{ cm}$ hacia arriba del origen del primer sistema de coordenadas. No hay rotación entre los ejes. Cada píxel mide $1\text{ milímetro}$. Es decir, si $(x'=20, y'=10)$, entonces $(x=3, y=4)$.
+
+\begin{enumerate}[label=\textbf{\alph*.}]
+    \item Encuentre la matriz de transformación $H$ para la ecuación:
+    \begin{equation}
+    \lambda \begin{bmatrix} x \\ y \\ 1 \end{bmatrix} = H \begin{bmatrix} x' \\ y' \\ 1 \end{bmatrix} \tag{1}
+    \end{equation}
+    \item Usando la ecuación anterior, si un punto en el sistema $(x,y)$ se encuentra en las coordenadas $(x=8.3, y=4.2)$, calcule las coordenadas de este punto en el sistema $(x',y')$.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection{Análisis Dimensional y Deducción de la Parte a: Matriz $H$}
+
+\begin{enumerate}
+    \item \textbf{Factor de escala métrica:}
+    Dado que cada píxel tiene una dimensión física de $1\text{ mm}$:
+    \begin{equation}
+    1\text{ px} = 1\text{ mm} = 0.1\text{ cm} = \frac{1}{10}\text{ cm}
+    \end{equation}
+    Por consiguiente, el factor de escala isotrópico de píxeles a centímetros es:
+    \begin{equation}
+    s = 0.1\text{ cm/px}
+    \end{equation}
+    
+    \item \textbf{Vector de traslación del origen $O'$ hacia $(x,y)$:}
+    El origen del marco de píxeles $(x'=0, y'=0)$ está ubicado en:
+    \begin{equation}
+    \mathbf{t} = \begin{bmatrix} t_x \\ t_y \end{bmatrix} = \begin{bmatrix} 1 \\ 3 \end{bmatrix}\text{ cm}
+    \end{equation}
+    
+    \item \textbf{Orientación:} No hay rotación entre los ejes ortogonales, por lo que $R = I_{2\times 2}$.
+\end{enumerate}
+
+La relación funcional entre las coordenadas continuas $(x,y)$ y las discretas $(x',y')$ es:
+\begin{align}
+x &= s \cdot x' + t_x = 0.1 x' + 1 \\
+y &= s \cdot y' + t_y = 0.1 y' + 3
+\end{align}
+
+\subsubsection{Comprobación con el Caso de Control del Enunciado}
+Evaluando el punto dado en el texto $(x'=20\text{ px}, y'=10\text{ px})$:
+\begin{align}
+x &= 0.1(20) + 1 = 2 + 1 = 3\text{ cm} \quad \text{\checkmark (Coincide)} \\
+y &= 0.1(10) + 3 = 1 + 3 = 4\text{ cm} \quad \text{\checkmark (Coincide)}
+\end{align}
+
+Formulando en coordenadas homogéneas con $\lambda = 1$:
+\begin{equation}
+\lambda \begin{bmatrix} x \\ y \\ 1 \end{bmatrix} = \begin{bmatrix}
+s & 0 & t_x \\
+0 & s & t_y \\
+0 & 0 & 1
+\end{bmatrix} \begin{bmatrix} x' \\ y' \\ 1 \end{bmatrix} = \begin{bmatrix}
+0.1 & 0 & 1 \\
+0 & 0.1 & 3 \\
+0 & 0 & 1
+\end{bmatrix} \begin{bmatrix} x' \\ y' \\ 1 \end{bmatrix}
+\end{equation}
+
+\begin{tcolorbox}[resBox, title={Resultado Parte a: Matriz de Similaridad $H$}]
+\begin{equation}
+H = \begin{bmatrix}
+0.1 & 0 & 1 \\
+0 & 0.1 & 3 \\
+0 & 0 & 1
+\end{bmatrix} = \begin{bmatrix}
+\dfrac{1}{10} & 0 & 1 \\[0.5em]
+0 & \dfrac{1}{10} & 3 \\[0.5em]
+0 & 0 & 1
+\end{bmatrix}
+\end{equation}
+\end{tcolorbox}
+
+\subsection{Cálculo de la Parte b: Transformación de $(x=8.3, y=4.2)$ a Píxeles}
+
+Para transformar un punto del sistema $(x,y)$ al sistema $(x',y')$, debemos invertir la relación proyectiva canónica:
+\begin{equation}
+\tilde{\mathbf{x}} = H \tilde{\mathbf{x}}' \implies \tilde{\mathbf{x}}' = H^{-1} \tilde{\mathbf{x}}
+\end{equation}
+
+\subsubsection{Cálculo Analítico de la Matriz Inversa $H^{-1}$}
+Para una matriz afín particionada por bloques:
+\begin{equation}
+H = \begin{bmatrix} A & \mathbf{t} \\ \mathbf{0}^T & 1 \end{bmatrix} \implies H^{-1} = \begin{bmatrix} A^{-1} & -A^{-1}\mathbf{t} \\ \mathbf{0}^T & 1 \end{bmatrix}
+\end{equation}
+Donde $A = \begin{bmatrix} 0.1 & 0 \\ 0 & 0.1 \end{bmatrix} = 0.1 I_2$. Su inversa es directa:
+\begin{equation}
+A^{-1} = \frac{1}{0.1} I_2 = 10 I_2 = \begin{bmatrix} 10 & 0 \\ 0 & 10 \end{bmatrix}
+\end{equation}
+Y el término de traslación inversa es:
+\begin{equation}
+-A^{-1} \mathbf{t} = -\begin{bmatrix} 10 & 0 \\ 0 & 10 \end{bmatrix} \begin{bmatrix} 1 \\ 3 \end{bmatrix} = -\begin{bmatrix} 10 \\ 30 \end{bmatrix} = \begin{bmatrix} -10 \\ -30 \end{bmatrix}
+\end{equation}
+
+Por consiguiente, la matriz inversa exacta es:
+\begin{equation}
+H^{-1} = \begin{bmatrix}
+10 & 0 & -10 \\
+0 & 10 & -30 \\
+0 & 0 & 1
+\end{bmatrix}
+\end{equation}
+
+\subsubsection{Multiplicación Matricial con $\mathbf{x} = [8.3, 4.2, 1]^T$}
+\begin{align}
+\begin{bmatrix} x' \\ y' \\ 1 \end{bmatrix} &= \begin{bmatrix}
+10 & 0 & -10 \\
+0 & 10 & -30 \\
+0 & 0 & 1
+\end{bmatrix} \begin{bmatrix} 8.3 \\ 4.2 \\ 1 \end{bmatrix} \\[0.5em]
+&= \begin{bmatrix}
+(10)(8.3) + (0)(4.2) + (-10)(1) \\
+(0)(8.3) + (10)(4.2) + (-30)(1) \\
+(0)(8.3) + (0)(4.2) + (1)(1)
+\end{bmatrix} \\[0.5em]
+&= \begin{bmatrix}
+83 - 10 \\
+42 - 30 \\
+1
+\end{bmatrix} = \begin{bmatrix}
+73 \\
+12 \\
+1
+\end{bmatrix}
+\end{align}
+
+\begin{tcolorbox}[resBox, title={Resultado Parte b: Coordenadas en el Sistema de Píxeles $(x', y')$}]
+\begin{equation}
+x' = 73\text{ píxeles}, \quad y' = 12\text{ píxeles}
+\end{equation}
+\end{tcolorbox}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.78]
+    \begin{scope}
+        \draw[very thin, gray!25] (0,0) grid (6,5);
+        \draw[->, thick, darkblue] (0,0) -- (6.4,0) node[right] {$x\,[\mathrm{cm}]$};
+        \draw[->, thick, darkblue] (0,0) -- (0,5.4) node[above] {$y\,[\mathrm{cm}]$};
+        \draw[fill=unsaacred] (1,3) circle (2pt) node[above right] {$O'(1,3)$};
+        \draw[dashed, gray] (1,0) -- (1,3) -- (0,3);
+        \coordinate (Pcm) at (4.3,4.2);
+        \draw[fill=orange!85!black] (Pcm) circle (2.5pt);
+        \node[above right, orange!85!black] at (Pcm) {$P(8.3,4.2)$};
+        \draw[->, thick, orange!85!black] (1,3) -- (Pcm);
+        \node[darkblue] at (3,5.75) {\textbf{Sistema métrico}};
+    \end{scope}
+    \begin{scope}[xshift=8.3cm]
+        \draw[very thin, gray!25] (0,0) grid (7,5);
+        \draw[->, thick, darkblue] (0,0) -- (7.4,0) node[right] {$x'\,[\mathrm{px}]$};
+        \draw[->, thick, darkblue] (0,0) -- (0,5.4) node[above] {$y'\,[\mathrm{px}]$};
+        \draw[fill=unsaacred] (1,3) circle (2pt) node[above right] {$O'(0,0)$};
+        \draw[fill=orange!85!black] (6.1,1.0) circle (2.5pt);
+        \node[above right, orange!85!black] at (6.1,1.0) {$P'(73,12)$};
+        \draw[->, thick, orange!85!black] (1,3) -- (6.1,1.0);
+        \node[darkblue] at (3.5,5.75) {\textbf{Sistema de píxeles}};
+    \end{scope}
+    \draw[->, very thick, green!50!black] (6.5,2.5) -- (8.0,2.5)
+        node[midway, above] {$H^{-1}$};
+\end{tikzpicture}
+\end{center}
+
+\newpage
+
+% -------------------------------------------------------------
+% EJERCICIO 3
+% -------------------------------------------------------------
+\section{Problema 3: Transformación 2D General (Homografía)}
+
+\begin{tcolorbox}[problemaBox, title={Enunciado del Problema 3}]
+Se tienen dos sistemas de coordenadas en milímetros: a) $(x,y)$ y b) $(x',y')$. La matriz $H$ de la ecuación (1) que define la transformación entre ambos sistemas de coordenadas es:
+\begin{equation}
+H = \begin{bmatrix}
+1 & 2 & 1 \\
+2 & 3 & -1 \\
+2 & 0 & 2
+\end{bmatrix}
+\end{equation}
+
+\begin{enumerate}[label=\textbf{\alph*.}]
+    \item Si un punto en el sistema $(x',y')$ se encuentra en las coordenadas $(x'=3, y'=2)$, calcule las coordenadas de este punto en el sistema $(x,y)$.
+    \item Una recta en el sistema $(x',y')$ está definida por los dos puntos $(1,1)$ y $(2,3)$. Encuentre la ecuación de la recta en el sistema $(x,y)$.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection{Cálculo de la Parte a: Transformación del Punto $(x'=3, y'=2)$}
+
+El punto en coordenadas homogéneas es $\tilde{\mathbf{x}}' = [3, 2, 1]^T$.
+Aplicamos la transformación proyectiva:
+\begin{align}
+\lambda \begin{bmatrix} x \\ y \\ 1 \end{bmatrix} &= H \begin{bmatrix} x' \\ y' \\ 1 \end{bmatrix} = \begin{bmatrix}
+1 & 2 & 1 \\
+2 & 3 & -1 \\
+2 & 0 & 2
+\end{bmatrix} \begin{bmatrix} 3 \\ 2 \\ 1 \end{bmatrix} \\[0.5em]
+&= \begin{bmatrix}
+(1)(3) + (2)(2) + (1)(1) \\
+(2)(3) + (3)(2) + (-1)(1) \\
+(2)(3) + (0)(2) + (2)(1)
+\end{bmatrix} \\[0.5em]
+&= \begin{bmatrix}
+3 + 4 + 1 \\
+6 + 6 - 1 \\
+6 + 0 + 2
+\end{bmatrix} = \begin{bmatrix}
+8 \\
+11 \\
+8
+\end{bmatrix}
+\end{align}
+
+Del vector proyectivo resultante:
+\begin{equation}
+\tilde{x}_1 = 8, \quad \tilde{x}_2 = 11, \quad \tilde{x}_3 = \lambda = 8
+\end{equation}
+
+Deshomogeneizando (división de perspectiva):
+\begin{align}
+x &= \frac{\tilde{x}_1}{\tilde{x}_3} = \frac{8}{8} = 1\text{ mm} \\
+y &= \frac{\tilde{x}_2}{\tilde{x}_3} = \frac{11}{8} = 1.375\text{ mm}
+\end{align}
+
+\begin{tcolorbox}[resBox, title={Resultado Parte a: Coordenadas del Punto en $(x, y)$}]
+\begin{equation}
+(x, y) = \left(1,\, \frac{11}{8}\right)\text{ mm} = (1.000,\, 1.375)\text{ mm}
+\end{equation}
+\end{tcolorbox}
+
+\subsection{Cálculo de la Parte b: Transformación de la Recta}
+
+Una propiedad fundamental de las transformaciones proyectivas (homografías) es que \textbf{mapean rectas en rectas} (preservan la colinealidad). Desarrollaremos este problema empleando dos métodos matemáticos rigurosos independientes:
+
+\subsubsection{Método 1: Por Mapeo de Puntos Soporte}
+Sean los dos puntos que definen la recta en el marco $(x', y')$:
+\begin{equation}
+\mathbf{p}_1' = \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}, \quad \mathbf{p}_2' = \begin{bmatrix} 2 \\ 3 \\ 1 \end{bmatrix}
+\end{equation}
+
+\textbf{1. Transformación del punto $\mathbf{p}_1'$:}
+\begin{align}
+\lambda_1 \tilde{\mathbf{p}}_1 &= H \mathbf{p}_1' = \begin{bmatrix}
+1 & 2 & 1 \\
+2 & 3 & -1 \\
+2 & 0 & 2
+\end{bmatrix} \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix} = \begin{bmatrix}
+1(1) + 2(1) + 1(1) \\
+2(1) + 3(1) - 1(1) \\
+2(1) + 0(1) + 2(1)
+\end{bmatrix} = \begin{bmatrix}
+4 \\
+4 \\
+4
+\end{bmatrix}
+\end{align}
+Deshomogeneizando con $\lambda_1 = 4$:
+\begin{equation}
+x_1 = \frac{4}{4} = 1, \quad y_1 = \frac{4}{4} = 1 \implies \mathbf{p}_1 = (1, 1)\text{ mm}
+\end{equation}
+
+\textbf{2. Transformación del punto $\mathbf{p}_2'$:}
+\begin{align}
+\lambda_2 \tilde{\mathbf{p}}_2 &= H \mathbf{p}_2' = \begin{bmatrix}
+1 & 2 & 1 \\
+2 & 3 & -1 \\
+2 & 0 & 2
+\end{bmatrix} \begin{bmatrix} 2 \\ 3 \\ 1 \end{bmatrix} = \begin{bmatrix}
+1(2) + 2(3) + 1(1) \\
+2(2) + 3(3) - 1(1) \\
+2(2) + 0(3) + 2(1)
+\end{bmatrix} = \begin{bmatrix}
+2 + 6 + 1 \\
+4 + 9 - 1 \\
+4 + 0 + 2
+\end{bmatrix} = \begin{bmatrix}
+9 \\
+12 \\
+6
+\end{bmatrix}
+\end{align}
+Deshomogeneizando con $\lambda_2 = 6$:
+\begin{equation}
+x_2 = \frac{9}{6} = \frac{3}{2} = 1.5, \quad y_2 = \frac{12}{6} = 2 \implies \mathbf{p}_2 = (1.5, 2)\text{ mm}
+\end{equation}
+
+\textbf{3. Ecuación cartesiana de la recta que pasa por $\mathbf{p}_1(1,1)$ y $\mathbf{p}_2(1.5, 2)$:}
+Calculamos la pendiente $m$:
+\begin{equation}
+m = \frac{y_2 - y_1}{x_2 - x_1} = \frac{2 - 1}{1.5 - 1} = \frac{1}{0.5} = 2
+\end{equation}
+Aplicando la ecuación punto-pendiente con $(x_1, y_1) = (1, 1)$:
+\begin{align}
+y - y_1 &= m(x - x_1) \\
+y - 1 &= 2(x - 1) \\
+y - 1 &= 2x - 2 \\
+y &= 2x - 1 \iff 2x - y - 1 = 0
+\end{align}
+
+\subsubsection{Método 2: Por Álgebra Proyectiva Dual ($\mathbf{l} = H^{-T} \mathbf{l}'$)}
+
+La recta $\mathbf{l}'$ en el plano proyectivo original se halla mediante el producto cruz de sus dos puntos homogéneos:
+\begin{equation}
+\mathbf{l}' = \mathbf{p}_1' \times \mathbf{p}_2' = \det \begin{bmatrix} \mathbf{i} & \mathbf{j} & \mathbf{k} \\ 1 & 1 & 1 \\ 2 & 3 & 1 \end{bmatrix} = \begin{bmatrix} (1)(1) - (1)(3) \\ -((1)(1) - (1)(2)) \\ (1)(3) - (1)(2) \end{bmatrix} = \begin{bmatrix} -2 \\ 1 \\ 1 \end{bmatrix}
+\end{equation}
+Verificamos incidencia:
+\begin{align}
+{\mathbf{l}'}^T \mathbf{p}_1' &= (-2)(1) + (1)(1) + (1)(1) = -2 + 2 = 0 \quad \text{\checkmark} \\
+{\mathbf{l}'}^T \mathbf{p}_2' &= (-2)(2) + (1)(3) + (1)(1) = -4 + 4 = 0 \quad \text{\checkmark}
+\end{align}
+
+Bajo la homografía $H$, la recta se transforma covariantemente según $\mathbf{l} = H^{-T} \mathbf{l}'$. Esto equivale a resolver el sistema lineal:
+\begin{equation}
+H^T \mathbf{l} = \mathbf{l}'
+\end{equation}
+Donde la matriz transpuesta es:
+\begin{equation}
+H^T = \begin{bmatrix}
+1 & 2 & 2 \\
+2 & 3 & 0 \\
+1 & -1 & 2
+\end{bmatrix}
+\end{equation}
+Escribiendo el sistema de 3 ecuaciones lineales con 3 incógnitas $\mathbf{l} = [l_1, l_2, l_3]^T$:
+\begin{align}
+l_1 + 2 l_2 + 2 l_3 &= -2 \tag{E1} \\
+2 l_1 + 3 l_2 &= 1 \tag{E2} \\
+l_1 - l_2 + 2 l_3 &= 1 \tag{E3}
+\end{align}
+
+Restando la ecuación (E3) de la ecuación (E1):
+\begin{align}
+(l_1 + 2 l_2 + 2 l_3) - (l_1 - l_2 + 2 l_3) &= -2 - 1 \\
+3 l_2 &= -3 \implies \mathbf{l_2 = -1}
+\end{align}
+
+Sustituyendo $l_2 = -1$ en la ecuación (E2):
+\begin{equation}
+2 l_1 + 3(-1) = 1 \implies 2 l_1 - 3 = 1 \implies 2 l_1 = 4 \implies \mathbf{l_1 = 2}
+\end{equation}
+
+Sustituyendo $l_1 = 2$ y $l_2 = -1$ en la ecuación (E3):
+\begin{equation}
+2 - (-1) + 2 l_3 = 1 \implies 3 + 2 l_3 = 1 \implies 2 l_3 = -2 \implies \mathbf{l_3 = -1}
+\end{equation}
+
+Por lo tanto, el vector de la recta transformada es:
+\begin{equation}
+\mathbf{l} = \begin{bmatrix} 2 \\ -1 \\ -1 \end{bmatrix}
+\end{equation}
+
+La ecuación implícita asociada a este vector de recta proyectiva es $\mathbf{l}^T \mathbf{x} = 0$:
+\begin{equation}
+l_1 x + l_2 y + l_3 = 0 \iff 2x - y - 1 = 0 \iff y = 2x - 1
+\end{equation}
+
+\begin{tcolorbox}[resBox, title={Resultado Parte b: Ecuación de la Recta en el Sistema $(x, y)$}]
+Ambos métodos convergen con total congruencia al resultado:
+\begin{equation}
+2x - y - 1 = 0 \quad \iff \quad y = 2x - 1
+\end{equation}
+\end{tcolorbox}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.9]
+    \begin{scope}
+        \draw[very thin, gray!25] (0,0) grid (4,4);
+        \draw[->, thick, darkblue] (0,0) -- (4.5,0) node[right] {$x'$};
+        \draw[->, thick, darkblue] (0,0) -- (0,4.5) node[above] {$y'$};
+        \draw[thick, orange!85!black] (0.5,0.5) -- (2.4,3.35);
+        \draw[fill=unsaacred] (1,1) circle (2.5pt) node[below right] {$p'_1(1,1)$};
+        \draw[fill=unsaacred] (2,3) circle (2.5pt) node[above right] {$p'_2(2,3)$};
+        \node[darkblue] at (2,4.85) {\textbf{Recta original}};
+    \end{scope}
+    \begin{scope}[xshift=6.8cm]
+        \draw[very thin, gray!25] (0,0) grid (4,4);
+        \draw[->, thick, darkblue] (0,0) -- (4.5,0) node[right] {$x$};
+        \draw[->, thick, darkblue] (0,0) -- (0,4.5) node[above] {$y$};
+        \draw[thick, green!50!black] (0,0) -- (2.45,3.9);
+        \draw[fill=unsaacred] (1,1) circle (2.5pt) node[below right] {$p_1(1,1)$};
+        \draw[fill=unsaacred] (1.5,2) circle (2.5pt) node[above right] {$p_2(1.5,2)$};
+        \draw[fill=orange!85!black] (1,1.375) circle (2.5pt)
+            node[right] {$P(1,1.375)$};
+        \node[darkblue] at (2,4.85) {\textbf{Recta transformada}};
+        \node[green!50!black] at (2,0.35) {$y=2x-1$};
+    \end{scope}
+    \draw[->, very thick, green!50!black] (4.7,2.1) -- (6.2,2.1)
+        node[midway, above] {$H$};
+\end{tikzpicture}
+\end{center}
+
+\newpage
+
+% -------------------------------------------------------------
+% EJERCICIO 4
+% -------------------------------------------------------------
+\section{Problema 4: Transformación 3D Euclídea}
+
+\begin{tcolorbox}[problemaBox, title={Enunciado del Problema 4}]
+Se tienen dos sistemas de coordenadas en milímetros a) $(X,Y,Z)$ y b) $(X',Y',Z')$. Ambos sistemas de coordenadas están definidos de la siguiente manera:
+\begin{equation}
+X = X' + 20, \quad Y = Y', \quad Z = Z' + 10
+\end{equation}
+No hay rotación.
+
+\begin{enumerate}[label=\textbf{\alph*.}]
+    \item Encuentre la matriz de rotación $R$ y el vector de traslación $\mathbf{t}$ tal que:
+    \begin{equation}
+    \begin{bmatrix} X \\ Y \\ Z \end{bmatrix} = R \begin{bmatrix} X' \\ Y' \\ Z' \end{bmatrix} + \mathbf{t} \tag{2}
+    \end{equation}
+    \item Encuentre la matriz $H$ que permite relacionar $(X,Y,Z)$ y $(X',Y',Z')$ en coordenadas homogéneas.
+    \item Suponiendo ahora que no hay traslación, y que el segundo sistema de coordenadas se obtiene haciendo rotar $90^\circ$ el eje $Z'$ en sentido antihorario, ¿cómo es ahora la matriz $H$?
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection{Cálculo de la Parte a: Matriz $R$ y Vector $\mathbf{t}$}
+
+Reescribiendo el sistema lineal en forma de suma de producto matricial más vector constante:
+\begin{align}
+X &= 1 \cdot X' + 0 \cdot Y' + 0 \cdot Z' + 20 \\
+Y &= 0 \cdot X' + 1 \cdot Y' + 0 \cdot Z' + 0 \\
+Z &= 0 \cdot X' + 0 \cdot Y' + 1 \cdot Z' + 10
+\end{align}
+
+Expresado en notación vectorial:
+\begin{equation}
+\begin{bmatrix} X \\ Y \\ Z \end{bmatrix} = \begin{bmatrix}
+1 & 0 & 0 \\
+0 & 1 & 0 \\
+0 & 0 & 1
+\end{bmatrix} \begin{bmatrix} X' \\ Y' \\ Z' \end{bmatrix} + \begin{bmatrix} 20 \\ 0 \\ 10 \end{bmatrix}
+\end{equation}
+
+\begin{tcolorbox}[resBox, title={Resultado Parte a: Matriz $R$ y Vector de Traslación $\mathbf{t}$}]
+\begin{equation}
+R = I_{3\times 3} = \begin{bmatrix}
+1 & 0 & 0 \\
+0 & 1 & 0 \\
+0 & 0 & 1
+\end{bmatrix}, \qquad \mathbf{t} = \begin{bmatrix} 20 \\ 0 \\ 10 \end{bmatrix}\text{ mm}
+\end{equation}
+\end{tcolorbox}
+
+\subsection{Cálculo de la Parte b: Matriz Homogénea $H_{4\times 4}$}
+
+En el espacio proyectivo tridimensional $\mathbb{P}^3$, un punto euclidiano $(X,Y,Z)$ se representa mediante el vector homogéneo $[X, Y, Z, 1]^T$. La transformación afín rígida se compacta en una matriz de bloques de tamaño $4\times 4$:
+\begin{equation}
+\begin{bmatrix} X \\ Y \\ Z \\ 1 \end{bmatrix} = \begin{bmatrix}
+R_{3\times 3} & \mathbf{t}_{3\times 1} \\
+\mathbf{0}_{1\times 3} & 1
+\end{bmatrix} \begin{bmatrix} X' \\ Y' \\ Z' \\ 1 \end{bmatrix}
+\end{equation}
+
+Sustituyendo $R = I_3$ y $\mathbf{t} = [20, 0, 10]^T$:
+\begin{tcolorbox}[resBox, title={Resultado Parte b: Matriz Homogénea $H$}]
+\begin{equation}
+H = \begin{bmatrix}
+1 & 0 & 0 & 20 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 1 & 10 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\end{equation}
+\end{tcolorbox}
+
+\subsection{Cálculo de la Parte c: Rotación de $90^\circ$ sobre el Eje $Z'$ sin Traslación}
+
+Bajo las nuevas condiciones:
+\begin{enumerate}
+    \item \textbf{Traslación nula:} $\mathbf{t} = \mathbf{0} = [0, 0, 0]^T$.
+    \item \textbf{Rotación antihoraria de $\theta = 90^\circ$ alrededor del eje $Z$:}
+    La matriz canónica de rotación elemental sobre el eje $Z$ es:
+    \begin{equation}
+    R_z(\theta) = \begin{bmatrix}
+    \cos\theta & -\sin\theta & 0 \\
+    \sin\theta &  \cos\theta & 0 \\
+    0 & 0 & 1
+    \end{bmatrix}
+    \end{equation}
+    Para $\theta = 90^\circ = \frac{\pi}{2}$:
+    \begin{equation}
+    \cos(90^\circ) = 0, \quad \sin(90^\circ) = 1
+    \end{equation}
+    Por tanto:
+    \begin{equation}
+    R_z(90^\circ) = \begin{bmatrix}
+    0 & -1 & 0 \\
+    1 &  0 & 0 \\
+    0 &  0 & 1
+    \end{bmatrix}
+    \end{equation}
+\end{enumerate}
+
+Interpretación geométrica de bases vectoriales: Los vectores de la base $\{{\mathbf{i}}', {\mathbf{j}}', {\mathbf{k}}'\}$ se relacionan con la base original $\{{\mathbf{i}}, {\mathbf{j}}, {\mathbf{k}}\}$ según:
+\begin{align}
+{\mathbf{i}}' &= {\mathbf{j}} \\
+{\mathbf{j}}' &= -{\mathbf{i}} \\
+{\mathbf{k}}' &= {\mathbf{k}}
+\end{align}
+Cualquier punto con coordenadas $(X', Y', Z')$ se expresa en el marco de referencia $(X, Y, Z)$ como:
+\begin{equation}
+\begin{bmatrix} X \\ Y \\ Z \end{bmatrix} = X' {\mathbf{i}}' + Y' {\mathbf{j}}' + Z' {\mathbf{k}}' = X' {\mathbf{j}} - Y' {\mathbf{i}} + Z' {\mathbf{k}} = \begin{bmatrix} -Y' \\ X' \\ Z' \end{bmatrix}
+\end{equation}
+
+Insertando esta rotación en la estructura homogénea $4\times 4$ con vector de traslación nulo:
+\begin{tcolorbox}[resBox, title={Resultado Parte c: Matriz Homogénea $H$ Rotada}]
+\begin{equation}
+H = \begin{bmatrix}
+0 & -1 & 0 & 0 \\
+1 &  0 & 0 & 0 \\
+0 &  0 & 1 & 0 \\
+0 &  0 & 0 & 1
+\end{bmatrix}
+\end{equation}
+\end{tcolorbox}
+
+\begin{center}
+\begin{tikzpicture}[
+    >=Stealth,
+    x={(1cm,0cm)}, y={(-0.55cm,0.32cm)}, z={(0cm,0.9cm)},
+    scale=0.65
+]
+    \draw[->, thick, darkblue] (0,0,0) -- (5,0,0) node[below] {$X$};
+    \draw[->, thick, darkblue] (0,0,0) -- (0,5,0) node[below] {$Y$};
+    \draw[->, thick, darkblue] (0,0,0) -- (0,0,4) node[above] {$Z$};
+    \draw[->, thick, unsaacred] (0,0,0) -- (2,0,0) node[below] {$X'$};
+    \draw[->, thick, unsaacred] (0,0,0) -- (0,2,0) node[above left] {$Y'$};
+    \draw[->, thick, unsaacred] (0,0,0) -- (0,0,2) node[right] {$Z'$};
+    \coordinate (Oprime) at (2,0,1);
+    \fill[orange!85!black] (Oprime) circle (3pt);
+    \node[orange!85!black, right] at (Oprime) {$O'=(20,0,10)$};
+    \draw[->, very thick, orange!85!black] (0,0,0) -- (Oprime)
+        node[midway, right] {$\mathbf t$};
+    \node[darkblue] at (2.5,0,4.6) {\textbf{Traslación 3D}};
+\end{tikzpicture}
+\qquad
+\begin{tikzpicture}[
+    >=Stealth,
+    x={(1cm,0cm)}, y={(-0.55cm,0.32cm)}, z={(0cm,0.9cm)},
+    scale=0.65
+]
+    \draw[->, thick, darkblue] (0,0,0) -- (3.5,0,0) node[below] {$X$};
+    \draw[->, thick, darkblue] (0,0,0) -- (0,3.5,0) node[below] {$Y$};
+    \draw[->, thick, darkblue] (0,0,0) -- (0,0,3.2) node[above] {$Z$};
+    \draw[->, thick, unsaacred] (0,0,0) -- (0,2.5,0) node[below left] {$X'$};
+    \draw[->, thick, unsaacred] (0,0,0) -- (-2.5,0,0) node[below] {$Y'$};
+    \draw[->, thick, unsaacred] (0,0,0) -- (0,0,2.5) node[right] {$Z'$};
+    \draw[->, thick, orange!85!black] (1.1,0,0) arc (0:90:1.1)
+        node[midway, right] {$90^\circ$};
+    \node[darkblue] at (1.5,0,3.8) {\textbf{Rotación en $Z$}};
+\end{tikzpicture}
+\end{center}
+
+\newpage
+
+% -------------------------------------------------------------
+% EJERCICIO 5
+% -------------------------------------------------------------
+\section{Problema 5: Transformación de Perspectiva (Cámara Pinhole)}
+
+\begin{tcolorbox}[problemaBox, title={Enunciado del Problema 5}]
+Usando el modelo de la figura:
+\begin{center}
+\includegraphics[width=0.65\textwidth]{figura_pinhole.jpg}
+\end{center}
+\begin{enumerate}[label=\textbf{\alph*)}]
+    \item Encuentre la matriz de proyección $P$ con $f = 1000\text{ mm}$.
+    \item Si $(X=500, Y=200, Z=800)$, encuentre $(x,y)$.
+    \item Encuentre ahora las coordenadas $(x,y)$ en el plano de proyección, si el punto 3D está dado en un nuevo sistema de coordenadas $(X'=20, Y'=30, Z'=50)$ y relacionado con $(X,Y,Z)$ por medio de la matriz $H$ encontrada en el ejercicio 4.c.
+    \item Definiendo un nuevo sistema de coordenadas 2D $(u,v)$ como $u = \frac{y}{2} + 30$, $v = \frac{x}{4} + 20$, encuentre ahora una ecuación que relacione $(X',Y',Z')$ con $(u,v)$.
+    \item Encuentre $(u,v)$ para el origen del sistema $(X',Y',Z')$, es decir para $(X'=0, Y'=0, Z'=0)$.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection{Deducción de la Parte a: Matriz de Proyección $P$ ($f = 1000\text{ mm}$)}
+
+\subsubsection{Análisis Geométrico del Modelo Pinhole}
+De acuerdo con la figura del enunciado:
+\begin{itemize}
+    \item El centro óptico de la cámara (centro de proyección) se encuentra en el origen $C(0,0,0)$.
+    \item El eje óptico de la cámara está alineado con el eje $+Z$.
+    \item El plano de proyección (plano imagen $\Pi$) está ubicado frontalmente a una distancia fija $Z = f$ del centro óptico.
+    \item Los ejes en el plano imagen $\Pi$ son paralelos a los ejes del espacio 3D: el eje vertical es $x$ (alineado con $X$), y el eje transversal es $y$ (alineado con $Y$).
+\end{itemize}
+
+Por semejanza de triángulos entre el rayo proyectivo que une el centro $C$, el punto tridimensional $M(X,Y,Z)$ y el punto imagen $m(x,y)$:
+\begin{align}
+\frac{x}{f} &= \frac{X}{Z} \implies x = f \frac{X}{Z} \\
+\frac{y}{f} &= \frac{Y}{Z} \implies y = f \frac{Y}{Z}
+\end{align}
+
+\subsubsection{Construcción de la Matriz Proyectiva $P \in \mathbb{R}^{3\times 4}$}
+En coordenadas homogéneas, el mapeo de $\mathbb{P}^3 \to \mathbb{P}^2$ se escribe:
+\begin{equation}
+\lambda \begin{bmatrix} x \\ y \\ 1 \end{bmatrix} = \begin{bmatrix} f X \\ f Y \\ Z \end{bmatrix} = \begin{bmatrix}
+f & 0 & 0 & 0 \\
+0 & f & 0 & 0 \\
+0 & 0 & 1 & 0
+\end{bmatrix} \begin{bmatrix} X \\ Y \\ Z \\ 1 \end{bmatrix}
+\end{equation}
+Donde el factor de escala homogéneo es idénticamente la profundidad $\lambda = Z$.
+
+Sustituyendo la distancia focal $f = 1000\text{ mm}$:
+\begin{tcolorbox}[resBox, title={Resultado Parte a: Matriz de Proyección en Perspectiva $P$}]
+\begin{equation}
+P = \begin{bmatrix}
+1000 & 0 & 0 & 0 \\
+0 & 1000 & 0 & 0 \\
+0 & 0 & 1 & 0
+\end{bmatrix}
+\end{equation}
+\end{tcolorbox}
+
+\subsection{Cálculo de la Parte b: Proyección de $(X=500, Y=200, Z=800)$}
+
+Sustituimos el punto en coordenadas homogéneas $\tilde{\mathbf{X}} = [500, 200, 800, 1]^T$:
+\begin{align}
+\lambda \begin{bmatrix} x \\ y \\ 1 \end{bmatrix} &= P \begin{bmatrix} 500 \\ 200 \\ 800 \\ 1 \end{bmatrix} = \begin{bmatrix}
+1000 & 0 & 0 & 0 \\
+0 & 1000 & 0 & 0 \\
+0 & 0 & 1 & 0
+\end{bmatrix} \begin{bmatrix} 500 \\ 200 \\ 800 \\ 1 \end{bmatrix} \\[0.5em]
+&= \begin{bmatrix}
+1000 \cdot 500 \\
+1000 \cdot 200 \\
+1 \cdot 800
+\end{bmatrix} = \begin{bmatrix}
+500000 \\
+200000 \\
+800
+\end{bmatrix}
+\end{align}
+
+El factor de escala homogéneo corresponde a la tercera fila: $\lambda = 800$.
+Efectuando la división de perspectiva:
+\begin{align}
+x &= \frac{500000}{800} = \frac{5000}{8} = 625\text{ mm} \\
+y &= \frac{200000}{800} = \frac{2000}{8} = 250\text{ mm}
+\end{align}
+
+\begin{tcolorbox}[resBox, title={Resultado Parte b: Coordenadas en el Plano de Proyección $(x, y)$}]
+\begin{equation}
+(x, y) = (625,\, 250)\text{ mm}
+\end{equation}
+\end{tcolorbox}
+
+\subsection{Cálculo de la Parte c: Proyección con Sistema Rotado $(X'=20, Y'=30, Z'=50)$}
+
+La relación entre el sistema rotado $(X',Y',Z')$ y el sistema de cámara $(X,Y,Z)$ está gobernada por la matriz homogénea $H$ obtenida en el ejercicio 4.c:
+\begin{equation}
+\begin{bmatrix} X \\ Y \\ Z \\ 1 \end{bmatrix} = H_{4.c} \begin{bmatrix} X' \\ Y' \\ Z' \\ 1 \end{bmatrix} = \begin{bmatrix}
+0 & -1 & 0 & 0 \\
+1 &  0 & 0 & 0 \\
+0 &  0 & 1 & 0 \\
+0 &  0 & 0 & 1
+\end{bmatrix} \begin{bmatrix} 20 \\ 30 \\ 50 \\ 1 \end{bmatrix} = \begin{bmatrix}
+-30 \\
+20 \\
+50 \\
+1
+\end{bmatrix}
+\end{equation}
+Por ende, las coordenadas en el sistema de referencia de la cámara son:
+\begin{equation}
+X = -30\text{ mm}, \quad Y = 20\text{ mm}, \quad Z = 50\text{ mm}
+\end{equation}
+
+Podemos proyectar utilizando la matriz compuesta global $P_{total} = P \cdot H_{4.c}$:
+\begin{align}
+P_{total} &= \begin{bmatrix}
+1000 & 0 & 0 & 0 \\
+0 & 1000 & 0 & 0 \\
+0 & 0 & 1 & 0
+\end{bmatrix} \begin{bmatrix}
+0 & -1 & 0 & 0 \\
+1 &  0 & 0 & 0 \\
+0 &  0 & 1 & 0 \\
+0 &  0 & 0 & 1
+\end{bmatrix} = \begin{bmatrix}
+0 & -1000 & 0 & 0 \\
+1000 & 0 & 0 & 0 \\
+0 & 0 & 1 & 0
+\end{bmatrix}
+\end{align}
+
+Multiplicando por el vector del punto dado:
+\begin{align}
+\lambda \begin{bmatrix} x \\ y \\ 1 \end{bmatrix} &= P_{total} \begin{bmatrix} 20 \\ 30 \\ 50 \\ 1 \end{bmatrix} = \begin{bmatrix}
+0 & -1000 & 0 & 0 \\
+1000 & 0 & 0 & 0 \\
+0 & 0 & 1 & 0
+\end{bmatrix} \begin{bmatrix} 20 \\ 30 \\ 50 \\ 1 \end{bmatrix} \\[0.5em]
+&= \begin{bmatrix}
+(0)(20) + (-1000)(30) + 0 + 0 \\
+(1000)(20) + (0)(30) + 0 + 0 \\
+(0)(20) + (0)(30) + (1)(50) + 0
+\end{bmatrix} = \begin{bmatrix}
+-30000 \\
+20000 \\
+50
+\end{bmatrix}
+\end{align}
+
+El factor de escala homogéneo es $\lambda = 50$.
+Deshomogeneizando:
+\begin{align}
+x &= \frac{-30000}{50} = -600\text{ mm} \\
+y &= \frac{20000}{50} = 400\text{ mm}
+\end{align}
+
+\begin{tcolorbox}[resBox, title={Resultado Parte c: Coordenadas Proyectadas $(x, y)$}]
+\begin{equation}
+(x, y) = (-600,\, 400)\text{ mm}
+\end{equation}
+\end{tcolorbox}
+
+\subsection{Cálculo de la Parte d: Ecuación que Relaciona $(X',Y',Z')$ con $(u,v)$}
+
+Se define un nuevo sistema de coordenadas 2D en el sensor $(u,v)$ mediante:
+\begin{align}
+u &= \frac{1}{2} y + 30 \\
+v &= \frac{1}{4} x + 20
+\end{align}
+
+\subsubsection{Representación Matricial del Sensor}
+Expresando la transformación afín 2D de $(x, y)$ hacia $(u, v)$ en forma matricial homogénea:
+\begin{equation}
+\begin{bmatrix} u \\ v \\ 1 \end{bmatrix} = K_{sensor} \begin{bmatrix} x \\ y \\ 1 \end{bmatrix} = \begin{bmatrix}
+0 & \dfrac{1}{2} & 30 \\[0.5em]
+\dfrac{1}{4} & 0 & 20 \\[0.5em]
+0 & 0 & 1
+\end{bmatrix} \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}
+\end{equation}
+
+\subsubsection{Composición Global y Deducción de la Matriz $M$}
+Multiplicando la ecuación proyectiva $\lambda \tilde{\mathbf{x}} = P_{total} \tilde{\mathbf{X}}'$ por la matriz del sensor $K_{sensor}$:
+\begin{equation}
+\lambda \begin{bmatrix} u \\ v \\ 1 \end{bmatrix} = K_{sensor} \left( \lambda \begin{bmatrix} x \\ y \\ 1 \end{bmatrix} \right) = K_{sensor} P_{total} \begin{bmatrix} X' \\ Y' \\ Z' \\ 1 \end{bmatrix} = M \begin{bmatrix} X' \\ Y' \\ Z' \\ 1 \end{bmatrix}
+\end{equation}
+
+Calculamos analíticamente el producto $M = K_{sensor} P_{total}$:
+\begin{align}
+M &= \begin{bmatrix}
+0 & \dfrac{1}{2} & 30 \\[0.5em]
+\dfrac{1}{4} & 0 & 20 \\[0.5em]
+0 & 0 & 1
+\end{bmatrix} \begin{bmatrix}
+0 & -1000 & 0 & 0 \\
+1000 & 0 & 0 & 0 \\
+0 & 0 & 1 & 0
+\end{bmatrix} \\[0.5em]
+&= \begin{bmatrix}
+(0)(0) + \left(\dfrac{1}{2}\right)(1000) + (30)(0) & (0)(-1000) + \left(\dfrac{1}{2}\right)(0) + (30)(0) & (0)(0) + \left(\dfrac{1}{2}\right)(0) + (30)(1) & 0 \\[0.5em]
+\left(\dfrac{1}{4}\right)(0) + (0)(1000) + (20)(0) & \left(\dfrac{1}{4}\right)(-1000) + (0)(0) + (20)(0) & \left(\dfrac{1}{4}\right)(0) + (0)(0) + (20)(1) & 0 \\[0.5em]
+(0)(0) + (0)(1000) + (1)(0) & (0)(-1000) + (0)(0) + (1)(0) & (0)(0) + (0)(0) + (1)(1) & 0
+\end{bmatrix} \\[0.5em]
+&= \begin{bmatrix}
+500 & 0 & 30 & 0 \\
+0 & -250 & 20 & 0 \\
+0 & 0 & 1 & 0
+\end{bmatrix}
+\end{align}
+
+\subsubsection{Formulación de la Ecuación Resultante}
+La relación matricial en coordenadas homogéneas es:
+\begin{equation}
+\lambda \begin{bmatrix} u \\ v \\ 1 \end{bmatrix} = \begin{bmatrix}
+500 & 0 & 30 & 0 \\
+0 & -250 & 20 & 0 \\
+0 & 0 & 1 & 0
+\end{bmatrix} \begin{bmatrix} X' \\ Y' \\ Z' \\ 1 \end{bmatrix} = \begin{bmatrix}
+500 X' + 30 Z' \\
+-250 Y' + 20 Z' \\
+Z'
+\end{bmatrix}
+\end{equation}
+
+Dividiendo entre el factor de escala homogéneo $\lambda = Z'$:
+\begin{align}
+u &= \frac{500 X' + 30 Z'}{Z'} = 500 \frac{X'}{Z'} + 30 \\
+v &= \frac{-250 Y' + 20 Z'}{Z'} = -250 \frac{Y'}{Z'} + 20
+\end{align}
+
+\begin{tcolorbox}[resBox, title={Resultado Parte d: Ecuación que Relaciona $(X',Y',Z')$ con $(u,v)$}]
+\textbf{Forma Matricial Homogénea:}
+\begin{equation}
+\lambda \begin{bmatrix} u \\ v \\ 1 \end{bmatrix} = \begin{bmatrix}
+500 & 0 & 30 & 0 \\
+0 & -250 & 20 & 0 \\
+0 & 0 & 1 & 0
+\end{bmatrix} \begin{bmatrix} X' \\ Y' \\ Z' \\ 1 \end{bmatrix}
+\end{equation}
+\textbf{Forma Explícita Cartesiana:}
+\begin{equation}
+u = 500 \frac{X'}{Z'} + 30, \qquad v = -250 \frac{Y'}{Z'} + 20
+\end{equation}
+\end{tcolorbox}
+
+\subsubsection{Verificación Numérica con el Punto de la Parte c}
+Evaluando el punto $(X'=20, Y'=30, Z'=50)$ con las coordenadas obtenidas $(x=-600, y=400)$:
+\begin{itemize}
+    \item Vía coordenadas directas $(x,y)$:
+    \begin{align}
+    u &= \frac{y}{2} + 30 = \frac{400}{2} + 30 = 200 + 30 = 230 \\
+    v &= \frac{x}{4} + 20 = \frac{-600}{4} + 20 = -150 + 20 = -130
+    \end{align}
+    \item Vía la fórmula deducida en $(X', Y', Z')$:
+    \begin{align}
+    u &= 500 \left(\frac{20}{50}\right) + 30 = 500(0.4) + 30 = 200 + 30 = 230 \quad \text{\checkmark} \\
+    v &= -250 \left(\frac{30}{50}\right) + 20 = -250(0.6) + 20 = -150 + 20 = -130 \quad \text{\checkmark}
+    \end{align}
+\end{itemize}
+¡La consistencia algebraica es total!
+
+\subsection{Cálculo de la Parte e: Evaluación en el Origen $(X'=0, Y'=0, Z'=0)$}
+
+Evaluamos el origen tridimensional $\tilde{\mathbf{X}}'_0 = [0, 0, 0, 1]^T$ en la ecuación matricial deducida:
+\begin{align}
+\lambda \begin{bmatrix} u \\ v \\ 1 \end{bmatrix} &= M \begin{bmatrix} 0 \\ 0 \\ 0 \\ 1 \end{bmatrix} = \begin{bmatrix}
+500 & 0 & 30 & 0 \\
+0 & -250 & 20 & 0 \\
+0 & 0 & 1 & 0
+\end{bmatrix} \begin{bmatrix} 0 \\ 0 \\ 0 \\ 1 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}
+\end{align}
+
+\begin{tcolorbox}[notaBox, title={Análisis Físico y Proyectivo Riguroso de la Singularidad}]
+El vector proyectivo obtenido es el vector nulo $\mathbf{0} = [0, 0, 0]^T$. En geometría proyectiva:
+\begin{enumerate}
+    \item Por axioma de los espacios proyectivos, el vector nulo $\mathbf{0}$ \textbf{no pertenece a $\mathbb{P}^2$} (los puntos en $\mathbb{P}^2$ se definen sobre $(\mathbb{R}^3 \setminus \{\mathbf{0}\}) / \sim$).
+    \item El factor homogéneo es $\lambda = Z' = 0$. Al calcular las coordenadas euclidianas mediante la división de perspectiva:
+    \begin{equation}
+    u = \frac{0}{0}, \qquad v = \frac{0}{0}
+    \end{equation}
+    se obtiene una \textbf{indeterminación matemática}.
+    \item \textbf{Significado geométrico y físico:} El punto $(X'=0, Y'=0, Z'=0)$ posee coordenadas nulas en el sistema de la cámara:
+    \begin{equation}
+    X = 0, \quad Y = 0, \quad Z = 0
+    \end{equation}
+    Es decir, coincide exactamente con el \textbf{Centro Óptico de la Cámara ($C$)}.
+    \item El centro óptico de proyección constituye el \textbf{espacio nulo (núcleo o \textit{nullspace})} de la matriz de proyección en perspectiva:
+    \begin{equation}
+    \mathbf{C} \in \ker(P) \implies P \mathbf{C} = \mathbf{0}
+    \end{equation}
+    Dado que todos los rayos de proyección nacen en el centro óptico $C$, este punto no puede ser proyectado sobre el plano imagen a través de ningún rayo óptico único.
+\end{enumerate}
+\end{tcolorbox}
+
+\begin{tcolorbox}[resBox, title={Resultado Parte e: Coordenadas $(u, v)$ en el Origen}]
+El punto $(u, v)$ correspondiente al origen $(X'=0, Y'=0, Z'=0)$ está \textbf{indefinido} (singularidad proyectiva), debido a que coincide con el \textbf{centro de proyección} de la cámara ($\lambda = Z' = 0$, vector imagen nulo $\mathbf{0} \in \ker(M)$).
+\end{tcolorbox}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.9]
+    \coordinate (C) at (0,0);
+    \coordinate (M) at (4.8,3.2);
+    \coordinate (I) at (3.3,2.2);
+    \draw[thick, darkblue] (3.3,-1) -- (3.3,4.5);
+    \node[darkblue, rotate=90] at (3.55,2.8) {\textbf{Plano imagen }$Z=f$};
+    \draw[fill=black] (C) circle (2.5pt) node[below left] {$C(0,0,0)$};
+    \draw[fill=orange!85!black] (M) circle (2.5pt)
+        node[above right] {$M(500,200,800)$};
+    \draw[fill=green!50!black] (I) circle (2.5pt)
+        node[above left] {$m(x,y)=(625,250)$};
+    \draw[thick, orange!85!black, dashed] (C) -- (M);
+    \draw[->, very thick, green!50!black] (C) -- (I)
+        node[midway, below] {$\text{rayo proyectivo}$};
+    \draw[dashed, gray] (M) -- (M |- I);
+    \draw[<->, thick, gray] (0,-0.65) -- (3.3,-0.65)
+        node[midway, below] {$f=1000\ \mathrm{mm}$};
+    \node[darkblue] at (1.7,4.8) {\textbf{Modelo de cámara pinhole}};
+    \node[orange!85!black] at (5.0,2.2) {$P$};
+\end{tikzpicture}
+\end{center}
+
+\newpage
+
+% Se conserva únicamente el desarrollo de los ejercicios y sus gráficos.
+\iffalse
+% -------------------------------------------------------------
+% TABLA RESUMEN DE RESULTADOS
+% -------------------------------------------------------------
+\section{Cuadro Sinóptico de Resultados Finales}
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|c|p{7.5cm}|p{7cm}|}
+\hline
+\rowcolor{darkblue!15}
+\textbf{Problema} & \textbf{Pregunta / Parámetro} & \textbf{Resultado Matemático Exacto} \\ \hline
+\textbf{1.a} & Matriz $H$ euclídea 2D ($\theta=30^\circ$, $\mathbf{t}=[3,2]^T$) & 
+$H = \begin{bmatrix} \frac{\sqrt{3}}{2} & -\frac{1}{2} & 3 \\ \frac{1}{2} & \frac{\sqrt{3}}{2} & 2 \\ 0 & 0 & 1 \end{bmatrix}$ \\ \hline
+\textbf{1.b} & Punto $(x'=1, y'=2)$ transformado a $(x,y)$ & 
+$x = 2 + \frac{\sqrt{3}}{2} \approx 2.866\text{ cm}$, \newline $y = 2.5 + \sqrt{3} \approx 4.232\text{ cm}$ \\ \hline
+\textbf{2.a} & Matriz $H$ similaridad 2D ($s=0.1\text{ cm/px}$, $\mathbf{t}=[1,3]^T$) & 
+$H = \begin{bmatrix} 0.1 & 0 & 1 \\ 0 & 0.1 & 3 \\ 0 & 0 & 1 \end{bmatrix}$ \\ \hline
+\textbf{2.b} & Punto $(x=8.3, y=4.2)\text{ cm}$ en píxeles $(x',y')$ & 
+$x' = 73\text{ px}, \quad y' = 12\text{ px}$ \\ \hline
+\textbf{3.a} & Punto $(x'=3, y'=2)$ bajo homografía dada & 
+$x = 1.0\text{ mm}, \quad y = 1.375\text{ mm} = \frac{11}{8}\text{ mm}$ \\ \hline
+\textbf{3.b} & Recta transformada definida por $(1,1)$ y $(2,3)$ & 
+$2x - y - 1 = 0 \iff y = 2x - 1$ \\ \hline
+\textbf{4.a} & Matriz $R$ y traslación $\mathbf{t}$ en 3D & 
+$R = I_{3\times 3}, \quad \mathbf{t} = [20, 0, 10]^T\text{ mm}$ \\ \hline
+\textbf{4.b} & Matriz homogénea $H_{4\times 4}$ con traslación & 
+$H = \begin{bmatrix} 1 & 0 & 0 & 20 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 1 & 10 \\ 0 & 0 & 0 & 1 \end{bmatrix}$ \\ \hline
+\textbf{4.c} & Matriz $H_{4\times 4}$ con rotación $90^\circ$ en eje $Z'$ & 
+$H = \begin{bmatrix} 0 & -1 & 0 & 0 \\ 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$ \\ \hline
+\textbf{5.a} & Matriz de perspectiva $P$ ($f=1000\text{ mm}$) & 
+$P = \begin{bmatrix} 1000 & 0 & 0 & 0 \\ 0 & 1000 & 0 & 0 \\ 0 & 0 & 1 & 0 \end{bmatrix}$ \\ \hline
+\textbf{5.b} & Proyección de $(X=500, Y=200, Z=800)$ & 
+$x = 625\text{ mm}, \quad y = 250\text{ mm}$ \\ \hline
+\textbf{5.c} & Proyección de $(X'=20, Y'=30, Z'=50)$ con marco rotado & 
+$x = -600\text{ mm}, \quad y = 400\text{ mm}$ \\ \hline
+\textbf{5.d} & Ecuación general que mapea $(X',Y',Z')$ a $(u,v)$ & 
+$\lambda \begin{bmatrix} u \\ v \\ 1 \end{bmatrix} = \begin{bmatrix} 500 & 0 & 30 & 0 \\ 0 & -250 & 20 & 0 \\ 0 & 0 & 1 & 0 \end{bmatrix} \begin{bmatrix} X' \\ Y' \\ Z' \\ 1 \end{bmatrix}$ \\ \hline
+\textbf{5.e} & Evaluación en el origen $(0,0,0)$ & 
+\textbf{Indefinido} (punto coincidente con el centro óptico $C \in \ker(M)$, $\lambda = 0$) \\ \hline
+\end{tabular}
+\caption{Resumen integral de respuestas de la Guía de Problemas.}
+\end{table}
+
+\newpage
+
+% -------------------------------------------------------------
+% APÉNDICE: CÓDIGO PYTHON
+% -------------------------------------------------------------
+\section{Apéndice: Código de Verificación Numérica en Python}
+
+A continuación se incluye el script completo en Python con NumPy utilizado para la verificación exacta y sin errores de redondeo de cada uno de los problemas resueltos:
+
+\begin{lstlisting}[language=Python, caption={Script de verificación numérica con NumPy}]
+import numpy as np
+
+# ==========================================
+# PROBLEMA 1
+# ==========================================
+theta = np.deg2rad(30)
+cos30, sin30 = np.cos(theta), np.sin(theta)
+H1 = np.array([
+    [cos30, -sin30, 3.0],
+    [sin30,  cos30, 2.0],
+    [0.0,    0.0,   1.0]
+])
+p1_prime = np.array([1.0, 2.0, 1.0])
+p1_hom = H1 @ p1_prime
+print("Problema 1: x =", p1_hom[0]/p1_hom[2], "y =", p1_hom[1]/p1_hom[2])
+
+# ==========================================
+# PROBLEMA 2
+# ==========================================
+H2 = np.array([
+    [0.1, 0.0, 1.0],
+    [0.0, 0.1, 3.0],
+    [0.0, 0.0, 1.0]
+])
+H2_inv = np.linalg.inv(H2)
+p2 = np.array([8.3, 4.2, 1.0])
+p2_prime = H2_inv @ p2
+print("Problema 2: x' =", round(p2_prime[0]), "y' =", round(p2_prime[1]))
+
+# ==========================================
+# PROBLEMA 3
+# ==========================================
+H3 = np.array([
+    [1.0,  2.0,  1.0],
+    [2.0,  3.0, -1.0],
+    [2.0,  0.0,  2.0]
+])
+p3_prime = np.array([3.0, 2.0, 1.0])
+p3_hom = H3 @ p3_prime
+print("Problema 3.a: x =", p3_hom[0]/p3_hom[2], "y =", p3_hom[1]/p3_hom[2])
+
+# Recta l = H^{-T} l'
+l_prime = np.cross([1.0, 1.0, 1.0], [2.0, 3.0, 1.0])
+l = np.linalg.inv(H3).T @ l_prime
+l_norm = l / (-l[1]) # Coeficiente normalizado de y = -1
+print("Problema 3.b: Recta l [a, b, c] =", l_norm)
+
+# ==========================================
+# PROBLEMA 4 y 5
+# ==========================================
+H4_c = np.array([
+    [0.0, -1.0, 0.0, 0.0],
+    [1.0,  0.0, 0.0, 0.0],
+    [0.0,  0.0, 1.0, 0.0],
+    [0.0,  0.0, 0.0, 1.0]
+])
+P = np.array([
+    [1000.0,    0.0, 0.0, 0.0],
+    [   0.0, 1000.0, 0.0, 0.0],
+    [   0.0,    0.0, 1.0, 0.0]
+])
+p5_b = P @ np.array([500.0, 200.0, 800.0, 1.0])
+print("Problema 5.b: x =", p5_b[0]/p5_b[2], "y =", p5_b[1]/p5_b[2])
+
+p5_c = P @ H4_c @ np.array([20.0, 30.0, 50.0, 1.0])
+print("Problema 5.c: x =", p5_c[0]/p5_c[2], "y =", p5_c[1]/p5_c[2])
+
+K_sensor = np.array([
+    [0.0,  0.5, 30.0],
+    [0.25, 0.0, 20.0],
+    [0.0,  0.0,  1.0]
+])
+M = K_sensor @ P @ H4_c
+print("Problema 5.d: Matriz M =\n", M)
+
+p5_origin = M @ np.array([0.0, 0.0, 0.0, 1.0])
+print("Problema 5.e: Origen en coordenadas homogeneas =", p5_origin)
+\end{lstlisting}
+\fi
+
+\end{document}
