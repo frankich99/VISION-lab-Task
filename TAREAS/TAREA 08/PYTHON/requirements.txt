@@ -1,0 +1,15 @@
+torch
+torchvision
+facenet-pytorch==2.6.0
+huggingface_hub
+opencv-python
+Pillow
+numpy
+scipy
+matplotlib
+seaborn
+pyeer
+tqdm
+nbformat
+nbclient
+ipykernel
