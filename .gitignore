@@ -1,0 +1,46 @@
+# Carpetas locales excluidas (no pertenecen a este repositorio)
+/Article -DATASET/
+/DATASET/
+/vision-preprocesamiento-isic/
+
+# Entornos virtuales y cachés de Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+
+# Editor y sistema operativo
+.vscode/
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Archivos temporales de compilación LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*.bbl
+*.blg
+*.nav
+*.snm
+*.vrb
+
+# Archivos >= 100 MB (límite de GitHub) y datasets públicos pesados/duplicados
+labo 06/Shenzhen.zip
+labo 06/Shenzhen/
+labo 06/models/*.pth
+**/cifar-10-python.tar.gz
+**/cifar-10-batches-py/
+labo 08/catdog/
+labo 08/eyenose/
+labo 08/colab/catdog/
+labo 08/colab/eyenose/
+labo 08/colab/cats_dogs_light.zip
+labo 08/colab/eyenose.zip
