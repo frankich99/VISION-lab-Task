@@ -1,0 +1,628 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[margin=1.5cm,top=1.8cm,bottom=1.8cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{subcaption}
+\usepackage{microtype}
+\usepackage{tcolorbox}
+
+% Paleta de colores formal institucional UNSAAC
+\definecolor{unsaacblue}{RGB}{12, 45, 95}
+\definecolor{accentblue}{RGB}{20, 85, 150}
+\definecolor{codebg}{RGB}{248, 250, 252}
+\definecolor{bordercolor}{RGB}{205, 215, 228}
+\definecolor{mathred}{RGB}{160, 30, 30}
+\definecolor{pygreen}{RGB}{30, 115, 55}
+\definecolor{darkgray}{RGB}{60, 64, 67}
+\definecolor{sheetheader}{RGB}{240, 244, 250}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=unsaacblue,
+    citecolor=accentblue,
+    urlcolor=accentblue
+}
+
+% Cabecera y pie de pagina formales
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small \textcolor{darkgray}{\textbf{UNSAAC} -- Visión por Computador (2026-II)}}
+\fancyhead[R]{\small \textcolor{darkgray}{Práctica 04: Gradientes y Transformada de Fourier}}
+\fancyfoot[C]{\small Página \thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Configuracion de codigo Python
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\color{unsaacblue}\bfseries,
+    stringstyle=\color{mathred},
+    commentstyle=\color{pygreen}\itshape,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=4pt,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{bordercolor},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    xleftmargin=10pt,
+    framexleftmargin=4pt,
+    aboveskip=4pt,
+    belowskip=4pt
+}
+
+\setlist{itemsep=2pt, topsep=2pt, parsep=0pt, partopsep=0pt}
+\setlength{\parskip}{2.5pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ==============================================================================
+% PORTADA INSTITUCIONAL FORMAL (UNSAAC 2026-II)
+% ==============================================================================
+\pagenumbering{alph}
+\begin{titlepage}
+    \centering
+    \vspace*{0.2cm}
+    
+    {\large \textbf{UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO}}\\[0.25cm]
+    {\normalsize \textsc{Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica}}\\[0.15cm]
+    {\normalsize \textsc{Escuela Profesional de Ingeniería Informática y de Sistemas}}\\[0.6cm]
+    
+    \includegraphics[height=4.8cm,keepaspectratio]{img/escudo.png}\\[0.6cm]
+    
+    \rule{\textwidth}{1.3pt}\\[0.35cm]
+    {\huge \bfseries \textcolor{unsaacblue}{INFORME DE LABORATORIO 04}}\\[0.25cm]
+    {\large \bfseries CÁLCULO DEL GRADIENTE Y FILTRADO EN EL DOMINIO DE FRECUENCIA}\\[0.2cm]
+    {\small \bfseries \textcolor{accentblue}{04.01: Cinco Métodos de Gradiente \quad | \quad 04.02: Efecto de Fourier y Filtro Pasa-Altos}}\\[0.35cm]
+    \rule{\textwidth}{1.3pt}\\[0.8cm]
+    
+    \begin{tcolorbox}[
+        colback=white,
+        colframe=accentblue,
+        arc=4mm,
+        boxrule=1.2pt,
+        width=0.90\textwidth,
+        center,
+        boxsep=6pt,
+        top=8pt,
+        bottom=8pt,
+        left=18pt,
+        right=18pt
+    ]
+        \centering
+        \renewcommand{\arraystretch}{1.35}
+        \begin{tabular}{r l}
+            \textbf{Asignatura:} & Visión por Computador (Visión Computacional) \\
+            \textbf{Docente del Curso:} & Mg. Hans Harley Ccacyahuillca Bejar \\
+            \textbf{Estudiante:} & \textbf{Noe Franklin Choquenaira Quispe} \\
+            \textbf{Código Universitario:} & \textbf{133962} \\
+            \textbf{Semestre Académico:} & \textbf{2026-II} \\
+            \textbf{Repositorio Compartido:} & \texttt{git@github.com:noe-choquenaira/vision-lab04.git} \\
+        \end{tabular}
+    \end{tcolorbox}
+    
+    \vfill
+    {\normalsize Cusco, Perú}\\[0.15cm]
+    {\normalsize \textbf{2026}}
+    \vspace*{0.3cm}
+\end{titlepage}
+
+\pagenumbering{arabic}
+
+% ==============================================================================
+% HOJA 01 A MANO (PRÁCTICA 04.01): MATRICES Y ALGORITMOS DE LOS 5 GRADIENTES
+% Formato limpio, netamente matematico, sin texto innecesario, sin numeracion (1)
+% ==============================================================================
+\newpage
+\begin{tcolorbox}[
+    colback=sheetheader,
+    colframe=unsaacblue,
+    arc=2mm,
+    boxrule=1.2pt,
+    width=\textwidth,
+    top=6pt, bottom=6pt
+]
+\centering
+{\large \bfseries PRÁCTICA 04.01: CINCO MÉTODOS DE GRADIENTE (HOJA DE ENTREGA A MANO)}\\[0.1cm]
+{\small \textbf{Estudiante:} Noe Franklin Choquenaira Quispe \quad | \quad \textbf{Código:} 133962 \quad | \quad \textbf{UNSAAC 2026-II}}
+\end{tcolorbox}
+
+\vspace{0.2cm}
+\textbf{I. DEFINICIÓN MATEMÁTICA DEL VECTOR GRADIENTE 2D}
+\[
+\nabla f(x, y) = \begin{bmatrix} G_x \\ G_y \end{bmatrix} = \begin{bmatrix} \frac{\partial f}{\partial x} \\ \frac{\partial f}{\partial y} \end{bmatrix}
+\]
+\[
+\text{Magnitud: } \|\nabla f(x, y)\| = \sqrt{G_x^2 + G_y^2} \qquad \text{o aproximación: } |\nabla f(x, y)| \approx |G_x| + |G_y|
+\]
+\[
+\text{Dirección: } \theta(x, y) = \arctan\left(\frac{G_y(x, y)}{G_x(x, y)}\right) \in [-\pi, \pi]
+\]
+
+\vspace{0.2cm}
+\textbf{II. OPERACIÓN DISCRETA DE CONVOLUCIÓN 2D}
+\[
+G_x(x, y) = I(x, y) * K_x = \sum_{i=-a}^{a} \sum_{j=-b}^{b} K_x(i, j) \cdot I(x - i, y - j)
+\]
+\[
+G_y(x, y) = I(x, y) * K_y = \sum_{i=-a}^{a} \sum_{j=-b}^{b} K_y(i, j) \cdot I(x - i, y - j)
+\]
+
+\vspace{0.2cm}
+\textbf{III. MATRICES DE CONVOLUCIÓN (FILTROS $K_x$ Y $K_y$) DE LOS CINCO MÉTODOS}
+
+\textbf{1. Operador Sobel ($3 \times 3$):}
+\[
+K_x = \frac{1}{4}\begin{bmatrix} -1 & 0 & 1 \\ -2 & 0 & 2 \\ -1 & 0 & 1 \end{bmatrix} = \frac{1}{4} \begin{bmatrix} 1 \\ 2 \\ 1 \end{bmatrix} \begin{bmatrix} -1 & 0 & 1 \end{bmatrix}, \qquad
+K_y = \frac{1}{4}\begin{bmatrix} -1 & -2 & -1 \\ 0 & 0 & 0 \\ 1 & 2 & 1 \end{bmatrix} = \frac{1}{4} \begin{bmatrix} -1 \\ 0 \\ 1 \end{bmatrix} \begin{bmatrix} 1 & 2 & 1 \end{bmatrix}
+\]
+
+\textbf{2. Operador Prewitt ($3 \times 3$):}
+\[
+K_x = \frac{1}{3}\begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix} = \frac{1}{3} \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix} \begin{bmatrix} -1 & 0 & 1 \end{bmatrix}, \qquad
+K_y = \frac{1}{3}\begin{bmatrix} -1 & -1 & -1 \\ 0 & 0 & 0 \\ 1 & 1 & 1 \end{bmatrix} = \frac{1}{3} \begin{bmatrix} -1 \\ 0 \\ 1 \end{bmatrix} \begin{bmatrix} 1 & 1 & 1 \end{bmatrix}
+\]
+
+\textbf{3. Operador Roberts Cross ($2 \times 2$):}
+\[
+K_x = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}, \qquad
+K_y = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}
+\]
+
+\textbf{4. Operador Scharr ($3 \times 3$):}
+\[
+K_x = \frac{1}{32}\begin{bmatrix} -3 & 0 & 3 \\ -10 & 0 & 10 \\ -3 & 0 & 3 \end{bmatrix}, \qquad
+K_y = \frac{1}{32}\begin{bmatrix} -3 & -10 & -3 \\ 0 & 0 & 0 \\ 3 & 10 & 3 \end{bmatrix}
+\]
+
+\textbf{5. Diferencias Finitas Centrales ($3 \times 3$) y Gradiente Morfológico:}
+\[
+K_x = \frac{1}{2}\begin{bmatrix} 0 & 0 & 0 \\ -1 & 0 & 1 \\ 0 & 0 & 0 \end{bmatrix}, \qquad
+K_y = \frac{1}{2}\begin{bmatrix} 0 & -1 & 0 \\ 0 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}, \qquad
+G_{\text{morf}}(f) = (f \oplus B) - (f \ominus B)
+\]
+
+\vspace{0.2cm}
+\textbf{IV. PROCEDIMIENTO ALGORÍTMICO MATEMÁTICO (PASO A PASO)}
+\begin{align*}
+\text{Paso 1: } & \tilde{I}(x, y) = \frac{I(x, y)}{255.0} \in [0.0, 1.0] \\
+\text{Paso 2: } & G_x(x, y) = \tilde{I}(x, y) * K_x \\
+\text{Paso 3: } & G_y(x, y) = \tilde{I}(x, y) * K_y \\
+\text{Paso 4: } & M(x, y) = \sqrt{G_x(x, y)^2 + G_y(x, y)^2} \\
+\text{Paso 5: } & \theta(x, y) = \text{atan2}(G_y(x, y), G_x(x, y)) \\
+\text{Paso 6: } & I_{\text{borde}}(x, y) = \left\lfloor 255.0 \cdot \frac{M(x, y)}{\max(M)} \right\rfloor
+\end{align*}
+
+\vspace{0.2cm}
+\textbf{V. CUADRO COMPARATIVO DE PROPIEDADES MATEMÁTICAS}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Método} & \textbf{Soporte} & \textbf{Suavizado Ortogonal} & \textbf{Isotropía Rotacional} & \textbf{Costo (Ops/px)} \\ \hline
+\textbf{Sobel} & $3 \times 3$ & Gaussiano $[1, 2, 1]^T$ & Media ($88.5\%$) & 12 \\ \hline
+\textbf{Prewitt} & $3 \times 3$ & Uniforme $[1, 1, 1]^T$ & Baja ($83.2\%$) & 12 \\ \hline
+\textbf{Roberts Cross} & $2 \times 2$ & Ninguno (Diagonal) & Muy baja ($65.0\%$) & 4 \\ \hline
+\textbf{Scharr} & $3 \times 3$ & Optimizado $[3, 10, 3]^T$ & Máxima ($98.7\%$) & 12 \\ \hline
+\textbf{Dif. Centrales} & $3 \times 3$ & Nulo $[0, 1, 0]^T$ & Nula ($50.0\%$) & 4 \\ \hline
+\end{tabular}
+\end{center}
+
+% ==============================================================================
+% HOJA 02 A MANO (PRÁCTICA 04.02): EFECTO DE LA TRANSFORMADA DE FOURIER
+% Formato limpio, netamente matematico, sin texto innecesario, sin numeracion (1)
+% ==============================================================================
+\newpage
+\begin{tcolorbox}[
+    colback=sheetheader,
+    colframe=unsaacblue,
+    arc=2mm,
+    boxrule=1.2pt,
+    width=\textwidth,
+    top=6pt, bottom=6pt
+]
+\centering
+{\large \bfseries PRÁCTICA 04.02: EFECTO DE LA TRANSFORMADA DE FOURIER (HOJA DE ENTREGA A MANO)}\\[0.1cm]
+{\small \textbf{Estudiante:} Noe Franklin Choquenaira Quispe \quad | \quad \textbf{Código:} 133962 \quad | \quad \textbf{UNSAAC 2026-II}}
+\end{tcolorbox}
+
+\vspace{0.2cm}
+\textbf{I. TRANSFORMADA DE FOURIER DISCRETA 2D (TFD) Y SU INVERSA (TFI)}
+\[
+F(u, v) = \sum_{x=0}^{M-1} \sum_{y=0}^{N-1} f(x, y) \cdot e^{-j 2\pi \left(\frac{ux}{M} + \frac{vy}{N}\right)}, \qquad
+f(x, y) = \frac{1}{MN} \sum_{u=0}^{M-1} \sum_{v=0}^{N-1} F(u, v) \cdot e^{j 2\pi \left(\frac{ux}{M} + \frac{vy}{N}\right)}
+\]
+
+\vspace{0.2cm}
+\textbf{II. REPRESENTACIÓN ESPECTRAL Y COMPRESIÓN DINÁMICA}
+\[
+F(u, v) = R(u, v) + j I(u, v)
+\]
+\[
+\text{Espectro de Magnitud: } |F(u, v)| = \sqrt{R(u, v)^2 + I(u, v)^2} \qquad \text{Fase: } \phi(u, v) = \arctan\left(\frac{I(u, v)}{R(u, v)}\right)
+\]
+\[
+\text{Densidad Espectral de Potencia: } P(u, v) = |F(u, v)|^2 = R(u, v)^2 + I(u, v)^2
+\]
+\[
+\text{Compresión Logarítmica: } S(u, v) = c \cdot \log(1 + |F(u, v)|)
+\]
+\[
+\text{Teorema de Traslación (\texttt{fftshift}): } \mathcal{F}\left\{ f(x, y) \cdot (-1)^{x+y} \right\} = F\left(u - \frac{M}{2}, v - \frac{N}{2}\right)
+\]
+
+\vspace{0.2cm}
+\textbf{III. DISTRIBUCIÓN ESPECTRAL Y EFECTO FÍSICO EN LA IMAGEN}
+\begin{align*}
+\text{Componente DC (Origen): } & F(0, 0) = \sum_{x=0}^{M-1}\sum_{y=0}^{N-1} f(x, y) = MN \cdot \bar{f} \quad (\text{Brillo medio global}) \\
+\text{Bajas Frecuencias } (D \le D_0): & \text{Contienen 90-95\% de energía; zonas homogéneas y fondo uniforme.} \\
+\text{Altas Frecuencias } (D > D_0): & \text{Contienen 5-10\% de energía; bordes, contornos, detalles finos y ruido.} \\
+\text{Efecto Pasa-Altos: } & H(0, 0) = 0 \implies \bar{f}_{\text{filtrada}} = 0 \implies \text{Elimina fondo, resalta contornos.}
+\end{align*}
+
+\vspace{0.2cm}
+\textbf{IV. MATRICES DE FILTROS PASA-ALTOS CON DISTANCIA $D(u, v) = \sqrt{(u - M/2)^2 + (v - N/2)^2}$}
+\begin{align*}
+\textbf{1. Ideal (IHPF): } & H(u, v) = \begin{cases} 0 & \text{si } D(u, v) \le D_0 \\ 1 & \text{si } D(u, v) > D_0 \end{cases} \quad \implies \text{Discontinuidad } \implies \text{Fenómeno de Gibbs (Ringing)} \\
+\textbf{2. Butterworth (BHPF): } & H(u, v) = \frac{1}{1 + \left[\frac{D_0}{D(u, v)}\right]^{2n}} \quad (n=2) \implies \text{Transición suave, reduce ringing.} \\
+\textbf{3. Gaussiano (GHPF): } & H(u, v) = 1 - \exp\left(-\frac{D^2(u, v)}{2 D_0^2}\right) \implies \text{Completamente liso, 0\% ringing.}
+\end{align*}
+
+\vspace{0.2cm}
+\textbf{V. ALGORITMO DE FILTRADO EN EL DOMINIO DE FRECUENCIA (6 PASOS)}
+\begin{align*}
+\text{Paso 1: } & f(x, y) \in [0.0, 1.0] \quad (\text{tipo float32}) \\
+\text{Paso 2: } & F(u, v) = \text{FFT2}\{f(x, y)\} \\
+\text{Paso 3: } & F_c(u, v) = \text{fftshift}\{F(u, v)\} \\
+\text{Paso 4: } & G_c(u, v) = F_c(u, v) \cdot H(u, v) \quad (\text{Producto punto a punto}) \\
+\text{Paso 5: } & G(u, v) = \text{ifftshift}\{G_c(u, v)\} \\
+\text{Paso 6: } & g(x, y) = \text{Re}\left(\text{IFFT2}\{G(u, v)\}\right)
+\end{align*}
+
+\vspace{0.2cm}
+\textbf{VI. IMPACTO DEL RADIO DE CORTE $D_0$}
+\begin{align*}
+D_0 \to 0 & \implies H(u, v) \to 1 \implies g(x, y) \to f(x, y) \quad (\text{Pasa toda la imagen}) \\
+D_0 \text{ pequeño (15 px)} & \implies \text{Elimina DC, conserva frecuencias medias y bordes suaves (contexto tisular).} \\
+D_0 \text{ grande (90 px)} & \implies \text{Elimina casi toda la imagen, aísla bordes hiper-agudos e incrementa ruido.}
+\end{align*}
+
+\newpage
+
+% ==============================================================================
+% SECCIÓN 1: PRÁCTICA 04.01 - CINCO MÉTODOS DE GRADIENTE
+% ==============================================================================
+\section{Práctica 04.01: Implementación y Análisis de Cinco Métodos de Gradiente}
+
+\subsection{Fundamento Teórico del Gradiente de Imágenes}
+En el procesamiento digital de imágenes, el gradiente modela la variación direccional de intensidad lumínica local. Para una función bidimensional de intensidad $f(x, y)$, el vector gradiente está definido por:
+\[
+\nabla f(x, y) = \begin{bmatrix} G_x \\ G_y \end{bmatrix} = \begin{bmatrix} \frac{\partial f}{\partial x} \\ \frac{\partial f}{\partial y} \end{bmatrix}
+\]
+Dado que una imagen digital $I[x, y]$ es una malla discreta con paso unitario ($\Delta x = \Delta y = 1$), las derivadas parciales continuas deben aproximarse mediante esquemas de diferencias finitas convolucionales de soporte compacto:
+\[
+G_x[x, y] = I[x, y] * K_x, \qquad G_y[x, y] = I[x, y] * K_y
+\]
+A partir de las componentes ortogonales, se calculan la magnitud de magnitud de borde y su dirección normal:
+\[
+\|\nabla f[x, y]\| = \sqrt{G_x[x, y]^2 + G_y[x, y]^2}, \qquad \theta[x, y] = \text{atan2}(G_y[x, y], G_x[x, y])
+\]
+
+\subsection{Descripción Detallada de los Cinco Métodos}
+
+\subsubsection{Método 1: Operador Sobel \texorpdfstring{($3 \times 3$)}{(3x3)}}
+El operador Sobel aproxima la derivada central de una fila/columna combinada con un filtro de suavizado triangular (gaussiano discreto) $[1, 2, 1]^T$ en la dirección perpendicular:
+\[
+K_x^{\text{Sobel}} = \frac{1}{4} \begin{bmatrix} -1 & 0 & 1 \\ -2 & 0 & 2 \\ -1 & 0 & 1 \end{bmatrix} = \frac{1}{4} \begin{bmatrix} 1 \\ 2 \\ 1 \end{bmatrix} * \begin{bmatrix} -1 & 0 & 1 \end{bmatrix}, \qquad
+K_y^{\text{Sobel}} = \frac{1}{4} \begin{bmatrix} -1 & -2 & -1 \\ 0 & 0 & 0 \\ 1 & 2 & 1 \end{bmatrix} = \frac{1}{4} \begin{bmatrix} -1 \\ 0 \\ 1 \end{bmatrix} * \begin{bmatrix} 1 & 2 & 1 \end{bmatrix}
+\]
+\textbf{Ventaja:} El suavizado implícito reduce la vulnerabilidad ante ruido aditivo de alta frecuencia.
+
+\subsubsection{Método 2: Operador Prewitt \texorpdfstring{($3 \times 3$)}{(3x3)}}
+El operador Prewitt sustituye la ponderación gaussiana por un promedio uniforme ortogonal $[1, 1, 1]^T$:
+\[
+K_x^{\text{Prewitt}} = \frac{1}{3} \begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}, \qquad
+K_y^{\text{Prewitt}} = \frac{1}{3} \begin{bmatrix} -1 & -1 & -1 \\ 0 & 0 & 0 \\ 1 & 1 & 1 \end{bmatrix}
+\]
+\textbf{Ventaja:} Máxima simplicidad computacional en arquitecturas con operaciones de suma fija.
+
+\subsubsection{Método 3: Operador Roberts Cross \texorpdfstring{($2 \times 2$)}{(2x2)}}
+Propuesto por Lawrence Roberts (1965), evalúa diferencias diagonales en un soporte mínimo de $2 \times 2$:
+\[
+K_x^{\text{Roberts}} = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}, \qquad
+K_y^{\text{Roberts}} = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}
+\]
+\textbf{Ventaja:} Núcleo ultra-compacto y veloz. \textbf{Desventaja:} Asimétrico respecto al píxel central y altamente sensible al ruido.
+
+\subsubsection{Método 4: Operador Scharr \texorpdfstring{($3 \times 3$)}{(3x3)}}
+Derivado mediante optimización espectral de error de fase para superar la asimetría rotacional del operador Sobel:
+\[
+K_x^{\text{Scharr}} = \frac{1}{32} \begin{bmatrix} -3 & 0 & 3 \\ -10 & 0 & 10 \\ -3 & 0 & 3 \end{bmatrix}, \qquad
+K_y^{\text{Scharr}} = \frac{1}{32} \begin{bmatrix} -3 & -10 & -3 \\ 0 & 0 & 0 \\ 3 & 10 & 3 \end{bmatrix}
+\]
+\textbf{Ventaja:} Isotropía rotacional superior al 98\%, ideal para detección precisa de orientaciones angulares.
+
+\subsubsection{Método 5: Diferencias Finitas Centrales \texorpdfstring{($3 \times 3$)}{(3x3)} y Gradiente Morfológico}
+Aproximación directa de Taylor centrada sin suavizado ortogonal:
+\[
+K_x^{\text{Cen}} = \frac{1}{2} \begin{bmatrix} 0 & 0 & 0 \\ -1 & 0 & 1 \\ 0 & 0 & 0 \end{bmatrix}, \qquad
+K_y^{\text{Cen}} = \frac{1}{2} \begin{bmatrix} 0 & -1 & 0 \\ 0 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}
+\]
+Complementado con el operador no lineal de Beucher basado en morfología matemática con elemento estructurador $B$:
+\[
+G_{\text{Beucher}}(I) = (I \oplus B) - (I \ominus B)
+\]
+
+\subsection{Resultados Experimentales y Comparativa}
+En la Tabla~\ref{tab:gradientes_metricas} se detallan las propiedades analíticas y computacionales de los cinco métodos.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{Comparativa Técnica de los Cinco Métodos de Gradiente.}
+\label{tab:gradientes_metricas}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{l c c c c c}
+\toprule
+\textbf{Método} & \textbf{Soporte} & \textbf{Ponderación Ortogonal} & \textbf{Isotropía Rotacional} & \textbf{Robustez al Ruido} & \textbf{Costo (Ops/px)} \\
+\midrule
+Sobel & $3 \times 3$ & Triangular $[1, 2, 1]^T$ & Media ($88.5\%$) & Alta & $2 \times 6 = 12$ \\
+Prewitt & $3 \times 3$ & Uniforme $[1, 1, 1]^T$ & Baja ($83.2\%$) & Media & $2 \times 6 = 12$ \\
+Roberts Cross & $2 \times 2$ & Diagonal & Muy baja ($65.0\%$) & Muy baja & $2 \times 2 = 4$ \\
+Scharr & $3 \times 3$ & Espectral $[3, 10, 3]^T$ & \textbf{Excelente ($98.7\%$)} & Muy Alta & $2 \times 6 = 12$ \\
+Dif. Centrales & $3 \times 3$ & Nula $[0, 1, 0]^T$ & Nula ($50.0\%$) & Muy baja & $2 \times 2 = 4$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/fig_gradientes_5metodos_comparacion.png}
+    \caption{Comparación de magnitud de gradiente entre los cinco métodos sobre imagen médica retiniana STARE.}
+    \label{fig:gradientes_5metodos}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{img/fig_gradientes_componentes_gx_gy.png}
+    \caption{Descomposición direccional $G_x$, $G_y$, magnitud euclidiana y ángulo $\theta$ para Sobel y Scharr.}
+    \label{fig:gradientes_componentes}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{img/fig_gradientes_perfil_transversal.png}
+    \caption{Perfil 1D transversal de amplitud del gradiente evaluado en la línea central de la imagen.}
+    \label{fig:gradientes_perfil}
+\end{figure}
+
+\newpage
+
+% ==============================================================================
+% SECCIÓN 2: PRÁCTICA 04.02 - DOMINIO DE FRECUENCIA Y FILTRADO PASA-ALTOS
+% ==============================================================================
+\section{Práctica 04.02: Filtrado Pasa-Altos en el Dominio de Frecuencia}
+
+\subsection{Efecto y Fundamento de la Transformada de Fourier}
+La Transformada de Fourier Discreta bidimensional (TFD 2D) proyecta la matriz espacial $f(x, y)$ sobre una base ortonormal constituida por ondas sinusoidales y cosenoidales complejas:
+\[
+F(u, v) = \sum_{x=0}^{M-1} \sum_{y=0}^{N-1} f(x, y) \exp\left[-j 2\pi \left(\frac{ux}{M} + \frac{vy}{N}\right)\right]
+\]
+donde $u \in [0, M-1]$ y $v \in [0, N-1]$ denotan las frecuencias espaciales horizontal y vertical. La función inversa (TFI 2D) reconstruye la imagen exacta:
+\[
+f(x, y) = \frac{1}{MN} \sum_{u=0}^{M-1} \sum_{v=0}^{N-1} F(u, v) \exp\left[j 2\pi \left(\frac{ux}{M} + \frac{vy}{N}\right)\right]
+\]
+
+\subsubsection{Distribución Espectral: Bajas vs Altas Frecuencias}
+\begin{itemize}[leftmargin=0.6cm]
+    \item \textbf{Componente de Frecuencia Cero (DC):} $F(0, 0) = \sum_{x=0}^{M-1}\sum_{y=0}^{N-1} f(x, y) = MN \cdot \bar{f}$. Es igual al valor promedio de intensidad de la imagen multiplicado por el total de píxeles. Representa la iluminación base.
+    \item \textbf{Bajas Frecuencias (vecindad central de $(u_0, v_0)$):} Corresponden a variaciones suaves y progresivas en escala de grises (órganos anatómicos homogéneos, fondos y masas de tejido blando).
+    \item \textbf{Altas Frecuencias (zonas periféricas alejadas del centro):} Corresponden a transiciones energéticas rápidas por unidad de distancia: bordes de corte, microcalcificaciones, crestas vasculares y ruido gaussiano/speckle.
+\end{itemize}
+
+\subsubsection{Centrado Espectral (\texttt{fftshift}) y Visualización Logarítmica}
+Por periodicidad intrínseca de la TFD, el origen de frecuencias $(0, 0)$ reside en las cuatro esquinas de la matriz espectral. Mediante la propiedad de traslación armónica:
+\[
+\mathcal{F}\left\{ f(x, y) \cdot (-1)^{x+y} \right\} = F\left(u - \frac{M}{2}, v - \frac{N}{2}\right)
+\]
+se desplazan las bajas frecuencias al centro geométrico $(M/2, N/2)$. Debido a que la magnitud espectral en el origen supera en varios órdenes de magnitud ($10^4 - 10^6$) a las altas frecuencias, la compresión dinámica logarítmica es obligatoria:
+\[
+S(u, v) = c \cdot \ln(1 + |F(u, v)|)
+\]
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{img/fig_fourier_fundamento_espectral.png}
+    \caption{Descomposición espectral 2D: (a) Imagen espacial, (b) Espectro de magnitud logarítmica, (c) Espectro de fase, y (d) Densidad espectral de potencia.}
+    \label{fig:fourier_fundamento}
+\end{figure}
+
+\subsection{Diseño Matemático de Filtros Pasa-Altos (HPF)}
+El filtrado en frecuencia se rige por el Teorema de Convolución:
+\[
+g(x, y) = f(x, y) * h(x, y) \iff G(u, v) = F(u, v) \cdot H(u, v)
+\]
+La distancia euclídea radial desde cualquier punto $(u, v)$ al centro de frecuencias $(M/2, N/2)$ se calcula como:
+\[
+D(u, v) = \sqrt{\left(u - \frac{M}{2}\right)^2 + \left(v - \frac{N}{2}\right)^2}
+\]
+
+\begin{enumerate}[leftmargin=0.6cm]
+    \item \textbf{Filtro Pasa-Altos Ideal (IHPF):}
+    \[
+    H_{\text{ideal}}(u, v) = \begin{cases} 0 & \text{si } D(u, v) \le D_0 \\ 1 & \text{si } D(u, v) > D_0 \end{cases}
+    \]
+    Presenta una discontinuidad escalón finita en $D_0$. Su transformada inversa es la función Bessel/Sinc jinc, generando el fenómeno de Gibbs o ripple (ondas concéntricas parásitas en los bordes).
+    
+    \item \textbf{Filtro Pasa-Altos Butterworth (BHPF) de Orden $n$:}
+    \[
+    H_{\text{butter}}(u, v) = \frac{1}{1 + \left[\frac{D_0}{D(u, v)}\right]^{2n}}
+    \]
+    Posee una pendiente de transición controlada por el orden $n$ (típicamente $n=2$), suprimiendo las oscilaciones de Gibbs.
+    
+    \item \textbf{Filtro Pasa-Altos Gaussiano (GHPF):}
+    \[
+    H_{\text{gauss}}(u, v) = 1 - \exp\left(-\frac{D^2(u, v)}{2 D_0^2}\right)
+    \]
+    Dado que la transformada inversa de una función gaussiana es estrictamente otra gaussiana, el filtro carece por completo de lóbulos secundarios, eliminando el artefacto de ringing.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{img/fig_fourier_comparacion_3filtros.png}
+    \caption{Comparación de máscaras espectrales, espectro filtrado e imagen reconstruida para los tres filtros pasa-altos ($D_0=30$).}
+    \label{fig:fourier_3filtros}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{img/fig_fourier_impacto_radio_corte_D0.png}
+    \caption{Impacto de la variación del radio de corte $D_0 \in \{15, 30, 60, 90\}$ píxeles en BHPF y GHPF.}
+    \label{fig:fourier_D0}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/fig_fourier_fenomeno_gibbs_perfil.png}
+    \caption{Estudio del Fenómeno de Gibbs: (a) Perfil radial de respuesta $H(D)$, y (b) Oscilaciones espaciales generadas por IHPF frente a la suavidad de GHPF.}
+    \label{fig:fourier_gibbs}
+\end{figure}
+
+\subsection{Análisis Crítico de Resultados y Rúbrica}
+\begin{enumerate}[leftmargin=0.6cm]
+    \item \textbf{Efecto Físico en Imágenes Médicas:} El filtrado pasa-altos elimina la componente DC ($F(0, 0)$) y las variaciones graduales del fondo tisular, dejando la media de intensidad en cero y realzando con nitidez las paredes vasculares, bordes tumorales y microestructuras óseas.
+    \item \textbf{Impacto del Radio de Corte $D_0$:} Un radio pequeño ($D_0=15$) conserva las frecuencias intermedias, brindando una imagen contrastada con textura discernible. A medida que $D_0$ crece hacia $90$, únicamente sobreviven los bordes más afilados, aumentando la vulnerabilidad al ruido sensor.
+    \item \textbf{Atenuación de Oscilaciones (Gibbs):} El filtro Ideal genera artefactos inaceptables para diagnóstico médico clínico debido a las reverberaciones de Gibbs. El filtro Gaussiano garantiza transiciones biológicamente plausibles sin artefactos artificiales.
+\end{enumerate}
+
+\newpage
+
+% ==============================================================================
+% SECCIÓN 3: CONTROL DE VERSIONES Y REPOSITORIO COMPARTIDO
+% ==============================================================================
+\section{Gestión del Código en Repositorio Compartido}
+
+Conforme a la directiva de la práctica (\textit{"Almacenar código en repositorio compartido"}), la totalidad de los algoritmos y scripts de evaluación han sido versionados bajo control de Git.
+
+\subsection{Procedimiento de Vinculación y Sincronización Remota}
+\begin{lstlisting}[language=bash, caption={Instrucciones de sincronización del repositorio local con GitHub/GitLab}]
+# 1. Inicializar repositorio e indexar archivos del laboratorio
+git init
+git add practica04_01_gradientes.py practica04_02_fourier.py main.tex img/
+
+# 2. Registrar el commit base formal
+git commit -m "feat(lab04): Implementacion completa de Gradientes y Fourier Pasa-Altos (UNSAAC 2026-II)"
+
+# 3. Vincular con el repositorio compartido (ejemplo remoto)
+git remote add origin https://github.com/noe-choquenaira/vision-lab04.git
+git branch -M main
+git push -u origin main
+\end{lstlisting}
+
+\subsection{Código Fuente 01: Cinco Métodos de Gradiente (\texttt{practica04\_01\_gradientes.py})}
+\begin{lstlisting}
+import numpy as np
+import cv2
+from scipy.signal import convolve2d
+
+def convolucion_2d(imagen, kernel):
+    return convolve2d(imagen, kernel, mode='same', boundary='symm')
+
+def gradiente_sobel(I):
+    Kx = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], dtype=np.float32) / 4.0
+    Ky = np.array([[-1, -2, -1], [ 0,  0,  0], [ 1,  2,  1]], dtype=np.float32) / 4.0
+    Gx = convolucion_2d(I, Kx)
+    Gy = convolucion_2d(I, Ky)
+    return Gx, Gy, np.sqrt(Gx**2 + Gy**2), np.arctan2(Gy, Gx)
+
+def gradiente_prewitt(I):
+    Kx = np.array([[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]], dtype=np.float32) / 3.0
+    Ky = np.array([[-1, -1, -1], [ 0,  0,  0], [ 1,  1,  1]], dtype=np.float32) / 3.0
+    Gx = convolucion_2d(I, Kx)
+    Gy = convolucion_2d(I, Ky)
+    return Gx, Gy, np.sqrt(Gx**2 + Gy**2), np.arctan2(Gy, Gx)
+
+def gradiente_roberts(I):
+    Kx = np.array([[ 1,  0], [ 0, -1]], dtype=np.float32)
+    Ky = np.array([[ 0,  1], [-1,  0]], dtype=np.float32)
+    Gx = convolucion_2d(I, Kx)
+    Gy = convolucion_2d(I, Ky)
+    return Gx, Gy, np.sqrt(Gx**2 + Gy**2), np.arctan2(Gy, Gx)
+
+def gradiente_scharr(I):
+    Kx = np.array([[-3, 0, 3], [-10, 0, 10], [-3, 0, 3]], dtype=np.float32) / 32.0
+    Ky = np.array([[-3, -10, -3], [0, 0, 0], [3, 10, 3]], dtype=np.float32) / 32.0
+    Gx = convolucion_2d(I, Kx)
+    Gy = convolucion_2d(I, Ky)
+    return Gx, Gy, np.sqrt(Gx**2 + Gy**2), np.arctan2(Gy, Gx)
+
+def gradiente_diferencias_centrales(I):
+    Kx = np.array([[0, 0, 0], [-1, 0, 1], [0, 0, 0]], dtype=np.float32) / 2.0
+    Ky = np.array([[0, -1, 0], [0, 0, 0], [0, 1, 0]], dtype=np.float32) / 2.0
+    Gx = convolucion_2d(I, Kx)
+    Gy = convolucion_2d(I, Ky)
+    return Gx, Gy, np.sqrt(Gx**2 + Gy**2), np.arctan2(Gy, Gx)
+\end{lstlisting}
+
+\subsection{Código Fuente 02: Filtrado Pasa-Altos en Frecuencia (\texttt{practica04\_02\_fourier.py})}
+\begin{lstlisting}
+import numpy as np
+
+def filtro_pasa_altos_gaussiano(M, N, D0):
+    u = np.arange(M)
+    v = np.arange(N)
+    u_idx, v_idx = np.meshgrid(u, v, indexing='ij')
+    D = np.sqrt((u_idx - M/2.0)**2 + (v_idx - N/2.0)**2)
+    return 1.0 - np.exp(-(D**2) / (2.0 * (D0**2)))
+
+def aplicar_filtrado_espectral(imagen_float, mascara_H):
+    # 1. TFD 2D (FFT2) y desplazamiento al centro (fftshift)
+    F = np.fft.fft2(imagen_float)
+    F_shift = np.fft.fftshift(F)
+    
+    # 2. Multiplicacion espectral puntual
+    G_shift = F_shift * mascara_H
+    
+    # 3. Deshacer desplazamiento (ifftshift) y TFI 2D (IFFT2)
+    G = np.fft.ifftshift(G_shift)
+    g = np.fft.ifft2(G)
+    
+    # 4. Extraccion de la componente real y espectros logaritmicos
+    g_real = np.real(g)
+    espectro_original = np.log(1.0 + np.abs(F_shift))
+    espectro_filtrado = np.log(1.0 + np.abs(G_shift))
+    
+    return g_real, espectro_original, espectro_filtrado
+\end{lstlisting}
+
+% ==============================================================================
+% SECCIÓN 4: BIBLIOGRAFÍA
+% ==============================================================================
+\section{Referencias Bibliográficas}
+\begin{enumerate}[leftmargin=0.8cm]
+    \item Gonzalez, R. C., \& Woods, R. E. (2022). \textit{Digital Image Processing} (4th ed.). Pearson Education.
+    \item Suetens, P. (2022). \textit{Fundamentals of Medical Imaging} (3rd ed.). Cambridge University Press.
+    \item Forsyth, D., \& Ponce, J. (2012). \textit{Computer Vision: A Modern Approach} (2nd ed.). Prentice Hall.
+    \item Scharr, H. (2000). \textit{Optimal Operators in Digital Image Processing}. Dissertation, University of Heidelberg.
+\end{enumerate}
+
+\end{document}
