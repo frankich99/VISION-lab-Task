@@ -1,0 +1,404 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-nodecimaldot,es-tabla]{babel}
+\usepackage[margin=1.4cm, top=1.65cm, bottom=1.55cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, babel}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+
+\definecolor{navy}{RGB}{22, 54, 95}
+\definecolor{accent}{RGB}{37, 99, 175}
+\definecolor{softbg}{RGB}{246, 248, 252}
+\definecolor{seedA}{RGB}{219, 234, 254}
+\definecolor{seedB}{RGB}{254, 226, 226}
+\definecolor{textA}{RGB}{29, 78, 216}
+\definecolor{textB}{RGB}{185, 28, 28}
+\definecolor{cutcol}{RGB}{217, 119, 6}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\color{gray}Visión Computacional -- Segunda Parcial}
+\rhead{\small\color{gray}INFO-UNSAAC}
+\cfoot{\small\color{gray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtcolorbox{qbox}[2][]{
+  breakable,
+  colback=softbg,
+  colframe=navy,
+  boxrule=0.7pt,
+  arc=2.5pt,
+  left=7pt, right=7pt, top=4pt, bottom=4pt,
+  before skip=4pt, after skip=4pt,
+  fonttitle=\bfseries\color{white},
+  title={#2},
+  #1
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+\setlist[itemize]{leftmargin=1.3em, itemsep=1pt, topsep=1pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=1pt, topsep=1pt}
+
+\begin{document}
+\abovedisplayskip=4pt
+\belowdisplayskip=4pt
+\abovedisplayshortskip=2pt
+\belowdisplayshortskip=2pt
+
+\begin{center}
+  {\Large\bfseries\color{navy} VISIÓN COMPUTACIONAL: SEGUNDA PARCIAL --- SOLUCIONARIO}\\[2pt]
+  {\small Prof.\ Dr.\ Hans H.\ Ccacyahuillca Bejar \quad|\quad INFO-UNSAAC \quad|\quad 26/11/2026}
+\end{center}
+\vspace{-4pt}
+{\color{navy}\hrule height 1pt}
+\vspace{4pt}
+
+% ==============================================================================
+% PREGUNTA 1
+% ==============================================================================
+\begin{qbox}{1. (1 pt) ¿Qué función cumplen las convoluciones $1 \times 1$?}
+Realizan una proyección lineal píxel a píxel a través de los canales ($Y_{i,j,k} = \sigma(\sum_{c=1}^{C_{\text{in}}} W_{k,c} X_{i,j,c} + b_k)$) conservando la resolución espacial $(H \times W)$:
+\begin{itemize}
+  \item \textbf{Reducir o expandir el número de canales} ($C_{\text{in}} \to C_{\text{out}}$), actuando como cuello de botella (\textit{bottleneck}) para disminuir parámetros y costo computacional antes de convoluciones $3\times 3$ o $5\times 5$.
+  \item \textbf{Mezclar información entre canales} (\textit{cross-channel pooling}) y agregar no linealidad mediante activaciones (ReLU).
+  \item \textbf{Ajustar dimensiones} en conexiones residuales (\textit{skip connections}).
+\end{itemize}
+\end{qbox}
+
+% ==============================================================================
+% PREGUNTA 2
+% ==============================================================================
+\begin{qbox}{2. (4 pts) Grafique o describa cómo resolvería un problema de detección de anomalías}
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.45cm,
+  box/.style={draw=navy, fill=white, rounded corners=2pt, minimum height=0.78cm, align=center, font=\scriptsize\sffamily, inner sep=3.5pt},
+  op/.style={draw=accent, fill=seedA!55, rounded corners=2pt, minimum height=0.78cm, align=center, font=\scriptsize\sffamily\bfseries, inner sep=3.5pt},
+  arr/.style={->, >=Stealth, thick, navy}
+]
+  \node[box] (in) {Entrada\\$I$};
+  \node[op, right=of in] (enc) {Encoder\\$f_\theta(I)$};
+  \node[box, right=of enc] (lat) {Latente\\$z$};
+  \node[op, right=of lat] (dec) {Decoder\\$g_\phi(z)$};
+  \node[box, right=of dec] (rec) {Reconst.\\$\hat{I}$};
+  \node[box, right=of rec] (err) {Error\\$M(i,j)=\|I-\hat{I}\|_2^2$};
+  \node[op, right=of err] (out) {Decisión\\$s(I)>\tau$};
+  \draw[arr] (in) -- (enc); \draw[arr] (enc) -- (lat); \draw[arr] (lat) -- (dec);
+  \draw[arr] (dec) -- (rec); \draw[arr] (rec) -- (err); \draw[arr] (err) -- (out);
+\end{tikzpicture}
+\end{center}
+\textbf{Solución paso a paso (enfoque no supervisado / \textit{one-class}):}
+\begin{enumerate}
+  \item \textbf{Entrenamiento (solo datos normales):} Se entrena un Autoencoder Convolucional $(f_\theta, g_\phi)$ con imágenes normales $\mathcal{D}_{\text{train}}=\{I_n\}_{n=1}^N$ minimizando $\mathcal{L}=\frac{1}{N}\sum_{n=1}^N \|I_n - \hat{I}_n\|_2^2$.
+  \item \textbf{Inferencia y mapa de error:} Al evaluar una imagen $I$, las zonas anómalas no se reconstruyen bien y generan alto error en $M(i,j) = \|I(i,j)-\hat{I}(i,j)\|_2^2$.
+  \item \textbf{Puntaje y umbralización:} Se calcula el puntaje $s(I)=\max_{(i,j)} M(i,j)$ (o media). Si $s(I)>\tau$ (calibrado en validación), se detecta anomalía y $M(i,j)>\tau_{\text{pix}}$ localiza la región defectuosa.
+\end{enumerate}
+\end{qbox}
+
+% ==============================================================================
+% PREGUNTA 3
+% ==============================================================================
+\begin{qbox}{3. (4 pts) Identificación de arquitecturas CNN y componentes}
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\small
+\begin{tabular}{@{} >{\bfseries}l l >{\raggedright\arraybackslash}p{9.3cm} @{}}
+\toprule
+Figura & Respuesta exacta & Justificación por patrón de capas/conexiones \\
+\midrule
+Fig.\ 1 (der.) & \textbf{AlexNet} & Entrada $3\times 224\times 224$, $11\times 11$ Conv (stride 4), $5\times 5$ Conv, $3\times 3$ Conv, MaxPool y $\text{FC}(4096)\to\text{FC}(4096)\to\text{FC}(1000)$. \\
+Fig.\ 2 & \textbf{VGG} (VGG-16/19) & Bloques modulares repetidos de convoluciones pequeñas + pooling y cabezal $\text{FC}(4096)\to\text{FC}(4096)\to\text{FC}(1000)$. \\
+Fig.\ 3 & \textbf{Network in Network (NiN)} & Patrón secuencial $\text{Conv}\to 1\times 1\text{ Conv}\to 1\times 1\text{ Conv}$ (bloque \textit{mlpconv}). \\
+Fig.\ 4 & \textbf{GoogLeNet / Inception} & Cuatro ramas paralelas multi-escala ($1\times 1$, $3\times 3$, $5\times 5$, MaxPool) unidas en \textit{Concatenation}. \\
+Fig.\ 5 & \textbf{ResNet} & Bloque residual ($3\times 3\text{ Conv-BN-ReLU-}3\times 3\text{ Conv-BN}$), atajo $1\times 1\text{ Conv}$, suma ($+$) y $\text{ReLU}$. \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[label=\textbf{\alph*)}]
+  \item \textbf{Izquierda de la Fig.\ 1:} \textbf{LeNet-5} (entrada $28\times 28$, $5\times 5$ Conv, $2\times 2$ AvgPool y $\text{FC}(120)\to\text{FC}(84)\to\text{FC}(10)$).
+  \item \textbf{Figura 2:} \textbf{VGG} (VGG-16 / VGG-19).
+  \item \textbf{Figura 3:} Módulo \textbf{\textit{mlpconv}} del enfoque \textbf{Network in Network (NiN)}.
+  \item \textbf{Figura 4:} \textbf{Módulo Inception (con reducción $1\times 1$)}. Todas las ramas mantienen igual tamaño espacial $(H\times W)$ por su \textit{padding} y sus salidas \textbf{se concatenan en la dimensión de canales (profundidad)}.
+  \item \textbf{Figura 5:} \textbf{ResNet} (bloque residual con conexión de salto proyectada $1\times 1$).
+\end{enumerate}
+\end{qbox}
+
+% ==============================================================================
+% PREGUNTA 4
+% ==============================================================================
+\begin{qbox}{4. (2 pts) Mencione 5 algoritmos o métodos de segmentación de imágenes}
+\begin{enumerate}
+  \item \textbf{Umbralización} (Método de Otsu / Umbralización iterativa).
+  \item \textbf{Watershed} (Transformada de cuencas hidrográficas).
+  \item \textbf{Agrupamiento} ($K$-Means / Fuzzy $C$-Means).
+  \item \textbf{Métodos basados en grafos} (\textit{Graph Cuts} / \textit{GrabCut} / \textit{Image Foresting Transform -- IFT}).
+  \item \textbf{Redes Convolucionales para segmentación} (U-Net / FCN / DeepLab / Mask R-CNN).
+\end{enumerate}
+\end{qbox}
+
+\newpage
+% ==============================================================================
+% PREGUNTA 5 - PROCESO MATEMÁTICO COMPLETO PASO A PASO
+% ==============================================================================
+\begin{qbox}{5. (4 pts) Grafo $6\times 6$, vecindad de 4, $w(s,t)=|I(s)-I(t)|$, $f_{\min}$ y $C(v)=\max_\pi f_{\min}(\pi)$}
+Datos: $V=\{1,\dots,6\}^2$, semillas $S_A=(3,2)$ con $I(3,2)=215$ y $S_B=(3,5)$ con $I(3,5)=234$, inicializadas con $C_A(3,2)=+\infty$ y $C_B(3,5)=+\infty$.
+
+\medskip
+\textbf{(a) Cálculo paso a paso de los pesos de las aristas horizontales y verticales}
+
+\textbf{1. Aristas horizontales} $w_h\big((i,j),(i,j+1)\big) = |I(i,j) - I(i,j+1)|$ para $i\in\{1,\dots,6\}$, $j\in\{1,\dots,5\}$:
+\begin{align*}
+  \text{Fila } 1:\;& |10-15|=5,\quad |15-24|=9,\quad |24-26|=2,\quad |26-34|=8,\quad |34-38|=4. \\
+  \text{Fila } 2:\;& |110-115|=5,\quad |115-124|=9,\quad |124-126|=2,\quad |126-134|=8,\quad |134-138|=4. \\
+  \text{Fila } i\in\{3,4,5,6\}:\;& \text{como } I(i,j) = 100(i-1) + I(1,j),\; |I(i,j)-I(i,j+1)| = |I(1,j)-I(1,j+1)|.
+\end{align*}
+Por tanto, la matriz de pesos horizontales $W_h \in \mathbb{R}^{6\times 5}$ es:
+\[
+W_h = \begin{bmatrix}
+5 & 9 & 2 & 8 & 4 \\
+5 & 9 & 2 & 8 & 4 \\
+5 & 9 & 2 & 8 & 4 \\
+5 & 9 & 2 & 8 & 4 \\
+5 & 9 & 2 & 8 & 4 \\
+5 & 9 & 2 & 8 & 4
+\end{bmatrix}.
+\]
+
+\textbf{2. Aristas verticales} $w_v\big((i,j),(i+1,j)\big) = |I(i,j) - I(i+1,j)|$ para $i\in\{1,\dots,5\}$, $j\in\{1,\dots,6\}$:
+\begin{align*}
+  \text{Columna } 1:\;& |10-110|=100,\; |110-210|=100,\; |210-310|=100,\; |310-410|=100,\; |410-510|=100. \\
+  \text{Cols.\ } 2\text{--}6:\;& I(i+1,j)-I(i,j)=100\;\forall i,j \implies w_v\big((i,j),(i+1,j)\big)=100.
+\end{align*}
+Por tanto, la matriz de pesos verticales $W_v \in \mathbb{R}^{5\times 6}$ es:
+\[
+W_v = \begin{bmatrix}
+100 & 100 & 100 & 100 & 100 & 100 \\
+100 & 100 & 100 & 100 & 100 & 100 \\
+100 & 100 & 100 & 100 & 100 & 100 \\
+100 & 100 & 100 & 100 & 100 & 100 \\
+100 & 100 & 100 & 100 & 100 & 100
+\end{bmatrix}.
+\]
+
+\medskip
+\textbf{(b) Cálculo paso a paso de los costos óptimos $C_A$ y $C_B$}
+
+La propagación sigue la regla de relajación de camino máximo cuello de botella (\textit{widest path} / IFT): al extraer un nodo $s$ con mayor costo $C_X(s)$, cada vecino $t \in \mathcal{N}_4(s)$ se actualiza mediante
+\[
+C_X(t) \leftarrow \max\Big\{C_X(t),\; \min\big(C_X(s),\, w(s,t)\big)\Big\}.
+\]
+
+\textbf{I. Propagación desde $S_A = (3,2)$:}
+\begin{itemize}
+  \item \textbf{Inicialización:} $C_A(3,2) = +\infty$; $C_A(i,j) = -\infty$ para $(i,j)\neq(3,2)$.
+  \item \textbf{Paso 1 (extraer $(3,2)$, costo $+\infty$):} relaja a sus 4 vecinos:
+  \[
+  \begin{aligned}
+  C_A(2,2) &= \min(+\infty,100)=100, & C_A(4,2) &= \min(+\infty,100)=100,\\
+  C_A(3,1) &= \min(+\infty,5)=5, & C_A(3,3) &= \min(+\infty,9)=9.
+  \end{aligned}
+  \]
+  \item \textbf{Paso 2 (extraer nodos de la col.\ 2 con costo $100$):}
+  \begin{itemize}
+    \item Verticalmente: $(2,2)\to(1,2)$ con $\min(100,100)=100$; $(4,2)\to(5,2)\to(6,2)$ con $\min(100,100)=100$. Luego $C_A(i,2)=100$ para todo $i\neq 3$.
+    \item Horizontalmente desde cada $(i,2)$ ($i=1,\dots,6$):
+    \[
+    C_A(i,1) = \max\{-\infty,\min(100,5)\} = 5, \qquad C_A(i,3) = \max\{-\infty,\min(100,9)\} = 9.
+    \]
+  \end{itemize}
+  \item \textbf{Paso 3 (extraer nodos de la col.\ 3 con costo $9$):} para todo $i\in\{1,\dots,6\}$, hacia col.\ 2 resulta $\min(9,9)=9<100$ (no mejora); hacia col.\ 4 (arista $w=2$):
+  \[
+  C_A(i,4) = \max\{-\infty,\min(9,2)\} = 2 \qquad (i=1,\dots,6).
+  \]
+  \item \textbf{Paso 4 (extraer nodos de la col.\ 1 con costo $5$):} hacia col.\ 2 da $\min(5,5)=5<100$ y verticalmente $\min(5,100)=5$ (no mejora).
+  \item \textbf{Paso 5 (extraer col.\ 4 con costo $2$, luego col.\ 5 con costo $2$):} para todo $i\in\{1,\dots,6\}$:
+  \[
+  C_A(i,5) = \min\big(C_A(i,4),\,8\big) = \min(2,8) = 2, \qquad
+  C_A(i,6) = \min\big(C_A(i,5),\,4\big) = \min(2,4) = 2.
+  \]
+\end{itemize}
+
+\textbf{II. Propagación desde $S_B = (3,5)$:}
+\begin{itemize}
+  \item \textbf{Inicialización:} $C_B(3,5) = +\infty$; $C_B(i,j) = -\infty$ para $(i,j)\neq(3,5)$.
+  \item \textbf{Paso 1 (extraer $(3,5)$, costo $+\infty$):}
+  \[
+  \begin{aligned}
+  C_B(2,5) &= \min(+\infty,100)=100, & C_B(4,5) &= \min(+\infty,100)=100,\\
+  C_B(3,4) &= \min(+\infty,8)=8, & C_B(3,6) &= \min(+\infty,4)=4.
+  \end{aligned}
+  \]
+  \item \textbf{Paso 2 (extraer col.\ 5 con costo $100$):} propaga verticalmente $C_B(i,5)=100$ ($\forall i\neq 3$) y horizontalmente para cada $i\in\{1,\dots,6\}$:
+  \[
+  C_B(i,4) = \min(100,8) = 8, \qquad C_B(i,6) = \min(100,4) = 4.
+  \]
+  \item \textbf{Paso 3 (extraer col.\ 4 con costo $8$):} para todo $i\in\{1,\dots,6\}$, cruza hacia col.\ 3 ($w=2$):
+  \[
+  C_B(i,3) = \min(8,2) = 2 \qquad (i=1,\dots,6).
+  \]
+  \item \textbf{Paso 4 (extraer col.\ 6 con costo $4$):} $\min(4,4)=4<100$ y $\min(4,100)=4$ (sin cambios).
+  \item \textbf{Paso 5 (extraer col.\ 3 con costo $2$, luego col.\ 2 con costo $2$):} para todo $i\in\{1,\dots,6\}$:
+  \[
+  C_B(i,2) = \min\big(C_B(i,3),\,9\big) = \min(2,9) = 2, \qquad
+  C_B(i,1) = \min\big(C_B(i,2),\,5\big) = \min(2,5) = 2.
+  \]
+\end{itemize}
+
+\textbf{Matrices de costos óptimos resultantes:}
+\[
+C_A = \left[\begin{array}{ccc|ccc}
+5 & 100 & 9 & 2 & 2 & 2 \\
+5 & 100 & 9 & 2 & 2 & 2 \\
+5 & +\infty & 9 & 2 & 2 & 2 \\
+5 & 100 & 9 & 2 & 2 & 2 \\
+5 & 100 & 9 & 2 & 2 & 2 \\
+5 & 100 & 9 & 2 & 2 & 2
+\end{array}\right],
+\qquad
+C_B = \left[\begin{array}{ccc|ccc}
+2 & 2 & 2 & 8 & 100 & 4 \\
+2 & 2 & 2 & 8 & 100 & 4 \\
+2 & 2 & 2 & 8 & +\infty & 4 \\
+2 & 2 & 2 & 8 & 100 & 4 \\
+2 & 2 & 2 & 8 & 100 & 4 \\
+2 & 2 & 2 & 8 & 100 & 4
+\end{array}\right].
+\]
+
+\medskip
+\textbf{(c) Etiquetas finales y demostración matemática}
+
+Comparando $C_A(i,j)$ y $C_B(i,j)$ columna por columna ($\forall i\in\{1,\dots,6\}$):
+\begin{align*}
+  j=1:\;& C_A(i,1)=5 > 2=C_B(i,1) \implies A, &
+  j=4:\;& C_B(i,4)=8 > 2=C_A(i,4) \implies B,\\
+  j=2:\;& C_A(i,2)\in\{100,+\infty\} > 2=C_B(i,2) \implies A, &
+  j=5:\;& C_B(i,5)\in\{100,+\infty\} > 2=C_A(i,5) \implies B,\\
+  j=3:\;& C_A(i,3)=9 > 2=C_B(i,3) \implies A, &
+  j=6:\;& C_B(i,6)=4 > 2=C_A(i,6) \implies B.
+\end{align*}
+\[
+L = \left[\begin{array}{ccc|ccc}
+A & A & A & B & B & B \\
+A & A & A & B & B & B \\
+A & A & A & B & B & B \\
+A & A & A & B & B & B \\
+A & A & A & B & B & B \\
+A & A & A & B & B & B
+\end{array}\right].
+\]
+\textbf{Explicación matemática:} Sea $\mathcal{E}_{\text{corte}} = \{((k,3),(k,4)) : 1\le k\le 6\}$, donde toda arista tiene peso $w(e)=2$. Todo camino $\pi$ que une una semilla con un píxel de la mitad opuesta debe contener al menos una arista $e_k \in \mathcal{E}_{\text{corte}}$, luego:
+\[
+f_{\min}(\pi) = \min_{e\in\pi} w(e) \le w(e_k) = 2 \implies C_{\text{opuesta}}(v) \le 2.
+\]
+En cambio, dentro de su propia mitad existen caminos sin cruzar $\mathcal{E}_{\text{corte}}$ con pesos $\{4,5,8,9,100\}$, por lo que $C_A(v)\ge 5 > 2$ para $j\in\{1,2,3\}$ y $C_B(v)\ge 4 > 2$ para $j\in\{4,5,6\}$. Así, la semilla opuesta nunca puede igualar ni superar el costo local.
+\end{qbox}
+
+\newpage
+% ==============================================================================
+% PREGUNTA 6 - PROCESO MATEMÁTICO COMPLETO PASO A PASO
+% ==============================================================================
+\begin{qbox}{6. (3 pts) Umbralización iterativa ($N=100$, $T^{(0)}=128$)}
+En cada iteración $k$, se particionan los niveles en fondo $\mathcal{B}^{(k)} = \{g : g \le T^{(k)}\}$ y objeto $\mathcal{O}^{(k)} = \{g : g > T^{(k)}\}$, calculando:
+\[
+\mu_b^{(k)} = \frac{\sum_{g\in\mathcal{B}^{(k)}} g\cdot h(g)}{\sum_{g\in\mathcal{B}^{(k)}} h(g)}, \qquad
+\mu_o^{(k)} = \frac{\sum_{g\in\mathcal{O}^{(k)}} g\cdot h(g)}{\sum_{g\in\mathcal{O}^{(k)}} h(g)}, \qquad
+T^{(k+1)} = \frac{\mu_b^{(k)} + \mu_o^{(k)}}{2}.
+\]
+
+\textbf{Iteración $k = 0$ (con $T^{(0)} = 128$):}
+\begin{enumerate}
+  \item \textbf{Clasificación:}
+  \begin{align*}
+  0\le 128,\; 50\le 128,\; 100\le 128 &\implies \mathcal{B}^{(0)}=\{0,50,100\}, \\
+  150>128,\; 200>128,\; 250>128 &\implies \mathcal{O}^{(0)}=\{150,200,250\}.
+  \end{align*}
+  \item \textbf{Media del fondo $\mu_b^{(0)}$:}
+  \[
+  N_b^{(0)} = 5 + 10 + 20 = 35, \qquad
+  \sum_{g\in\mathcal{B}^{(0)}} g\cdot h(g) = 0(5) + 50(10) + 100(20) = 0 + 500 + 2000 = 2500,
+  \]
+  \[
+  \mu_b^{(0)} = \frac{2500}{35} = \frac{500}{7} \approx 71.4286.
+  \]
+  \item \textbf{Media del objeto $\mu_o^{(0)}$:}
+  \[
+  N_o^{(0)} = 40 + 20 + 5 = 65, \qquad
+  \sum_{g\in\mathcal{O}^{(0)}} g\cdot h(g) = 150(40) + 200(20) + 250(5) = 6000 + 4000 + 1250 = 11250,
+  \]
+  \[
+  \mu_o^{(0)} = \frac{11250}{65} = \frac{2250}{13} \approx 173.0769.
+  \]
+  \item \textbf{Actualización del umbral $T^{(1)}$:}
+  \[
+  T^{(1)} = \frac{\mu_b^{(0)} + \mu_o^{(0)}}{2}
+  = \frac{\frac{500}{7} + \frac{2250}{13}}{2}
+  = \frac{\frac{500(13) + 2250(7)}{91}}{2}
+  = \frac{6500 + 15750}{182}
+  = \frac{22250}{182}
+  = \frac{11125}{91} \approx 122.2527.
+  \]
+\end{enumerate}
+
+\textbf{Iteración $k = 1$ (con $T^{(1)} = \frac{11125}{91} \approx 122.2527$):}
+\begin{enumerate}
+  \item \textbf{Verificación de la clasificación:}
+  \[
+  0 \le 122.2527,\quad 50 \le 122.2527,\quad 100 \le 122.2527 \implies \mathcal{B}^{(1)} = \{0,50,100\} = \mathcal{B}^{(0)},
+  \]
+  \[
+  150 > 122.2527,\quad 200 > 122.2527,\quad 250 > 122.2527 \implies \mathcal{O}^{(1)} = \{150,200,250\} = \mathcal{O}^{(0)}.
+  \]
+  \item \textbf{Criterio de parada:} Como la clasificación no cambia, $\mu_b^{(1)}=\frac{500}{7}$, $\mu_o^{(1)}=\frac{2250}{13}$ y $T^{(2)}=T^{(1)}=\frac{11125}{91}$. El algoritmo converge.
+\end{enumerate}
+
+\medskip
+\textbf{Resultado final:}
+\begin{itemize}
+  \item \textbf{Umbral final:} $T^* = \dfrac{11125}{91} \approx \mathbf{122.25}$ (o $122.2527$).
+  \item \textbf{Asignación binaria:} $b(g)=0$ (Fondo) si $g\le T^*$ y $b(g)=1$ (Objeto) si $g>T^*$:
+\end{itemize}
+\begin{center}
+\small
+\begin{tabular}{@{} c c c c c c c @{}}
+\toprule
+Nivel de gris $g$ & $0$ & $50$ & $100$ & $150$ & $200$ & $250$ \\
+\midrule
+Frecuencia $h(g)$ & $5$ & $10$ & $20$ & $40$ & $20$ & $5$ \\
+Asignación binaria & Fondo ($0$) & Fondo ($0$) & Fondo ($0$) & Objeto ($1$) & Objeto ($1$) & Objeto ($1$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{qbox}
+
+% ==============================================================================
+% PREGUNTA 7
+% ==============================================================================
+\begin{qbox}{7. (2 pts) Jerarquía de características en una CNN (en orden creciente de abstracción)}
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.32cm,
+  lvl/.style={draw=navy, fill=white, rounded corners=3.5pt, text width=2.62cm, minimum height=0.95cm, align=center, font=\scriptsize\sffamily\bfseries, inner sep=4pt},
+  arr/.style={->, >=Stealth, thick, accent}
+]
+  \node[lvl, fill=seedA!20] (l1) {1. Bordes y líneas};
+  \node[lvl, fill=seedA!35, right=of l1] (l2) {2. Esquinas y contornos};
+  \node[lvl, fill=seedA!50, right=of l2] (l3) {3. Texturas y patrones};
+  \node[lvl, fill=seedA!65, right=of l3] (l4) {4. Partes de objetos};
+  \node[lvl, fill=seedA!85, right=of l4] (l5) {5. Objetos completos};
+  \draw[arr] (l1) -- (l2); \draw[arr] (l2) -- (l3); \draw[arr] (l3) -- (l4); \draw[arr] (l4) -- (l5);
+\end{tikzpicture}
+\end{center}
+\end{qbox}
+
+\end{document}
