@@ -1,0 +1,22 @@
+{
+  "n_images": 762,
+  "counts": {
+    "train/bikes": 150,
+    "train/noperson": 150,
+    "train/person": 150,
+    "val/bikes": 20,
+    "val/noperson": 20,
+    "val/person": 20,
+    "test/bikes": 84,
+    "test/noperson": 84,
+    "test/person": 84
+  },
+  "sizes": {
+    "96x160": 762
+  },
+  "modes": {
+    "L": 762
+  },
+  "duplicate_pixel_groups": [],
+  "archive_sha256": "25d9df0acbd9d81005581f09b91caba1a621db79e9ce2133844d8cdd70c28061"
+}
