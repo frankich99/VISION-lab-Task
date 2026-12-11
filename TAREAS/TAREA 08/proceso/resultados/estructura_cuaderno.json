@@ -1,0 +1,71 @@
+{
+  "notebook_path": "F:\\unsaac\\vision\\TAREAS\\TAREA 08\\proceso\\colab\\FaceRecognition_AdaFace_completo.ipynb",
+  "require_executed": true,
+  "sections": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "total_cells": 62,
+  "markdown_cells": 30,
+  "code_cells_total": 32,
+  "code_cells_executed": 32,
+  "markdown_base64_images": 0,
+  "multi_panel_figures": 0,
+  "single_image_per_visual_cell": true,
+  "expected_individual_figures": 17,
+  "rendered_png_outputs": 17,
+  "visual_cell_image_counts": {
+    "10": 1,
+    "12": 1,
+    "14": 1,
+    "16": 1,
+    "18": 1,
+    "20": 1,
+    "29": 1,
+    "33": 1,
+    "35": 1,
+    "37": 1,
+    "39": 1,
+    "44": 1,
+    "48": 1,
+    "50": 1,
+    "52": 1,
+    "54": 1,
+    "58": 1
+  },
+  "figures_by_section": {
+    "1": [],
+    "2": [],
+    "3": [
+      "01_input_a1_meryl1",
+      "02_crop_a1_meryl1",
+      "03_input_a2_meryl2",
+      "04_crop_a2_meryl2",
+      "05_input_b1_arturo",
+      "06_crop_b1_arturo"
+    ],
+    "4": [
+      "07_orl_matriz_similitud",
+      "08_orl_curva_roc",
+      "09_orl_distribuciones",
+      "10_orl_fmr_fnmr",
+      "11_orl_curva_det"
+    ],
+    "5": [
+      "12_arlq_matriz_similitud",
+      "13_arlq_curva_roc",
+      "14_arlq_distribuciones",
+      "15_arlq_fmr_fnmr",
+      "16_arlq_curva_det"
+    ],
+    "6": [
+      "17_arlq_degradacion_condiciones"
+    ],
+    "7": []
+  }
+}

@@ -1,0 +1,441 @@
+{
+  "estado_global": "APROBADO",
+  "proyecto": "TAREA 08 — Reconocimiento Facial (1:1 y 1:N) con AdaFace y Análisis Biométrico",
+  "single_image_per_figure": true,
+  "manifiesto_publicacion": {
+    "presente": true,
+    "archivos_verificados": 76
+  },
+  "a_material_original": {
+    "intacto": true,
+    "total_archivos_originales": 7,
+    "archivos": {
+      "13_AnalisisFacial.pptx.pdf": {
+        "bytes": 10162152,
+        "sha256": "b50a2069fc9acba4a06337fce609409544e70815ccdcd8a120c4de0489c09220",
+        "intacto": true
+      },
+      "FaceRecognition_AdaFace.ipynb": {
+        "bytes": 5162904,
+        "sha256": "be31784cd6545beb0e1d29e962dd467b92777613f424263caea474da7b1361f4",
+        "intacto": true
+      },
+      "ORL.zip": {
+        "bytes": 1804508,
+        "sha256": "202229d8f47343069b18472f7b2817695dbc84ea76cacea2bd8a6e3d0757a3b4",
+        "intacto": true
+      },
+      "arturovidal.png": {
+        "bytes": 351563,
+        "sha256": "80fca7f55aa28a0b1fb2c21242525c20d36f78605ce9b1f43e139939b7abb825",
+        "intacto": true
+      },
+      "faces_ARLQ.zip": {
+        "bytes": 32683276,
+        "sha256": "e01a4d7c1c2a1864ad7914819d2ea4f7524a88bdeea3d1a352e234491ea43efc",
+        "intacto": true
+      },
+      "merylstreep1.png": {
+        "bytes": 398008,
+        "sha256": "a31c7b5e16f3b7e078f1ad82f8d0ff4b20049bf65b9ba1b3eb35ce84d7f923c7",
+        "intacto": true
+      },
+      "merylstreep2.png": {
+        "bytes": 530598,
+        "sha256": "5b095d86e08ef8350529dc6260b667ccda0e1e9d03369452e1cb4bc97cafbadc",
+        "intacto": true
+      }
+    }
+  },
+  "b_figuras_img_y_latex": {
+    "img_pares_verificados": 17,
+    "img_total_archivos": 34,
+    "latex_img_escudo": {
+      "bytes": 140973,
+      "size_px": [
+        553,
+        712
+      ]
+    },
+    "latex_img_pdfs_verificados": 17,
+    "todas_dimensiones_positivas": true,
+    "figuras": {
+      "01_input_a1_meryl1": {
+        "png_bytes": 1032914,
+        "png_size_px": [
+          1193,
+          1555
+        ],
+        "pdf_bytes": 879127,
+        "pdf_size_pt": [
+          358.282,
+          466.659
+        ]
+      },
+      "02_crop_a1_meryl1": {
+        "png_bytes": 201091,
+        "png_size_px": [
+          1020,
+          1363
+        ],
+        "pdf_bytes": 151842,
+        "pdf_size_pt": [
+          306.812,
+          409.096
+        ]
+      },
+      "03_input_a2_meryl2": {
+        "png_bytes": 962378,
+        "png_size_px": [
+          1139,
+          1603
+        ],
+        "pdf_bytes": 806515,
+        "pdf_size_pt": [
+          342.202,
+          481.059
+        ]
+      },
+      "04_crop_a2_meryl2": {
+        "png_bytes": 194141,
+        "png_size_px": [
+          1048,
+          1363
+        ],
+        "pdf_bytes": 145200,
+        "pdf_size_pt": [
+          315.09,
+          409.096
+        ]
+      },
+      "05_input_b1_arturo": {
+        "png_bytes": 700866,
+        "png_size_px": [
+          1077,
+          1603
+        ],
+        "pdf_bytes": 576237,
+        "pdf_size_pt": [
+          324.797,
+          481.059
+        ]
+      },
+      "06_crop_b1_arturo": {
+        "png_bytes": 207107,
+        "png_size_px": [
+          1070,
+          1363
+        ],
+        "pdf_bytes": 156748,
+        "pdf_size_pt": [
+          321.738,
+          409.096
+        ]
+      },
+      "07_orl_matriz_similitud": {
+        "png_bytes": 531596,
+        "png_size_px": [
+          1754,
+          1459
+        ],
+        "pdf_bytes": 273366,
+        "pdf_size_pt": [
+          527.196,
+          437.536
+        ]
+      },
+      "08_orl_curva_roc": {
+        "png_bytes": 134881,
+        "png_size_px": [
+          1702,
+          1219
+        ],
+        "pdf_bytes": 29562,
+        "pdf_size_pt": [
+          510.83,
+          365.634
+        ]
+      },
+      "09_orl_distribuciones": {
+        "png_bytes": 165181,
+        "png_size_px": [
+          1802,
+          1219
+        ],
+        "pdf_bytes": 37451,
+        "pdf_size_pt": [
+          541.215,
+          366.04
+        ]
+      },
+      "10_orl_fmr_fnmr": {
+        "png_bytes": 140919,
+        "png_size_px": [
+          1750,
+          1219
+        ],
+        "pdf_bytes": 32476,
+        "pdf_size_pt": [
+          525.117,
+          365.886
+        ]
+      },
+      "11_orl_curva_det": {
+        "png_bytes": 119888,
+        "png_size_px": [
+          1702,
+          1219
+        ],
+        "pdf_bytes": 25834,
+        "pdf_size_pt": [
+          510.829,
+          365.886
+        ]
+      },
+      "12_arlq_matriz_similitud": {
+        "png_bytes": 3377503,
+        "png_size_px": [
+          1756,
+          1459
+        ],
+        "pdf_bytes": 1234947,
+        "pdf_size_pt": [
+          527.748,
+          437.536
+        ]
+      },
+      "13_arlq_curva_roc": {
+        "png_bytes": 158475,
+        "png_size_px": [
+          1702,
+          1219
+        ],
+        "pdf_bytes": 33927,
+        "pdf_size_pt": [
+          510.83,
+          365.634
+        ]
+      },
+      "14_arlq_distribuciones": {
+        "png_bytes": 165439,
+        "png_size_px": [
+          1801,
+          1219
+        ],
+        "pdf_bytes": 38625,
+        "pdf_size_pt": [
+          540.777,
+          366.04
+        ]
+      },
+      "15_arlq_fmr_fnmr": {
+        "png_bytes": 156061,
+        "png_size_px": [
+          1750,
+          1219
+        ],
+        "pdf_bytes": 28885,
+        "pdf_size_pt": [
+          525.138,
+          365.886
+        ]
+      },
+      "16_arlq_curva_det": {
+        "png_bytes": 143508,
+        "png_size_px": [
+          1702,
+          1219
+        ],
+        "pdf_bytes": 29734,
+        "pdf_size_pt": [
+          510.829,
+          365.886
+        ]
+      },
+      "17_arlq_degradacion_condiciones": {
+        "png_bytes": 141166,
+        "png_size_px": [
+          1991,
+          1171
+        ],
+        "pdf_bytes": 32283,
+        "pdf_size_pt": [
+          597.381,
+          351.235
+        ]
+      }
+    }
+  },
+  "c_cuaderno_colab": {
+    "notebook_path": "COLAB/FaceRecognition_AdaFace_completo.ipynb",
+    "total_cells": 62,
+    "markdown_cells": 30,
+    "code_cells": 32,
+    "executed_code_cells": 32,
+    "error_outputs": 0,
+    "markdown_base64_images": 0,
+    "max_image_png_per_code_cell": 1,
+    "total_image_png_outputs": 17,
+    "single_image_rule_satisfied": true,
+    "visual_cells_png_count": {
+      "10": 1,
+      "12": 1,
+      "14": 1,
+      "16": 1,
+      "18": 1,
+      "20": 1,
+      "29": 1,
+      "33": 1,
+      "35": 1,
+      "37": 1,
+      "39": 1,
+      "44": 1,
+      "48": 1,
+      "50": 1,
+      "52": 1,
+      "54": 1,
+      "58": 1
+    }
+  },
+  "d_latex_y_overleaf": {
+    "figure_environments_found": 2,
+    "max_includegraphics_per_figure": 1,
+    "subfigure_or_subcaption_present": false,
+    "canonical_figures_referenced_in_tex": 17,
+    "latex_main_pdf_pages": 15,
+    "latex_main_pdf_undefined_qq": false,
+    "overleaf_zip_entries": 26,
+    "overleaf_test_dir": "proceso/pruebas/overleaf_test/compilacion_limpia",
+    "overleaf_clean_compile_ok": true,
+    "overleaf_compiled_pdf_pages": 15
+  },
+  "e_coherencia_metricas": {
+    "coherente": true,
+    "total_macros_tex": 91,
+    "macros_numericas_tex": 82,
+    "macros_trazadas_en_metricas_json": 82,
+    "anclas_biometricas_verificadas": 24,
+    "detalle_anclas": {
+      "OrlEerPct": {
+        "latex": "0{,}00",
+        "json_path": "orl.verificacion_1a1.eer_pct",
+        "json_value": 0.0
+      },
+      "OrlEerSinDiagPct": {
+        "latex": "0{,}00",
+        "json_path": "orl.verificacion_1a1_sin_diagonal.eer_pct",
+        "json_value": 0.0
+      },
+      "OrlAuc": {
+        "latex": "1{,}00000",
+        "json_path": "orl.verificacion_1a1.auc",
+        "json_value": 1.0
+      },
+      "OrlDPrime": {
+        "latex": "6{,}86",
+        "json_path": "orl.verificacion_1a1.dprime",
+        "json_value": 6.860945831385073
+      },
+      "OrlMediaGenuina": {
+        "latex": "0{,}7593",
+        "json_path": "orl.verificacion_1a1.gmean",
+        "json_value": 0.7593490688800811
+      },
+      "OrlMediaImpostora": {
+        "latex": "0{,}0246",
+        "json_path": "orl.verificacion_1a1.imean",
+        "json_value": 0.0245644014317988
+      },
+      "OrlParesGenuinos": {
+        "latex": "4\\,000",
+        "json_path": "orl.verificacion_1a1.n_genuine",
+        "json_value": 4000.0
+      },
+      "OrlParesImpostores": {
+        "latex": "156\\,000",
+        "json_path": "orl.verificacion_1a1.n_impostor",
+        "json_value": 156000.0
+      },
+      "ArlqEerPct": {
+        "latex": "14{,}75",
+        "json_path": "arlq.verificacion_1a1.eer_pct",
+        "json_value": 14.753086419753087
+      },
+      "ArlqEerSinDiagPct": {
+        "latex": "15{,}08",
+        "json_path": "arlq.verificacion_1a1_sin_diagonal.eer_pct",
+        "json_value": 15.077773101384212
+      },
+      "ArlqThetaEer": {
+        "latex": "0{,}1202",
+        "json_path": "arlq.verificacion_1a1.eer_th",
+        "json_value": 0.12016509473323822
+      },
+      "ArlqAuc": {
+        "latex": "0{,}8942",
+        "json_path": "arlq.verificacion_1a1.auc",
+        "json_value": 0.8942120685233104
+      },
+      "ArlqDPrime": {
+        "latex": "2{,}01",
+        "json_path": "arlq.verificacion_1a1.dprime",
+        "json_value": 2.006243745842214
+      },
+      "ArlqMediaGenuina": {
+        "latex": "0{,}4524",
+        "json_path": "arlq.verificacion_1a1.gmean",
+        "json_value": 0.4523860266390932
+      },
+      "ArlqMediaImpostora": {
+        "latex": "0{,}0502",
+        "json_path": "arlq.verificacion_1a1.imean",
+        "json_value": 0.050166978906235206
+      },
+      "ArlqStdGenuina": {
+        "latex": "0{,}2702",
+        "json_path": "arlq.verificacion_1a1.gstd",
+        "json_value": 0.2702194783659988
+      },
+      "ArlqStdImpostora": {
+        "latex": "0{,}0858",
+        "json_path": "arlq.verificacion_1a1.istd",
+        "json_value": 0.08584178972332072
+      },
+      "ArlqFmrCienPct": {
+        "latex": "28{,}67",
+        "json_path": "arlq.verificacion_1a1.fmr100_pct",
+        "json_value": 28.67283950617284
+      },
+      "ArlqFmrMilPct": {
+        "latex": "96{,}10",
+        "json_path": "arlq.verificacion_1a1.fmr1000_pct",
+        "json_value": 96.10339506172839
+      },
+      "ArlqZeroFmrPct": {
+        "latex": "97{,}22",
+        "json_path": "arlq.verificacion_1a1.zerofmr_pct",
+        "json_value": 97.21913580246914
+      },
+      "ArlqParesGenuinos": {
+        "latex": "129\\,600",
+        "json_path": "arlq.verificacion_1a1.n_genuine",
+        "json_value": 129600.0
+      },
+      "ArlqParesImpostores": {
+        "latex": "12\\,830\\,400",
+        "json_path": "arlq.verificacion_1a1.n_impostor",
+        "json_value": 12830400.0
+      },
+      "ArlqRankUnoGlobalPct": {
+        "latex": "89{,}97",
+        "json_path": "arlq.identificacion_1aN_global.rank1_acc",
+        "json_value": 89.97142857142858
+      },
+      "ArlqTarGlobalPct": {
+        "latex": "79{,}91",
+        "json_path": "arlq.identificacion_1aN_global.tar_at_045",
+        "json_value": 79.91428571428571
+      }
+    }
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "fecha_auditoria": "2026-12-07 19:04:36",
+  "tiempo_ejecucion_seg": 13.433,
+  "extraccion_zip": {
+    "ORL": {
+      "zip_origen": "MATERIAL-DE-DESARROLLO/ORL.zip",
+      "zip_bytes": 1804508,
+      "total_entradas_zip": 804,
+      "entradas_basura_excluidas": 403,
+      "archivos_extraidos": 400
+    },
+    "faces_ARLQ": {
+      "zip_origen": "MATERIAL-DE-DESARROLLO/faces_ARLQ.zip",
+      "zip_bytes": 32683276,
+      "total_entradas_zip": 7204,
+      "entradas_basura_excluidas": 3602,
+      "archivos_extraidos": 3601
+    }
+  },
+  "basico": {
+    "directorio": "proceso/datos/basico",
+    "total_imagenes": 3,
+    "archivos_corruptos": 0,
+    "imagenes": [
+      {
+        "archivo": "merylstreep1.png",
+        "ruta": "proceso/datos/basico/merylstreep1.png",
+        "bytes": 398008,
+        "ancho_px": 458,
+        "alto_px": 586,
+        "resolucion": "458x586",
+        "canales_raw": 4,
+        "es_escala_grises": false,
+        "corrupto": false
+      },
+      {
+        "archivo": "merylstreep2.png",
+        "ruta": "proceso/datos/basico/merylstreep2.png",
+        "bytes": 530598,
+        "ancho_px": 514,
+        "alto_px": 724,
+        "resolucion": "514x724",
+        "canales_raw": 4,
+        "es_escala_grises": false,
+        "corrupto": false
+      },
+      {
+        "archivo": "arturovidal.png",
+        "ruta": "proceso/datos/basico/arturovidal.png",
+        "bytes": 351563,
+        "ancho_px": 468,
+        "alto_px": 706,
+        "resolucion": "468x706",
+        "canales_raw": 4,
+        "es_escala_grises": false,
+        "corrupto": false
+      }
+    ]
+  },
+  "orl": {
+    "directorio": "proceso/datos/ORL",
+    "patron_filtro": "face*.png",
+    "total_imagenes_png": 400,
+    "otros_archivos": [],
+    "primer_archivo": "face_01_01.png",
+    "ultimo_archivo": "face_40_10.png",
+    "num_sujetos": 40,
+    "imagenes_por_sujeto": 10,
+    "primer_sujeto_id": "01",
+    "ultimo_sujeto_id": "40",
+    "sujetos_ids_muestra": [
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "...",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40"
+    ],
+    "modos_pil": {
+      "L": 400
+    },
+    "canales_raw": {
+      "1": 400
+    },
+    "imagenes_escala_grises_rgb_identico": 400,
+    "es_100_por_ciento_grises": true,
+    "resoluciones_ancho_x_alto": {
+      "80x80": 400
+    },
+    "archivos_corruptos": 0,
+    "lista_corruptos": []
+  },
+  "arlq": {
+    "directorio": "proceso/datos/faces_ARLQ",
+    "patron_filtro": "face*.png",
+    "total_imagenes_png": 3600,
+    "otros_archivos": [
+      "readme.txt"
+    ],
+    "primer_archivo": "face_001_01.png",
+    "ultimo_archivo": "face_100_36.png",
+    "num_sujetos": 100,
+    "imagenes_por_sujeto": 36,
+    "primer_sujeto_id": "001",
+    "ultimo_sujeto_id": "100",
+    "sujetos_ids_muestra": [
+      "001",
+      "002",
+      "003",
+      "004",
+      "005",
+      "...",
+      "096",
+      "097",
+      "098",
+      "099",
+      "100"
+    ],
+    "modos_pil": {
+      "L": 3600
+    },
+    "canales_raw": {
+      "1": 3600
+    },
+    "imagenes_escala_grises_rgb_identico": 3600,
+    "es_100_por_ciento_grises": true,
+    "resoluciones_ancho_x_alto": {
+      "120x165": 3100,
+      "48x66": 100,
+      "24x33": 100,
+      "15x22": 100,
+      "8x11": 100,
+      "5x7": 100
+    },
+    "archivos_corruptos": 0,
+    "lista_corruptos": [],
+    "resolucion_por_indice_yy": {
+      "01": {
+        "120x165": 100
+      },
+      "02": {
+        "120x165": 100
+      },
+      "03": {
+        "120x165": 100
+      },
+      "04": {
+        "120x165": 100
+      },
+      "05": {
+        "120x165": 100
+      },
+      "06": {
+        "120x165": 100
+      },
+      "07": {
+        "120x165": 100
+      },
+      "08": {
+        "120x165": 100
+      },
+      "09": {
+        "120x165": 100
+      },
+      "10": {
+        "120x165": 100
+      },
+      "11": {
+        "120x165": 100
+      },
+      "12": {
+        "120x165": 100
+      },
+      "13": {
+        "120x165": 100
+      },
+      "14": {
+        "120x165": 100
+      },
+      "15": {
+        "120x165": 100
+      },
+      "16": {
+        "120x165": 100
+      },
+      "17": {
+        "120x165": 100
+      },
+      "18": {
+        "120x165": 100
+      },
+      "19": {
+        "120x165": 100
+      },
+      "20": {
+        "120x165": 100
+      },
+      "21": {
+        "120x165": 100
+      },
+      "22": {
+        "120x165": 100
+      },
+      "23": {
+        "120x165": 100
+      },
+      "24": {
+        "120x165": 100
+      },
+      "25": {
+        "120x165": 100
+      },
+      "26": {
+        "120x165": 100
+      },
+      "27": {
+        "48x66": 100
+      },
+      "28": {
+        "24x33": 100
+      },
+      "29": {
+        "15x22": 100
+      },
+      "30": {
+        "8x11": 100
+      },
+      "31": {
+        "5x7": 100
+      },
+      "32": {
+        "120x165": 100
+      },
+      "33": {
+        "120x165": 100
+      },
+      "34": {
+        "120x165": 100
+      },
+      "35": {
+        "120x165": 100
+      },
+      "36": {
+        "120x165": 100
+      }
+    },
+    "readme_presente": true,
+    "readme_resumen": "We release of a new dataset called AR-LQ that can be used in conjunction with the well-known AR dataset to evaluate face recognition algorithms on blurred and low-resolution face images. The dataset contains five new blurred faces (at five different levels, from low to severe blurriness) and five new low-resolution images (at five different levels, from 66x48 to 7x5 pixels) for each of the hundred subjects of the AR dataset.\n\nAR-LQ contains 100 subjects, 50 males and 50 females.\n\nThe file name follows this format:\n\nface_xxx_yy.png\n\nxxx: id of the subject from 001 to 199\nyy : number of the face images\n\n- original face images:\nyy = 01, 02, ... 26 are the original numbers of AR face images\n\n- low resolution face images\nyy = 27, 28, 29, 30, 31 are L1, L2, L3, L4 and L5 respectively \n\n\n- blurred face images\nyy = 32, 33, 34, 35, 36 are B1, B2, L3, B4 and B5 respectively\n\n(c) Domingo Mery and Daniel Heinsohn\nDepartment of Computer Science\nUniversidad Catolica de Chile\nhttp://dmery.ing.puc.cl"
+  }
+}
