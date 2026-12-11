@@ -1,0 +1,14 @@
+{
+  "seed": 42,
+  "image_size": 64,
+  "batch_size": 32,
+  "epochs": 50,
+  "patience": 12,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0,
+  "num_workers": 0,
+  "cpu_threads": 4,
+  "device": "cpu",
+  "augmentation": false,
+  "selection": "maximum validation accuracy; minimum validation loss breaks ties"
+}

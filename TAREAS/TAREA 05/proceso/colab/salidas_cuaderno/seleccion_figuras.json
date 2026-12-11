@@ -1,0 +1,132 @@
+{
+  "correct": [
+    {
+      "path": "person_03_0171.png",
+      "index": 0,
+      "true": 0,
+      "prediction": 0,
+      "confidence": 0.98798006772995
+    },
+    {
+      "path": "person_03_0172.png",
+      "index": 1,
+      "true": 0,
+      "prediction": 0,
+      "confidence": 0.9866467714309692
+    },
+    {
+      "path": "person_03_0173.png",
+      "index": 2,
+      "true": 0,
+      "prediction": 0,
+      "confidence": 0.9986237287521362
+    },
+    {
+      "path": "person_02_0171.png",
+      "index": 84,
+      "true": 1,
+      "prediction": 1,
+      "confidence": 0.9513509273529053
+    },
+    {
+      "path": "person_02_0172.png",
+      "index": 85,
+      "true": 1,
+      "prediction": 1,
+      "confidence": 0.9775905609130859
+    },
+    {
+      "path": "person_02_0173.png",
+      "index": 86,
+      "true": 1,
+      "prediction": 1,
+      "confidence": 0.9718673825263977
+    },
+    {
+      "path": "person_01_0171.png",
+      "index": 168,
+      "true": 2,
+      "prediction": 2,
+      "confidence": 0.6525000929832458
+    },
+    {
+      "path": "person_01_0172.png",
+      "index": 169,
+      "true": 2,
+      "prediction": 2,
+      "confidence": 0.6182720065116882
+    },
+    {
+      "path": "person_01_0173.png",
+      "index": 170,
+      "true": 2,
+      "prediction": 2,
+      "confidence": 0.976189911365509
+    }
+  ],
+  "errors": [
+    {
+      "path": "person_02_0222.png",
+      "index": 135,
+      "true": 1,
+      "prediction": 0,
+      "confidence": 0.9644076824188232
+    },
+    {
+      "path": "person_02_0221.png",
+      "index": 134,
+      "true": 1,
+      "prediction": 0,
+      "confidence": 0.9445825219154358
+    },
+    {
+      "path": "person_03_0213.png",
+      "index": 42,
+      "true": 0,
+      "prediction": 2,
+      "confidence": 0.8890307545661926
+    },
+    {
+      "path": "person_03_0214.png",
+      "index": 43,
+      "true": 0,
+      "prediction": 2,
+      "confidence": 0.8707519173622131
+    },
+    {
+      "path": "person_01_0223.png",
+      "index": 220,
+      "true": 2,
+      "prediction": 0,
+      "confidence": 0.8526751399040222
+    },
+    {
+      "path": "person_03_0209.png",
+      "index": 38,
+      "true": 0,
+      "prediction": 2,
+      "confidence": 0.8509702682495117
+    },
+    {
+      "path": "person_01_0207.png",
+      "index": 204,
+      "true": 2,
+      "prediction": 0,
+      "confidence": 0.8500946164131165
+    },
+    {
+      "path": "person_01_0205.png",
+      "index": 202,
+      "true": 2,
+      "prediction": 0,
+      "confidence": 0.8214453458786011
+    },
+    {
+      "path": "person_03_0210.png",
+      "index": 39,
+      "true": 0,
+      "prediction": 2,
+      "confidence": 0.8042148351669312
+    }
+  ]
+}
