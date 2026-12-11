@@ -1,0 +1,19 @@
+Generated using PyEER 0.5.6
+Experiment ID,GMean,GSTD,IMean,ISTD,Sensitivity index (d'),AUC,J-Index,J-Index_TH,MCC,MCC_TH,EERlow,EERhigh,EER,ZeroFMR,FMR1000,FMR100,FMR20,FMR10,ZeroFNMR,EER_TH,ZeroFMR_TH,FMR1000_TH,FMR100_TH,FMR20_TH,FMR10_TH,ZeroFNMR_TH
+ARLQ,0.4523860392686898,0.2702194824294941,0.05016699971485019,0.08584180527420851,2.006243644326122,0.8942120464018519,0.7560439269235566,0.18345533970898176,0.5696294686024227,0.367059103764188,0.14753086419753086,0.14753086419753086,0.14753086419753086,0.9721913580246914,0.9610339506172839,0.28672839506172837,0.19436728395061728,0.16439814814814815,0.9999956353660058,0.12016508622893302,0.9997687768497028,0.8754266156710728,0.29578504322360005,0.17738832421384781,0.140779534002473,-0.2137849819948049
+
+Legend:
+GMean: Genuine scores distribution mean
+GSTD: Genuine scores distribution standard deviation
+IMean: Impostor scores distribution mean
+IVariance: Impostor scores distribution standard deviation
+Sensitivity index (d'): See NICE:II protocol evaluation
+AUC: Area under the ROC curve
+J-Index: Youden's J statistic (Youden's Index)
+MCC: Matthews Correlation Coefficient
+EER: Equal Error Rate
+"EERlow, EERhigh: See FVC2000 protocol evaluation"
+FMR: False Match Rate
+FNMR: False Non-Match Rate
+_TH: Threshold
+EER_TH: Threshold for which EERlow and EERHigh were calculated

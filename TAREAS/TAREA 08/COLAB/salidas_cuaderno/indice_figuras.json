@@ -1,0 +1,87 @@
+[
+  {
+    "stem": "01_input_a1_meryl1",
+    "section": 3,
+    "description": "Imagen de entrada A1 (Meryl Streep 1)"
+  },
+  {
+    "stem": "02_crop_a1_meryl1",
+    "section": 3,
+    "description": "Rostro detectado y recortado A1 (Meryl Streep 1)"
+  },
+  {
+    "stem": "03_input_a2_meryl2",
+    "section": 3,
+    "description": "Imagen de entrada A2 (Meryl Streep 2)"
+  },
+  {
+    "stem": "04_crop_a2_meryl2",
+    "section": 3,
+    "description": "Rostro detectado y recortado A2 (Meryl Streep 2)"
+  },
+  {
+    "stem": "05_input_b1_arturo",
+    "section": 3,
+    "description": "Imagen de entrada B1 (Arturo Vidal)"
+  },
+  {
+    "stem": "06_crop_b1_arturo",
+    "section": 3,
+    "description": "Rostro detectado y recortado B1 (Arturo Vidal)"
+  },
+  {
+    "stem": "07_orl_matriz_similitud",
+    "section": 4,
+    "description": "Matriz de similitud coseno Z = X X^T en ORL (400x400)"
+  },
+  {
+    "stem": "08_orl_curva_roc",
+    "section": 4,
+    "description": "Curva ROC biométrica en ORL"
+  },
+  {
+    "stem": "09_orl_distribuciones",
+    "section": 4,
+    "description": "Distribuciones de scores genuinos e impostores en ORL"
+  },
+  {
+    "stem": "10_orl_fmr_fnmr",
+    "section": 4,
+    "description": "Curvas de error FMR y FNMR frente al umbral en ORL"
+  },
+  {
+    "stem": "11_orl_curva_det",
+    "section": 4,
+    "description": "Curva DET en escala log-log para ORL"
+  },
+  {
+    "stem": "12_arlq_matriz_similitud",
+    "section": 5,
+    "description": "Matriz de similitud coseno Z = X X^T en AR-LQ (3600x3600)"
+  },
+  {
+    "stem": "13_arlq_curva_roc",
+    "section": 5,
+    "description": "Curva ROC biométrica en AR-LQ"
+  },
+  {
+    "stem": "14_arlq_distribuciones",
+    "section": 5,
+    "description": "Distribuciones de scores genuinos e impostores en AR-LQ"
+  },
+  {
+    "stem": "15_arlq_fmr_fnmr",
+    "section": 5,
+    "description": "Curvas de error FMR y FNMR frente al umbral en AR-LQ"
+  },
+  {
+    "stem": "16_arlq_curva_det",
+    "section": 5,
+    "description": "Curva DET en escala log-log para AR-LQ"
+  },
+  {
+    "stem": "17_arlq_degradacion_condiciones",
+    "section": 6,
+    "description": "Rank-1 1:N por condición de calidad en AR-LQ frente a galería yy=01"
+  }
+]
