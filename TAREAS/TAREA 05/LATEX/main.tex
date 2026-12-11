@@ -1,0 +1,364 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[margin=1.7cm,top=1.6cm,bottom=1.6cm,headheight=15pt]{geometry}
+\usepackage{graphicx,xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{float,caption,enumitem,listings,fancyhdr,microtype,hyperref}
+\definecolor{unsaacblue}{RGB}{12,45,95}
+\definecolor{accentblue}{RGB}{20,85,150}
+\definecolor{darkgray}{RGB}{60,64,67}
+\definecolor{codebg}{RGB}{246,248,251}
+\input{autor}
+\input{datos_resultados}
+\hypersetup{colorlinks=true,linkcolor=unsaacblue,urlcolor=accentblue,
+  pdftitle={Tarea 05: Clasificación de bicicletas, personas y no personas},
+  pdfauthor={\NombreEstudiante}}
+\graphicspath{{img/}}
+\captionsetup{font=small,labelfont={bf,color=unsaacblue},skip=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\textfloatsep}{9pt}
+\setlength{\intextsep}{9pt}
+\setlist{nosep,leftmargin=*}
+\renewcommand{\arraystretch}{1.15}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{darkgray}{\textbf{UNSAAC} -- \NombreCurso}}
+\fancyhead[R]{\small\textcolor{darkgray}{Tarea 05 -- Clasificación Bikes3}}
+\fancyfoot[C]{\small Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\lstset{language=Python,basicstyle=\ttfamily\small,
+  keywordstyle=\color{accentblue}\bfseries,commentstyle=\color{gray},
+  backgroundcolor=\color{codebg},frame=single,rulecolor=\color{gray!25},
+  breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false}
+\newcommand{\panel}[4]{\begin{figure}[H]\centering
+  \includegraphics[width=\linewidth,height=#2\textheight,keepaspectratio]{#1}
+  \caption{#3}\label{#4}\end{figure}}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\vspace*{0.2cm}
+{\Large\bfseries UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO\par}
+\vspace{0.2cm}
+{\large Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica\par}
+\vspace{0.15cm}
+{\large Escuela Profesional de Ingeniería Informática y de Sistemas\par}
+\vspace{0.6cm}
+\includegraphics[height=5.1cm,keepaspectratio]{escudo.png}\par
+\vspace{0.6cm}
+\rule{\textwidth}{1.2pt}\par
+\vspace{0.25cm}
+{\LARGE\bfseries\textcolor{unsaacblue}{INFORME DE LA TAREA 05}\par}
+\vspace{0.3cm}
+{\Large\bfseries Clasificación de bicicletas, personas y no personas\par}
+\vspace{0.2cm}
+{\large Red neuronal convolucional sobre el conjunto Bikes3\par}
+\vspace{0.25cm}
+\rule{\textwidth}{1.2pt}\par
+\vspace{0.8cm}
+\fcolorbox{accentblue}{white}{\begin{minipage}{0.91\textwidth}
+\vspace{0.3cm}\centering
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{ll}
+\textbf{Asignatura:} & \NombreCurso\\
+\textbf{Semestre académico:} & \SemestreAcademico\\
+\textbf{Docente:} & \NombreDocente\\
+\textbf{Estudiante:} & \textbf{\NombreEstudiante}\\
+\textbf{Código:} & \textbf{\CodigoEstudiante}\\
+\textbf{Dataset:} & Bikes3: 762 imágenes, tres clases
+\end{tabular}\par\vspace{0.3cm}
+\end{minipage}}
+\vfill
+{\large\bfseries Cusco, Perú -- 2026\par}
+\end{titlepage}
+\pagenumbering{arabic}
+\hypersetup{pageanchor=true}
+
+\section{Objetivo, datos y distribución de clases}
+\textbf{Objetivo.} Clasificar cada imagen como persona con bicicleta
+(\texttt{bikes}), fondo urbano sin personas (\texttt{noperson}) o peatón sin
+bicicleta (\texttt{person}), mediante la CNN sencilla de la plantilla docente.
+La salida es una etiqueta global; no se localizan ni cuentan objetos.
+
+\textbf{Material.} Se usaron \texttt{09\_CNN.pptx.pdf}, la plantilla
+\texttt{CNN\_Bikes3\_empty.ipynb}, \texttt{cnn\_utils.py} y \texttt{bikes3.zip}.
+Se desarrollaron carga, conjuntos, arquitectura, entrenamiento, gráficas y
+evaluación. Todas las cifras e imágenes siguientes proceden del experimento ejecutado.
+
+\begin{table}[H]\centering
+\caption{Imágenes válidas por clase y partición. No se cuentan carpetas ni archivos auxiliares.}
+\begin{tabular}{clrrrr}\toprule
+ID & Clase & Entrenamiento & Validación & Prueba & Total\\\midrule
+0 & \texttt{bikes} & 150 & 20 & 84 & 254\\
+1 & \texttt{noperson} & 150 & 20 & 84 & 254\\
+2 & \texttt{person} & 150 & 20 & 84 & 254\\\midrule
+ & \textbf{Total} & \textbf{450} & \textbf{60} & \textbf{252} & \textbf{762}\\\bottomrule
+\end{tabular}\end{table}
+
+\panel{02_distribucion.pdf}{0.39}{Distribución balanceada de las tres clases. Cada conjunto conserva la separación proporcionada en el archivo original.}{fig:distribucion}
+
+\textbf{Auditoría.} Se decodificaron las 762 imágenes: todas son PNG en escala
+de grises, de $96\times160$ píxeles (ancho por alto). Se excluyeron
+\texttt{.DS\_Store} y \texttt{\_\_MACOSX}. No se encontraron duplicados exactos
+de píxeles; ello no certifica independencia entre sujetos o escenas.
+
+\textbf{Carga.} \texttt{ImageLoader} conserva el orden de etiquetas
+\texttt{bikes/noperson/person}. Las particiones no se mezclan ni se vuelven a
+dividir. Solo entrenamiento se baraja; validación y prueba se leen en orden fijo.
+
+\clearpage
+\subsection*{Inspección visual del dataset}
+\panel{01_muestras_dataset.pdf}{0.73}{Doce ejemplos reales de entrenamiento: cuatro por clase, elegidos en posiciones equiespaciadas del orden de archivos, no según la predicción del modelo.}{fig:muestras}
+
+\textbf{Interpretación.} Las clases comparten fondos urbanos y cambios de
+iluminación. Distinguir ciclistas de peatones exige reconocer la bicicleta
+además de la silueta humana. Los fondos pueden contener vehículos y edificios;
+\texttt{noperson} no significa ausencia de todos los objetos. Las etiquetas
+se obtienen de la carpeta, no del prefijo del nombre de archivo.
+
+\clearpage
+\section{Preprocesamiento y compatibilidad}
+\textbf{Entrada uniforme.} Para respetar la arquitectura de la plantilla se
+generó un tensor de $3\times64\times64$ mediante cuatro pasos:
+\begin{enumerate}
+\item Replicar el gris en tres canales RGB, sin añadir información de color.
+\item Reducir proporcionalmente a aproximadamente $38\times64$ píxeles.
+\item Rellenar lateralmente con gris 128 hasta alcanzar $64\times64$.
+\item Convertir a \texttt{float32}, con valores en $[0,1]$, mediante \texttt{ToTensor}.
+\end{enumerate}
+
+\panel{03_preprocesamiento.pdf}{0.37}{Original, ajuste proporcional utilizado y deformación directa solo como comparación. El redimensionamiento deformado no se empleó para entrenar.}{fig:preprocesamiento}
+
+La transformación es determinista e idéntica en entrenamiento, validación,
+prueba e inferencia. No se aplicó aumento de datos ni normalización con
+estadísticas de prueba. El relleno conserva proporciones, aunque la reducción
+puede eliminar detalles de ruedas, cuadro o manos.
+
+\textbf{Adaptación del código.} La plantilla solicita cuatro funciones ausentes
+en el módulo docente. Se implementaron sin modificar el original:
+\begin{table}[H]\centering\small
+\caption{Funciones que completan la interfaz requerida.}
+\begin{tabularx}{\linewidth}{lX}\toprule
+Función & Implementación\\\midrule
+\texttt{ImageLoader} & Carga por carpetas, transformación y verificación de clases.\\
+\texttt{train\_model} & Actualización de pesos, validación, checkpoints y parada temprana.\\
+\texttt{evaluate\_model} & Predicción por lotes, pérdida, exactitud, F1 y matriz de confusión.\\
+\texttt{plot\_results} & Reutiliza las dos funciones docentes de curvas y exporta las figuras.\\\bottomrule
+\end{tabularx}\end{table}
+El original se conserva como \texttt{cnn\_utils\_original.py}. El cuaderno
+incluye las utilidades y su adaptación, de modo que en Colab solo se necesita
+subir el ZIP del dataset.
+
+\clearpage
+\section{Modelo CNN y procedimiento de entrenamiento}
+\textbf{Arquitectura.} Se mantuvieron las dos convoluciones y las dos capas
+densas de la plantilla. ReLU aporta no linealidad y el agrupamiento máximo
+reduce las dimensiones espaciales.
+
+\begin{table}[H]\centering\small
+\caption{Dimensiones y pesos de SimpleCNN; se omite el eje de lote.}
+\begin{tabular}{llrr}\toprule
+Etapa & Configuración & Salida & Parámetros\\\midrule
+Entrada & Gris replicado a RGB & $3\times64\times64$ & 0\\
+Conv1 + ReLU & $3\to16$, kernel 3, padding 1 & $16\times64\times64$ & 448\\
+MaxPool1 & kernel 2, paso 2 & $16\times32\times32$ & 0\\
+Conv2 + ReLU & $16\to32$, kernel 3, padding 1 & $32\times32\times32$ & 4\,640\\
+MaxPool2 + Flatten & $32\cdot16\cdot16$ & $8\,192$ & 0\\
+Linear1 + ReLU & $8\,192\to128$ & $128$ & 1\,048\,704\\
+Linear2 & $128\to3$ & $3$ & 387\\\midrule
+\multicolumn{3}{r}{\textbf{Total entrenable}} & \textbf{1\,054\,179}\\\bottomrule
+\end{tabular}\end{table}
+
+\panel{04_arquitectura.pdf}{0.29}{Recorrido de los tensores. La salida contiene tres logits; Softmax se aplica solo para interpretar probabilidades.}{fig:arquitectura}
+
+\textbf{Configuración.} Adam, tasa $10^{-3}$, lotes de 32, semilla 42, CPU,
+máximo 50 épocas y paciencia 12. Se utilizó entropía cruzada sobre logits,
+sin Softmax previo, sin Dropout, sin aumento y sin decaimiento de pesos.
+
+\begin{lstlisting}[caption={Operaciones esenciales de cada lote.}]
+optimizer.zero_grad(set_to_none=True)
+loss = criterion(model(images), labels)
+loss.backward()
+optimizer.step()
+\end{lstlisting}
+
+\textbf{Selección.} Solo \texttt{train} actualiza pesos. La mayor exactitud de
+validación selecciona \texttt{best\_model.pt}; una menor pérdida desempata.
+También se guarda \texttt{last\_model.pt}. Se promedia por imagen, incluyendo
+los lotes incompletos. Prueba se evalúa al final con el mejor checkpoint y no
+decide los ajustes ni la parada.
+
+\clearpage
+\section{Curvas de aprendizaje}
+Se completaron \EpochsCompleted\ épocas. La mejor fue la \BestEpoch, con
+\ValAcc\,\% de exactitud y pérdida \BestValLoss\ en validación.
+El bucle acumuló \LoopSeconds\ segundos en la máquina utilizada.
+
+\panel{accuracy_validacion.pdf}{0.30}{Exactitud de validación por época. La línea vertical identifica el checkpoint seleccionado.}{fig:accuracy}
+\panel{perdidas.pdf}{0.30}{Pérdidas de entrenamiento y validación durante todas las épocas completadas.}{fig:loss}
+
+\textbf{Interpretación.} La pérdida de entrenamiento sigue descendiendo
+mientras la de validación aumenta tras la mejor época, comportamiento
+compatible con sobreajuste. La parada temprana evita entregar solo el último
+estado. Cada imagen de validación equivale a 1,67 puntos porcentuales ($N=60$).
+La curva de entrenamiento es \emph{online}; las métricas finales se recalculan
+con pesos fijos, por lo que no tienen que coincidir con ese valor de la curva.
+
+\clearpage
+\section{Resultados globales y por clase}
+Se cargó \texttt{best\_model.pt} y se evaluaron los tres conjuntos sin aumento
+ni gradientes. La exactitud es la fracción de aciertos; macro-F1 promedia el F1
+de las clases con igual peso para cada una.
+
+\begin{table}[H]\centering
+\caption{Evaluación final con el mismo checkpoint.}
+\input{tabla_global}
+\end{table}
+\begin{table}[H]\centering
+\caption{Precisión, sensibilidad y F1 en prueba, en escala $[0,1]$.}
+\input{tabla_clases}
+\end{table}
+
+\panel{08_metricas_por_clase.pdf}{0.39}{Desempeño por clase en prueba. Cada clase contiene 84 imágenes; las barras representan porcentajes, no conteos.}{fig:metricas}
+
+\textbf{Análisis.} Se acertaron \TestCorrect\ de 252 imágenes de prueba:
+\TestAcc\,\%, frente al 33,33\,\% de predecir siempre una clase. La brecha
+respecto a entrenamiento es \GeneralizationGap\ puntos. Los fondos obtienen
+el mejor F1 (0,9390); bicicletas es la categoría más difícil (0,8095).
+La sensibilidad de personas (0,8690) supera su precisión (0,8295), por los
+ciclistas asignados erróneamente a esa clase.
+
+\clearpage
+\subsection*{Matriz de confusión de entrenamiento}
+\panel{confusion_train.pdf}{0.65}{Entrenamiento: 450 imágenes, 150 por clase. Filas: etiqueta real; columnas: predicción. Cada celda muestra conteo y porcentaje por fila.}{fig:cmtrain}
+
+\textbf{Resultado.} Se reconocieron 133 bicicletas, 149 fondos y 134 peatones:
+416 de 450, equivalentes a \TrainAcc\,\%. Los errores más frecuentes son
+12 bicicletas asignadas a personas y 11 peatones asignados a bicicletas.
+El modelo se ajustó con estos ejemplos, por lo que esta exactitud no estima
+por sí sola el desempeño en imágenes nuevas.
+
+\clearpage
+\subsection*{Matriz de confusión de validación}
+\panel{confusion_val.pdf}{0.65}{Validación: 60 imágenes, 20 por clase. Se conserva el mismo orden de etiquetas y la misma escala de color.}{fig:cmval}
+
+\textbf{Resultado.} Los aciertos por clase fueron 19, 16 y 18: 53 de 60,
+es decir, \ValAcc\,\%. Cuatro fondos se asignaron a personas, dos peatones
+a fondo y una bicicleta a fondo. Este conjunto seleccionó la época, pero
+no intervino en los gradientes. Su tamaño reducido hace que un solo caso
+modifique la exactitud de forma apreciable.
+
+\clearpage
+\subsection*{Matriz de confusión de prueba}
+\panel{confusion_test.pdf}{0.65}{Prueba: 252 imágenes, 84 por clase, con el checkpoint de la época \BestEpoch. No se empleó este conjunto para seleccionar el modelo.}{fig:cmtest}
+
+\textbf{Resultado.} Se obtuvieron $68+77+73=218$ aciertos y 34 errores.
+Quince ciclistas se asignaron a peatones y nueve peatones a ciclistas:
+24 de los 34 fallos (\CrossErrorsShare\,\%). Los demás son siete fondos
+asignados a bicicletas, dos peatones asignados a fondo y una bicicleta
+asignada a fondo. Esta matriz permite identificar qué categorías requieren
+mejoras, además de reportar la exactitud global de \TestAcc\,\%.
+
+\clearpage
+\section{Predicciones correctas en imágenes de prueba}
+\panel{09_predicciones_correctas.pdf}{0.73}{Nueve aciertos: primeros tres por clase en orden de archivo. Se muestran etiqueta real, predicción y máxima probabilidad Softmax.}{fig:aciertos}
+
+\textbf{Lectura de los casos.} Se escogieron aciertos de las tres categorías,
+no solo los de mayor confianza. Las imágenes son originales para facilitar
+su inspección; el modelo recibe la versión letterbox. Las siluetas y la
+presencia visible de bicicleta permiten ilustrar la tarea, pero estos nueve
+casos no sustituyen las métricas calculadas sobre las 252 imágenes.
+
+\clearpage
+\subsection*{Errores representativos y alta confianza}
+\panel{10_errores.pdf}{0.70}{Hasta nueve errores de mayor confianza, ordenados de forma descendente. La selección destaca fallos seguros y no representa una muestra aleatoria.}{fig:errores}
+
+\textbf{Interpretación.} Dos fondos urbanos se asignan a bicicletas con más
+de 94\,\% de confianza: un Softmax alto no garantiza corrección. En varios
+ciclistas de espaldas, la silueta domina y la bicicleta pierde detalle tras
+la reducción, lo que es compatible con su confusión como peatón. Son hipótesis
+visuales, no una explicación causal de la red. No se cambiaron etiquetas ni
+pesos después de observar estos errores.
+
+\clearpage
+\section{Confianza de las predicciones}
+Se comparó la máxima probabilidad Softmax con la fracción de respuestas
+correctas en diez intervalos de igual ancho. En una predicción bien calibrada,
+una confianza media del 80\,\% debería corresponder aproximadamente a
+80\,\% de aciertos en ese grupo. El ECE resume la diferencia absoluta,
+ponderada por la cantidad de imágenes de cada intervalo.
+
+\panel{11_calibracion.pdf}{0.43}{Fiabilidad y distribución de confianza en prueba. Solo se muestran intervalos no vacíos; el tamaño de los puntos refleja su número de imágenes.}{fig:confianza}
+
+\begin{table}[H]\centering
+\caption{Resumen exploratorio de confianza, sin ajustar el modelo con prueba.}
+\begin{tabular}{lr}\toprule
+Medida & Resultado\\\midrule
+Exactitud de prueba & \TestAcc\,\%\\
+Confianza media & \MeanConfidence\,\%\\
+ECE, escala $[0,1]$ & \EceValue\\
+Casos con confianza entre 90\,\% y 100\,\% & 153\\
+Errores dentro de ese último grupo & 2\\\bottomrule
+\end{tabular}\end{table}
+
+\textbf{Análisis.} Las medias son próximas, pero ello no implica calibración
+perfecta: en el intervalo $[0.8,0.9)$ hubo 18 aciertos de 27 casos (66,67\,\%),
+con confianza media de 85,46\,\%. El ECE depende de los intervalos y del
+tamaño de muestra; no certifica seguridad del sistema. No se ajustaron
+temperatura ni umbrales sobre prueba.
+
+\clearpage
+\section{Conclusiones y entrega verificada}
+\begin{enumerate}
+\item Se completó la clasificación de las 762 imágenes, con particiones y arquitectura coherentes con la plantilla. Las imágenes, curvas y matrices se integraron en su apartado correspondiente.
+\item El modelo de la época \BestEpoch\ alcanzó \TestAcc\,\% de exactitud y macro-F1 \TestFone\ en prueba, con \TestCorrect\ aciertos y \TestErrors\ errores.
+\item La distinción ciclista--peatón concentra \CrossErrorsShare\,\% de los fallos. Los fondos se reconocen mejor en esta ejecución; existen errores incluso con confianza alta.
+\item Las curvas justifican conservar el mejor checkpoint y no únicamente el último. Los resultados se contrastan con las predicciones del cuaderno ejecutado y de los scripts.
+\end{enumerate}
+
+\textbf{Límites.} Se utilizó una sola semilla y una validación pequeña. La
+resolución reducida puede perder detalles y la ausencia de duplicados exactos
+no garantiza independencia de escenas. La salida global no sustituye a un
+detector de objetos ni garantiza rendimiento en otras cámaras o lugares.
+Como mejoras futuras se proponen una parte densa menor, aumento solo en
+entrenamiento y transferencia de aprendizaje con otra evaluación final independiente.
+
+\begin{table}[H]\centering\small
+\caption{Cobertura de lo solicitado en la plantilla, sin duplicar el código completo en el PDF.}
+\begin{tabularx}{\linewidth}{lX}\toprule
+Apartado & Evidencia entregada\\\midrule
+Librerías y carga & Utilidades originales y adaptación incluidas en el cuaderno.\\
+Train/Val/Test & 450/60/252 imágenes, clases y transformación verificadas.\\
+Arquitectura CNN & Diagrama, dimensiones, parámetros y código ejecutable.\\
+Entrenamiento & Historial, mejor y último checkpoint, y criterio de selección.\\
+Gráficas & Exactitud de validación y pérdidas por época, en gran formato.\\
+Evaluación & Matrices y exactitud de los tres conjuntos, métricas y casos visuales.\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Organización.} Todo el desarrollo permanece en \texttt{proceso/}:
+fuentes en \texttt{latex/}, cuaderno en \texttt{colab/}, scripts en
+\texttt{python/}, figuras en \texttt{img/}, pesos en \texttt{modelos/} y
+evidencia en \texttt{resultados/}. Las carpetas superiores son copias finales
+organizadas para la entrega. El cuaderno genera también las 13 figuras desde
+sus propios resultados y no necesita archivos de imágenes externos.
+
+\textbf{Verificación.} Se comprueban conteos, preprocesamiento, dimensiones,
+métricas, checkpoint y correspondencia con Colab. La compilación del ZIP de
+Overleaf se prueba en una carpeta limpia. Se preservaron materiales originales
+y versiones previas del informe; no se reentrenó el modelo canónico para
+cambiar estos resultados.
+
+\begin{lstlisting}[language={},basicstyle=\ttfamily\footnotesize]
+python proceso/python/generar_informe.py
+python proceso/python/verificar.py
+python proceso/python/verificar_entrega.py
+\end{lstlisting}
+\end{document}
