@@ -1,0 +1,347 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noquoting,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.0cm,top=1.9cm,bottom=1.9cm,headheight=15pt]{geometry}
+\usepackage{graphicx,xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{float,caption,enumitem,listings,fancyhdr,titlesec,microtype,hyperref}
+
+\definecolor{unsaacblue}{RGB}{12,45,95}
+\definecolor{accentblue}{RGB}{20,85,150}
+\definecolor{darkgray}{RGB}{60,64,67}
+\definecolor{codebg}{RGB}{246,248,251}
+
+\input{autor}
+\input{datos_resultados}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=unsaacblue,
+  urlcolor=accentblue,
+  pdftitle={Tarea 09: Búsqueda Facial con MTCNN y AdaFace (Práctica 10) y Anexo GAN},
+  pdfauthor={\NombreEstudiante}
+}
+
+\graphicspath{{img/}}
+\captionsetup{font=small,labelfont={bf,color=unsaacblue},skip=6pt}
+
+% Espaciado institucional UNSAAC idéntico a Tarea 08
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\setlength{\textfloatsep}{12pt}
+\setlength{\intextsep}{11pt}
+\setlist{topsep=5pt,itemsep=5pt,parsep=2pt,leftmargin=*}
+\renewcommand{\arraystretch}{1.24}
+\titleformat{\section}{\large\bfseries\color{unsaacblue}}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{darkgray}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{7pt}
+\titlespacing*{\subsection}{0pt}{6pt}{6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{darkgray}{\textbf{UNSAAC} -- \NombreCurso}}
+\fancyhead[R]{\small\textcolor{darkgray}{Tarea 09 -- Búsqueda Facial (AdaFace) y GAN}}
+\fancyfoot[C]{\small Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+\lstset{
+  language={},
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{gray!25},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false
+}
+
+% Macros estrictas de figura individual (1 bloque figure = exactamente 1 imagen)
+\newcommand{\figretrato}[4]{\begin{figure}[H]\centering
+  \includegraphics[width=0.52\linewidth,height=#2\textheight,keepaspectratio]{#1}
+  \caption{#3}\label{#4}\end{figure}}
+
+\newcommand{\panel}[4]{\begin{figure}[H]\centering
+  \includegraphics[width=0.88\linewidth,height=#2\textheight,keepaspectratio]{#1}
+  \caption{#3}\label{#4}\end{figure}}
+
+\newcommand{\figancha}[4]{\begin{figure}[H]\centering
+  \includegraphics[width=0.95\linewidth,height=#2\textheight,keepaspectratio]{#1}
+  \caption{#3}\label{#4}\end{figure}}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\linespread{1.0}\selectfont
+\centering
+\vspace*{0.2cm}
+{\Large\bfseries UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO\par}
+\vspace{0.2cm}
+{\large Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica\par}
+\vspace{0.15cm}
+{\large Escuela Profesional de Ingeniería Informática y de Sistemas\par}
+\vspace{0.6cm}
+\includegraphics[height=5.0cm,keepaspectratio]{escudo.png}\par
+\vspace{0.6cm}
+\rule{\textwidth}{1.2pt}\par
+\vspace{0.25cm}
+{\LARGE\bfseries\textcolor{unsaacblue}{INFORME DE LA TAREA 09}\par}
+\vspace{0.3cm}
+{\Large\bfseries Búsqueda Facial con MTCNN y AdaFace (Práctica 10)\par}
+\vspace{0.2cm}
+{\large Localización 1:N en galería multifacial (\texttt{loreto.zip}) y anexo técnico de arquitecturas GAN (Unidad III)\par}
+\vspace{0.25cm}
+\rule{\textwidth}{1.2pt}\par
+\vspace{0.8cm}
+\fcolorbox{accentblue}{white}{\begin{minipage}{0.94\textwidth}
+\vspace{0.3cm}\centering
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{ll}
+\textbf{Asignatura:} & \NombreCurso\\
+\textbf{Semestre académico:} & \SemestreAcademico\\
+\textbf{Docente:} & \NombreDocente\\
+\textbf{Estudiante:} & \textbf{\NombreEstudiante}\\
+\textbf{Código:} & \textbf{\CodigoEstudiante}\\
+\textbf{Dataset:} & \texttt{loreto.zip} (1 enrolamiento + 5 galería) y \texttt{UNIDAD III/GAN}
+\end{tabular}\par\vspace{0.3cm}
+\end{minipage}}
+\vfill
+{\large\bfseries Cusco, Perú -- 2026\par}
+\end{titlepage}
+
+\pagenumbering{arabic}
+\hypersetup{pageanchor=true}
+\linespread{1.24}\selectfont
+
+% =============================================================================
+\section{Objetivo, arquitectura del pipeline y auditoría de datos}
+% =============================================================================
+
+\textbf{Objetivo.}
+Implementar y validar un sistema de búsqueda facial 1:N sobre fotografías grupales de la Práctica~10 (\texttt{SearchFace}) empleando \textbf{MTCNN} para detección multifacial y \textbf{AdaFace} (\texttt{IR-101}, \texttt{WebFace12M}) para extracción de descriptores, localizando automáticamente a la persona enrolada (\texttt{loreto.jpg}) en las cinco escenas de la galería (\texttt{ing01.jpg}--\texttt{ing05.jpg}). Como complemento teórico-práctico, se integra un anexo técnico verificable en PyTorch de las arquitecturas \textbf{GAN} estudiadas en la Unidad~III (\textbf{DCGAN}, \textbf{f-AnoGAN} y su puente con \textbf{SRGAN} en baja resolución).
+
+\textbf{Formulación del matching 1:N.}
+Sea $\mathbf{x} \in \mathbb{R}^{1\times 512}$ el vector facial normalizado ($\|\mathbf{x}\|_2 = 1$) extraído de la fotografía de enrolamiento y $\mathbf{Y} \in \mathbb{R}^{N\times 512}$ la matriz cuyas filas unitarias $\mathbf{y}_j$ representan a cada uno de los $N$ rostros detectados en la galería (indexados por la matriz de cajas $\mathbf{BB} \in \mathbb{Z}^{N\times 5}$). La similitud coseno y la regla de decisión con umbral $\theta = \UmbralDecision$ se expresan en la ecuación~\eqref{eq:matching}:
+\begin{equation}
+  s_j = (\mathbf{Y}\mathbf{x}^{\mathsf{T}})_j = \mathbf{y}_j \mathbf{x}^{\mathsf{T}} = \cos(\alpha_j) \in [-1,1],
+  \qquad
+  \text{coincidencia}_j \iff s_j > \theta = \UmbralDecision.
+  \label{eq:matching}
+\end{equation}
+
+\textbf{Arquitectura del pipeline y entorno de ejecución.}
+La inferencia se ejecutó de forma determinista (semilla $\SemillaExperimento$) sobre \texttt{\DispositivoEjecucion} con Python~\texttt{\VersionPython} y PyTorch~\texttt{\VersionTorch} en $\TiempoExperimentosSeg$~s. El detector \textbf{MTCNN} opera en modo multifacial (\texttt{keep\_all=True}), filtrando propuestas con probabilidad $\ge \UmbralProbMtcnn$ y lado mínimo $\ge \TamanoMinCaja$~px. El extractor \textbf{AdaFace \texttt{IR-101}} ($\AdafaceParams$ parámetros, entrada $112\times112$~px en orden BGR escalada a $[-1,1]$) promedia cada rostro con su reflejo horizontal (\texttt{USE\_FLIP=True}) y entrega además la norma previa $\|\mathbf{f}\|_2$, proxy natural de calidad visual.
+
+\begin{table}[H]\centering\small
+\caption{Auditoría de integridad, limpieza de metadatos macOS y conteo facial en \texttt{loreto.zip}.}
+\label{tab:datasets}
+\input{tabla_datasets}
+\end{table}
+
+\textbf{Auditoría de datos.}
+Como detalla la tabla~\ref{tab:datasets}, al descomprimir \texttt{loreto.zip} ($\ZipBytesLoreto$~bytes, $\ZipEntradasTotales$ entradas totales), el preprocesamiento excluyó automáticamente $\ZipBasuraExcluida$ metadatos ocultos de macOS (\texttt{\_\_MACOSX}, \texttt{.\_*} y \texttt{.DS\_Store}), conservando $\TotalImagenesValidas$ imágenes \texttt{RGB} válidas con $\ArchivosCorruptos$ archivos corruptos. La galería abarca desde fotografías estándar de $\IngUnoDim$~px (\texttt{ing01}--\texttt{ing03}) hasta la panorámica grupal de $\IngCincoDim$~px (\texttt{ing05.jpg}).
+
+\clearpage
+% =============================================================================
+\section{Detección y enrolamiento de la persona objetivo (\texttt{loreto.jpg})}
+% =============================================================================
+
+Siguiendo las secciones~3 y~4 del cuaderno guía, se cargó la imagen de enrolamiento \texttt{loreto.jpg} ($\EnrolOrigDim$~px, orientación EXIF corregida) en espacio \texttt{RGB}. La figura~\ref{fig:enrol_orig} muestra el retrato de referencia previo al recorte automático.
+
+\figretrato{01_enrolamiento_original.pdf}{0.24}{Imagen original de enrolamiento \texttt{loreto.jpg} ($\EnrolOrigDim$~px): retrato frontal de la persona objetivo utilizado como consulta 1:N.}{fig:enrol_orig}
+
+Al aplicar la detección facial con MTCNN (\texttt{facecrop}), el modelo localiza exactamente $\EnrolRostrosDetectados$ rostro con probabilidad $\EnrolProbMtcnn$ dentro de la caja delimitadora $\EnrolBbox$, eliminando el fondo neutro y el contorno superior de la prenda. La figura~\ref{fig:enrol_crop} verifica la calidad del encuadre resultante ($\EnrolCropDim$~px).
+
+\figretrato{02_enrolamiento_crop_mtcnn.pdf}{0.24}{Recorte facial de enrolamiento producido por MTCNN ($\EnrolCropDim$~px, caja $\EnrolBbox$), listo para reescalado \texttt{INTER\_AREA} a $112\times112$~px.}{fig:enrol_crop}
+
+\textbf{Extracción del descriptor de referencia $\mathbf{X}$.}
+El recorte se reescala a $112\times112$~px y se procesa con AdaFace \texttt{IR-101}, obteniendo el vector $\mathbf{X} \in \mathbb{R}^{1\times\EnrolEmbeddingDim}$ de norma unitaria exacta $\|\mathbf{X}\|_2 = \EnrolNormaUnidad$. Su norma previa de características alcanza $\|\mathbf{f}_{\text{ref}}\|_2 = \EnrolNormaAdaface$ en el flujo directo de caja delimitadora (y $\|\mathbf{f}_{\text{ref}}^{\text{Um}}\|_2 = \EnrolNormaUmeyama$ en la ablación con alineamiento afín Umeyama de cinco puntos), reflejando nitidez frontal alta y ausencia de oclusiones.
+
+\clearpage
+% =============================================================================
+\section{Detección multifacial (\texttt{BB}), extracción (\texttt{Y}) y matching en galería}
+% =============================================================================
+
+Conforme a las secciones~5, 6 y~7 del enunciado, se recorrieron las $\GaleriaTotalImagenes$ imágenes de la galería detectando todos los rostros presentes para construir la tabla de cajas $\mathbf{BB} \in \mathbb{Z}^{\GaleriaTotalRostros\times 5}$ (filas $[k, x_1, y_1, x_2, y_2]$) y la matriz de descriptores $\mathbf{Y} \in \mathbb{R}^{\GaleriaTotalRostros\times 512}$. En total MTCNN localizó $N = \GaleriaTotalRostros$ rostros, ordenados de izquierda a derecha dentro de cada escena. Al calcular $\mathbf{s} = \mathbf{Y}\mathbf{X}^{\mathsf{T}}$ con la regla $s_j > \UmbralDecision$, exactamente $\GaleriaTotalMatches$ rostros superaron el umbral (índices globales $j \in \{\GaleriaIndicesMatch\}$), correspondiendo uno a cada fotografía $k=1,\dots,5$, mientras que los $\GaleriaTotalNoMatches$ distractores fueron rechazados sin error (tabla~\ref{tab:hallazgos}).
+
+\begin{table}[H]\centering\small
+\caption{Hallazgos exactos de Loreto por imagen de galería ($k=1\dots5$), puntajes de similitud y máximo distractor.}
+\label{tab:hallazgos}
+\input{tabla_hallazgos}
+\end{table}
+
+\textbf{Nota técnica sobre el rostro en pendón de \texttt{ing02.jpg} (${}^{\dagger}$).}
+En \texttt{ing02.jpg}, MTCNN detectó $\IngDosRostros$ rostros: seis asistentes presentes en primer plano y un retrato impreso en el pendón institucional del fondo (índice global $j=\PendonIndiceJ$, caja $\PendonBbox$, $\PendonCropDim$~px, confianza MTCNN $\PendonProbMtcnn$). Al compararse contra $\mathbf{X}$, AdaFace le asignó $s = \PendonScoreBb$ ($\alpha = \PendonAnguloBb^{\circ}$), muy por debajo de $\theta = \UmbralDecision$, confirmando que detecciones incidentales sobre carteles o pantallas no generan falsas aceptaciones.
+
+\textbf{Ablación controlada: flujo directo \texttt{BB} frente a alineamiento Umeyama (5 puntos).}
+Para evaluar el efecto de la normalización geométrica de pose, se comparó el flujo estricto del cuaderno (reescalado directo del recorte \texttt{BB}) frente a una transformación de similitud Umeyama guiada por los cinco puntos faciales de MTCNN (ojos, nariz y comisuras labiales). La tabla~\ref{tab:ablacion} resume ambas configuraciones sobre los mismos $N = \GaleriaTotalRostros$ rostros.
+
+\begin{table}[H]\centering\small
+\caption{Comparación entre el flujo directo de cajas \texttt{BB} y la ablación con alineamiento afín Umeyama (5 puntos).}
+\label{tab:ablacion}
+\input{tabla_ablacion}
+\end{table}
+
+Ambos métodos logran \MatchBbPrecisionPct\,\% de precisión, \emph{recall} y F1 ($\text{AUC} = \MatchBbAuc$), pero el alineamiento Umeyama incrementa la similitud media genuina en $+\MatchAlnGananciaMedia$ ($\MatchBbGenMean \to \MatchAlnGenMean$), amplía el margen de separación en $+\MatchAlnGananciaMargen$ ($\MatchBbMargen \to \MatchAlnMargen$) y eleva la decidibilidad $d'$ de $\MatchBbDPrime$ a $\MatchAlnDPrime$, reduciendo la varianza entre tomas de distinto ángulo.
+
+\clearpage
+\subsection*{Distribución de similitudes en galería y sensibilidad del umbral $\theta$}
+
+La figura~\ref{fig:scores_rostro} muestra el puntaje coseno $s_j$ de los $\GaleriaTotalRostros$ rostros detectados ordenados por imagen, destacando el amplio salto entre las cinco barras genuinas y todos los distractores.
+
+\panel{09_scores_por_rostro_galeria.pdf}{0.32}{Similitud coseno $s_j = (\mathbf{Y}\mathbf{X}^{\mathsf{T}})_j$ para los $N=\GaleriaTotalRostros$ rostros de la galería frente al umbral $\theta=\UmbralDecision$.}{fig:scores_rostro}
+
+La figura~\ref{fig:dist_scores} contrasta los puntajes genuinos ($[\MatchBbGenMin;\; \MatchBbGenMax]$) frente a los impostores ($[\MatchBbImpMin;\; \MatchBbImpMax]$), evidenciando una banda libre de solapamiento de amplitud $\MatchBbMargen$.
+
+\panel{10_distribucion_scores_y_umbral.pdf}{0.32}{Separación entre puntajes genuinos ($n=\GaleriaTotalMatches$) y distractores ($n=\GaleriaTotalNoMatches$) en flujo \texttt{BB} y ablación Umeyama.}{fig:dist_scores}
+
+\textbf{Lectura.}
+La brecha entre el mayor distractor ($\MatchBbImpMax$, en \texttt{ing02.jpg}) y la coincidencia más exigente ($\MatchBbGenMin$, en \texttt{ing01.jpg}) demuestra que el umbral $\theta = \UmbralDecision$ opera cómodamente dentro del corredor óptimo sin compromisos entre falsos positivos y falsos negativos.
+
+\clearpage
+\subsection*{Barrido paramétrico del umbral de decisión}
+
+La tabla~\ref{tab:sensibilidad} evalúa el desempeño del flujo directo \texttt{BB} al variar $\theta \in [0{,}15;\; 0{,}65]$. Con $\theta = 0{,}15$ surge $\BarridoQuinceFp$ falso positivo (F1 = \BarridoQuinceFunoPct\,\%); en todo el intervalo $[0{,}20;\; 0{,}50]$ el clasificador mantiene \MatchBbPrecisionPct\,\% de precisión y \MatchBbRecallPct\,\% de \emph{recall}; a partir de $\theta = 0{,}55$ aparece $\BarridoCincuentaCincoFn$ falso negativo (\texttt{ing01.jpg}, \emph{recall} = \BarridoCincuentaCincoRecallPct\,\%), descendiendo hasta \BarridoSesentaCincoRecallPct\,\% en $\theta = 0{,}65$.
+
+\begin{table}[H]\centering\small
+\caption{Sensibilidad de métricas de detección (VP, FP, FN, VN, precisión, \emph{recall} y F1) frente al umbral $\theta$.}
+\label{tab:sensibilidad}
+\input{tabla_sensibilidad}
+\end{table}
+
+\clearpage
+% =============================================================================
+\section{Despliegue visual de hallazgos en galería y tira comparativa}
+% =============================================================================
+
+En cumplimiento de la sección~8 de la Práctica~10, las figuras~\ref{fig:gal_ing01} a~\ref{fig:gal_ing05} presentan individualmente cada fotografía de la galería encerrando con un rectángulo rojo y etiqueta de similitud la detección coincidente ($s_j > \UmbralDecision$). En \texttt{ing01.jpg} ($\IngUnoDim$~px, $\IngUnoRostros$ rostro), Loreto es localizada en $j=\IngUnoJ$ con $s_{\text{BB}} = \IngUnoScoreBb$ ($s_{\text{Um}} = \IngUnoScoreUm$, recorte $\IngUnoCropDim$~px).
+
+\figancha{03_galeria_ing01_deteccion.pdf}{0.32}{Galería $k=1$ (\texttt{ing01.jpg}, $\IngUnoDim$~px): única detección $j=\IngUnoJ$ localizada sobre Loreto con $s_{\text{BB}}=\IngUnoScoreBb$ ($\alpha=\IngUnoAnguloBb^{\circ}$).}{fig:gal_ing01}
+
+En \texttt{ing02.jpg} ($\IngDosDim$~px, $\IngDosRostros$ rostros detectados incluyendo el pendón de fondo), Loreto se ubica en el extremo derecho con la menor escala de toda la galería ($\IngDosCropDim$~px, $j=\IngDosJ$), alcanzando $s_{\text{BB}} = \IngDosScoreBb$ frente a un distractor máximo de $\IngDosMaxDist$.
+
+\figancha{04_galeria_ing02_deteccion.pdf}{0.32}{Galería $k=2$ (\texttt{ing02.jpg}, $\IngDosRostros$ rostros): localización de Loreto en $j=\IngDosJ$ ($\IngDosCropDim$~px, $s_{\text{BB}}=\IngDosScoreBb$) y rechazo del pendón ($j=\PendonIndiceJ$, $s=\PendonScoreBb$).}{fig:gal_ing02}
+
+\clearpage
+En \texttt{ing03.jpg} ($\IngTresDim$~px, $\IngTresRostros$ rostros), la persona objetivo ocupa la posición central ($j=\IngTresJ$, $\IngTresCropDim$~px) y alcanza $s_{\text{BB}} = \IngTresScoreBb$ ($\alpha = \IngTresAnguloBb^{\circ}$), superando ampliamente al distractor más cercano ($\IngTresMaxDist$).
+
+\figancha{05_galeria_ing03_deteccion.pdf}{0.33}{Galería $k=3$ (\texttt{ing03.jpg}, $\IngTresRostros$ rostros): coincidencia exacta en $j=\IngTresJ$ ($\IngTresCropDim$~px, $s_{\text{BB}}=\IngTresScoreBb$, $\|\mathbf{f}\|_2=\IngTresNormaBb$).}{fig:gal_ing03}
+
+La fotografía \texttt{ing04.jpg} ($\IngCuatroDim$~px, $\IngCuatroRostros$ rostros) ofrece la mayor similitud coseno del experimento en ambos flujos ($s_{\text{BB}} = \IngCuatroScoreBb$, $s_{\text{Um}} = \IngCuatroScoreUm$, recorte $\IngCuatroCropDim$~px) gracias a la pose casi frontal y la iluminación pareja, con distractor máximo de apenas $\IngCuatroMaxDist$.
+
+\figancha{06_galeria_ing04_deteccion.pdf}{0.33}{Galería $k=4$ (\texttt{ing04.jpg}, $\IngCuatroRostros$ rostros): mayor similitud de la galería en $j=\IngCuatroJ$ ($s_{\text{BB}}=\IngCuatroScoreBb$, $s_{\text{Um}}=\IngCuatroScoreUm$).}{fig:gal_ing04}
+
+\clearpage
+Finalmente, la panorámica \texttt{ing05.jpg} ($\IngCincoDim$~px) constituye la escena más densa con $\IngCincoRostros$ rostros detectados. Loreto es localizada en el flanco izquierdo ($j=\IngCincoJ$, $\IngCincoCropDim$~px) con $s_{\text{BB}} = \IngCincoScoreBb$ ($s_{\text{Um}} = \IngCincoScoreUm$) frente a un distractor máximo de $\IngCincoMaxDist$.
+
+\figancha{07_galeria_ing05_deteccion.pdf}{0.34}{Galería $k=5$ (\texttt{ing05.jpg}, $\IngCincoDim$~px, $\IngCincoRostros$ rostros): localización correcta en escena multitudinaria ($j=\IngCincoJ$, $s_{\text{BB}}=\IngCincoScoreBb$).}{fig:gal_ing05}
+
+\subsection*{Tira comparativa: rostro enrolado frente a los cinco hallazgos}
+
+La figura~\ref{fig:tira_hallazgos} presenta la composición solicitada en la sección~8 del enunciado: el recorte enrolado de \texttt{loreto.jpg} en el extremo izquierdo (marco azul) separado visualmente de los cinco hallazgos encontrados en \texttt{ing01.jpg}--\texttt{ing05.jpg} (marcos rojos), verificando consistencia de identidad bajo variaciones de escala ($\IngDosCropDim$ a $\IngCincoCropDim$~px), expresión e iluminación ambiental.
+
+\figancha{08_tira_enrolada_y_hallazgos.pdf}{0.26}{Tira comparativa única de la sección~8: rostro enrolado (\texttt{loreto.jpg}, izquierda) frente a los cinco rostros localizados en la galería ($k=1\dots5$, derecha) con sus puntajes $s_{\text{BB}}$.}{fig:tira_hallazgos}
+
+\clearpage
+% =============================================================================
+\section{Anexo Técnico: Arquitecturas GAN (Unidad III) y baja resolución}
+% =============================================================================
+
+\textbf{Formulación adversarial min--max (\texttt{14\_GAN.pptx.pdf}, Eqs.~7.44--7.45).}
+En el marco generativo de Goodfellow et al.\ (2014), un generador $G(\mathbf{z})$ mapea ruido latente $\mathbf{z}\sim p_{\mathbf{z}}$ al espacio de imágenes mientras un discriminador $D(\mathbf{x})$ estima la probabilidad de que una muestra provenga de la distribución real $p_{\text{data}}$ (ecuación~\eqref{eq:gan_minmax}):
+\begin{equation}
+  \min_{G}\max_{D}\, V(D,G)
+  = \mathbb{E}_{\mathbf{x}\sim p_{\text{data}}}[\log D(\mathbf{x})]
+  + \mathbb{E}_{\mathbf{z}\sim p_{\mathbf{z}}}[\log(1 - D(G(\mathbf{z})))].
+  \label{eq:gan_minmax}
+\end{equation}
+En la práctica se entrena $G$ maximizando el objetivo no saturante $\mathbb{E}_{\mathbf{z}}[\log D(G(\mathbf{z}))]$ para evitar gradientes desvanecidos al inicio; en el equilibrio de Nash se cumple $p_g = p_{\text{data}}$ y $D^*(\mathbf{x}) = 0{,}5$.
+
+\textbf{Verificación en PyTorch de DCGAN (\texttt{DCGAN\_Shuriken.ipynb}).}
+Se implementaron y ejecutaron en GPU las redes exactas del cuaderno de clase: un generador de cinco bloques \texttt{ConvTranspose2d} ($\mathbf{z}\in\mathbb{R}^{\DcganLatentDim}\to 3\times64\times64$, \texttt{BatchNorm2d}, \texttt{ReLU} y salida \texttt{Tanh}, $\DcganParamsG$ parámetros) y un discriminador de cinco convoluciones con zancada~$2$ (\texttt{LeakyReLU} $0{,}2$, sin \texttt{BatchNorm} en la primera capa y salida \texttt{Sigmoid}, $\DcganParamsD$ parámetros; total $\DcganParamsTotal$), con inicialización $\mathcal{N}(0, 0{,}02)$ en filtros y entrenamiento de referencia de $\DcganEpochsRef$ épocas. Asimismo se auditó y corrigió el bug de desbordamiento \texttt{uint8} presente al visualizar \texttt{shuriken\_64x64.npy}: como el tensor ya viene normalizado en $[-1,1]$, multiplicar por $255$ y convertir directamente a \texttt{uint8} envuelve los negativos módulo~$256$ (transformando $[\ShurikenInputList]$ en $[\ShurikenBuggyList]$), mientras que la conversión correcta $\operatorname{clip}((x+1)\cdot 127{,}5,\, 0,\, 255)$ produce los niveles fieles $[\ShurikenFixedList]$.
+
+\textbf{Verificación en PyTorch de f-AnoGAN (\texttt{AnomalyDetection\_f\_AnoGan.ipynb}).}
+Se validó la arquitectura completa WGAN-GP ResNet: generador \texttt{GoodGenerator} ($\FanoganParamsG$ parámetros, $\mathbf{z}\in\mathbb{R}^{\FanoganLatentDim}$), crítico \texttt{GoodDiscriminator} ($\FanoganParamsD$ parámetros con \texttt{LayerNorm} en los bloques descendentes para preservar la independencia de la penalización de gradiente por muestra y extractor intermedio $f(\mathbf{x})\in\mathbb{R}^{\FanoganFeatDim}$) y codificador \texttt{Encoder} ($\FanoganParamsE$ parámetros; total $\FanoganParamsTotal$). Se comprobó el cálculo autograd de la penalización de gradiente $\lambda\mathbb{E}_{\hat{\mathbf{x}}}[(\|\nabla_{\hat{\mathbf{x}}} D(\hat{\mathbf{x}})\|_2 - 1)^2]$ ($\lambda=10$, valor muestral $\FanoganGpSample$) y el puntaje de anomalía \texttt{izif}:
+\begin{equation}
+  A(\mathbf{x}) = \text{MSE}\big(\mathbf{x},\, G(E(\mathbf{x}))\big)
+  + \alpha\,\text{MSE}\big(f(\mathbf{x}),\, f(G(E(\mathbf{x})))\big),
+  \label{eq:fanogan_score}
+\end{equation}
+cuyo lote de verificación arrojó $A = \FanoganAnomalyMean$ (componente píxel $\FanoganImgMseMean$ y rasgo $\FanoganFeatMseMean$, ecuación~\eqref{eq:fanogan_score}), respaldando el protocolo que alcanza $\text{ROC-AUC} = \FanoganRocAucMnist$ en el banco MNIST de referencia. La tabla~\ref{tab:gan_arq} y la figura~\ref{fig:gan_comp} sintetizan la estructura y el conteo paramétrico verificado frente a AdaFace \texttt{IR-101}.
+
+\clearpage
+\begin{table}[H]\centering\small
+\caption{Comparativa arquitectural verificada en PyTorch entre DCGAN, f-AnoGAN y el extractor AdaFace \texttt{IR-101}.}
+\label{tab:gan_arq}
+\input{tabla_gan_arquitecturas}
+\end{table}
+
+\panel{12_comparativa_arquitecturas_gan.pdf}{0.33}{Comparación de complejidad paramétrica verificada en PyTorch para subredes de DCGAN, f-AnoGAN (WGAN-GP) y AdaFace \texttt{IR-101}.}{fig:gan_comp}
+
+\clearpage
+\subsection*{Conexión con SRGAN y estrés de resolución sobre la galería de Loreto}
+
+Las diapositivas~22--40 de \texttt{14\_GAN.pptx.pdf} conectan directamente las GAN con el reconocimiento facial mediante super-resolución (\textbf{SRGAN}, Ledig et al., 2017) y el estudio de Prieto, Pulgar, Flynn y Mery (PSIVT~2022) sobre verificación facial en baja resolución. Aunque SRGAN recupera detalles visualmente nítidos combinando pérdida perceptual VGG y pérdida adversarial, bajo resoluciones muy bajas las redes generativas pueden alucinar rasgos plausibles que alteran la identidad biométrica. Para medir el umbral real de degradación sobre nuestro caso de estudio, se degradaron los cinco recortes encontrados de Loreto a $112$, $56$, $28$ y $14$~px (con retorno bicúbico a $112\times112$~px) evaluándolos con AdaFace frente a $\mathbf{X}$ (tabla~\ref{tab:res_gan} y figura~\ref{fig:estres_res}).
+
+\begin{table}[H]\centering\small
+\caption{Estrés de resolución ($112\to56\to28\to14$~px con retorno bicúbico) sobre los cinco hallazgos de Loreto ($\theta=\UmbralDecision$). Valores con $^{\ast}$ caen bajo el umbral.}
+\label{tab:res_gan}
+\input{tabla_resolucion_gan}
+\end{table}
+
+\panel{11_sensibilidad_resolucion_gan.pdf}{0.27}{Caída de similitud coseno AdaFace por imagen y media grupal frente a la degradación de resolución ($112$ a $14$~px) en los cinco rostros de Loreto.}{fig:estres_res}
+
+\textbf{Análisis del límite de resolución.}
+Al reducir de $112\times112$ a $56\times56$~px, AdaFace conserva $\ResCincoSeisMatches/5$ aciertos (\ResCincoSeisTasaPct\,\%, media $\ResCincoSeisMedia$ frente a $\ResCientoDoceMedia$). En $28\times28$~px emerge el umbral crítico: la media cae a $\ResVeintiochoMedia$ y \texttt{ing01.jpg} cruza justo por debajo de $\theta=\UmbralDecision$ ($\ResVeintiochoMin$, tasa \ResVeintiochoTasaPct\,\%), zona donde una restauración guiada por identidad (SRGAN condicionada) puede recuperar aciertos. En $14\times14$~px todas las similitudes colapsan al rango $[\ResCatorceMin;\; \ResCatorceMax]$ (media $\ResCatorceMedia$, $\ResCatorceMatches/5$ aciertos); nótese además que el reescalado bicúbico mantiene artificialmente la norma media en $\overline{\|\mathbf{f}\|_2} = \ResCatorceNorma$, por lo que la norma sola no basta para detectar miniaturas reescaladas y delegar la reconstrucción a una GAN sin restricción de identidad implica alto riesgo de alucinación biométrica.
+
+\clearpage
+% =============================================================================
+\section{Conclusiones, límites y entrega verificada}
+% =============================================================================
+
+\begin{enumerate}[topsep=2pt,itemsep=2pt,parsep=1pt]
+  \item \textbf{Localización 1:N exacta en galería multifacial.} El flujo MTCNN + AdaFace \texttt{IR-101} construyó $\mathbf{BB}\in\mathbb{Z}^{\GaleriaTotalRostros\times 5}$ e $\mathbf{Y}\in\mathbb{R}^{\GaleriaTotalRostros\times 512}$ sobre las cinco imágenes de \texttt{loreto.zip} y recuperó los $\GaleriaTotalMatches/5$ rostros de Loreto ($j\in\{\GaleriaIndicesMatch\}$) con \MatchBbPrecisionPct\,\% de precisión, \emph{recall} y F1, $\text{AUC}=\MatchBbAuc$ y margen de separación $\MatchBbMargen$ ($\min_G=\MatchBbGenMin$ vs.\ $\max_I=\MatchBbImpMax$).
+  \item \textbf{Robustez ante falsos candidatos de escena.} El retrato impreso en el pendón de \texttt{ing02.jpg} ($j=\PendonIndiceJ$) obtuvo $s=\PendonScoreBb$, siendo descartado con holgura frente a $\theta=\UmbralDecision$ junto con los demás $\GaleriaTotalNoMatches$ distractores.
+  \item \textbf{Beneficio cuantificado del alineamiento geométrico.} Activar la transformación afín Umeyama de cinco puntos sobre las mismas detecciones mantiene el \MatchBbExactitudPct\,\% de acierto pero eleva la similitud media genuina en $+\MatchAlnGananciaMedia$ ($\MatchBbGenMean\to\MatchAlnGenMean$), amplía el margen en $+\MatchAlnGananciaMargen$ ($\MatchBbMargen\to\MatchAlnMargen$) y casi duplica la decidibilidad ($d'$: $\MatchBbDPrime\to\MatchAlnDPrime$).
+  \item \textbf{Verificación ejecutable de arquitecturas GAN.} Se validaron en PyTorch tanto DCGAN ($\DcganParamsTotal$ parámetros, corrigiendo la envoltura \texttt{uint8} de \texttt{shuriken\_64x64.npy}) como f-AnoGAN WGAN-GP ($\FanoganParamsTotal$ parámetros, \texttt{LayerNorm} en $D$, penalización de gradiente $\lambda=10$ y pérdida \texttt{izif} con referencia $\text{AUC}=\FanoganRocAucMnist$ en MNIST).
+  \item \textbf{Puente práctico con SRGAN en baja resolución.} El experimento de estrés sobre Loreto sitúa el umbral práctico de AdaFace cerca de $28\times28$~px ($\ResVeintiochoMatches/5$ aciertos); por debajo ($14\times14$~px, $\ResCatorceMatches/5$, media $\ResCatorceMedia$) la señal de identidad se pierde y cualquier restauración GAN debe acoplarse a pérdidas de preservación de identidad.
+\end{enumerate}
+
+\textbf{Límites y recomendaciones.}
+El conjunto \texttt{loreto.zip} valida un escenario realista pero compacto ($N=\GaleriaTotalRostros$ rostros). En despliegues masivos se recomienda activar el alineamiento Umeyama de cinco puntos por su ganancia directa de margen, fijar el umbral en la franja segura $[0{,}35;\; 0{,}50]$ según la tolerancia a falsas aceptaciones y registrar la resolución nativa previa al reescalado para evitar aceptar miniaturas reescaladas artificialmente.
+
+\vspace{-4pt}
+\begin{table}[H]\centering\footnotesize\renewcommand{\arraystretch}{1.08}
+\caption{Cobertura verificada de los entregables de la Tarea 09.}
+\label{tab:entregables}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X}\toprule
+Componente & Evidencia verificada\\\midrule
+Datos limpios & \texttt{loreto.zip} ($\TotalImagenesValidas$ JPG válidas, $\ZipBasuraExcluida$ archivos basura macOS excluidos, $\ArchivosCorruptos$ corruptos).\\
+Pipeline GPU & MTCNN + AdaFace \texttt{IR-101} (\texttt{USE\_FLIP=True}) + verificación DCGAN/f-AnoGAN y estrés SRGAN en \texttt{metricas.json}.\\
+Figuras ($12$) & Pares individuales \texttt{.pdf} y \texttt{.png} en \texttt{IMG/}; únicamente \texttt{escudo.png} y los $12$ \texttt{.pdf} en \texttt{LATEX/img/}.\\
+Cuaderno Colab & \texttt{Practica\_10\_SearchFace\_NoeChoquenaira\_133962.ipynb} ejecutado sin errores (1 imagen por celda).\\
+Informe LaTeX & \texttt{main.pdf} compilado limpio (2 pasadas) y paquete autocontenido \texttt{entrega\_latex\_overleaf.zip}.\\\bottomrule
+\end{tabularx}\end{table}
+\vspace{-6pt}
+
+\textbf{Reproducibilidad y verificación.}
+La tabla~\ref{tab:entregables} resume la cobertura de entregables. Todo el flujo se reproduce en \texttt{proceso/} y se publica en \texttt{COLAB/}, \texttt{IMG/}, \texttt{LATEX/} y \texttt{PYTHON/} con:
+
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize,aboveskip=2pt,belowskip=0pt]
+python proceso/python/preparar_datos.py
+python proceso/python/ejecutar_experimentos.py
+python proceso/python/generar_figuras.py
+python proceso/python/generar_informe.py
+python proceso/python/publicar.py
+python proceso/python/verificar_entrega.py
+\end{lstlisting}
+
+\end{document}

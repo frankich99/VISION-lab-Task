@@ -1,0 +1,12 @@
+{\setlength{\tabcolsep}{4.2pt}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+Aspecto & DCGAN (\texttt{Shuriken}) & f-AnoGAN (\texttt{WGAN-GP}) & AdaFace (\texttt{IR-101})\\\midrule
+Tarea principal & Síntesis generativa ($64\times64$) & Detección de anomalías (\texttt{izif}) & Verificación y búsqueda 1:N\\
+Entrada / latente & $\mathbf{z}\in\mathbb{R}^{100}\to 3\times64\times64$ & $\mathbf{z}\in\mathbb{R}^{128}$, $f(x)\in\mathbb{R}^{8\,192}$ & $3\times112\times112$ BGR $\to \mathbb{R}^{512}$\\
+Bloques clave & 5 \texttt{ConvT2d} / 5 \texttt{Conv2d}, \texttt{BN} & 4 \texttt{ResBlock}, \texttt{LayerNorm} en $D$ & Backbone \texttt{IR-101} (\texttt{WebFace12M})\\
+Función objetivo & BCE no saturante & Wasserstein + GP ($\lambda=10$) + \texttt{izif} & Margen adaptativo por $\|\mathbf{f}\|_2$\\
+Optimizador ref. & Adam ($2\times10^{-4}$, $\beta_1=0{,}5$) & Adam ($10^{-4}$, $\beta_1=0{,}0$) & Inferencia (\texttt{eval}, \texttt{flip})\\
+Parámetros ($G$/$D$/$E$) & 3\,576\,704 / 2\,765\,568 / -- & 8\,540\,483 / 9\,454\,081 / 10\,494\,592 & -- / -- / 65\,150\,912\\
+\textbf{Total parámetros} & \textbf{6\,342\,272} & \textbf{28\,489\,156} & \textbf{65\,150\,912}\\
+Verificación & Forward OK; bug \texttt{uint8} corregido & Forward + GP OK; AUC MNIST $0{,}9962$ & 5/5 hallazgos ($\text{AUC}=1{,}0000$)\\
+\bottomrule\end{tabularx}}
