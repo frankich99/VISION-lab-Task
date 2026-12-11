@@ -1,0 +1,275 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{geometry}
+\geometry{top=2cm,bottom=2cm,left=2cm,right=2cm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    urlcolor=blue!70!black
+}
+
+\definecolor{headerblue}{RGB}{24, 43, 73}
+\definecolor{boxbg}{RGB}{243, 246, 251}
+\definecolor{borderblue}{RGB}{70, 110, 170}
+\definecolor{mathcolor}{RGB}{30, 80, 140}
+
+\newcommand{\pregunta}[2]{
+    \vspace{0.45cm}
+    \noindent\textbf{\textcolor{headerblue}{#1:}} \textit{#2}
+    \vspace{0.15cm}
+}
+
+\newcommand{\respuestadirecta}[1]{
+    \vspace{0.1cm}
+    \noindent\fcolorbox{borderblue}{boxbg}{
+        \parbox{0.97\textwidth}{
+            \textbf{\textcolor{headerblue}{Respuesta Directa:}} #1
+        }
+    }
+    \vspace{0.15cm}
+}
+
+\newcommand{\procedimiento}{
+    \noindent\textbf{\textcolor{mathcolor}{Justificación y Procedimiento Matemático:}}
+}
+
+\title{\textbf{UNSAAC -- Visión por Computador}\\[0.2cm]
+\Large\textbf{Tarea 06: Arquitecturas CNN -- Solucionario Integral}\\[0.1cm]
+\normalsize Respuestas Textuales Precisas y Justificación Matemática Procedimental}
+\author{\textbf{Estudiante: UNSAAC} \\ \text{Curso: Visión por Computador}}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\hrule
+\vspace{0.4cm}
+
+% =========================================================================
+\section*{Ejercicio 1: Bloques VGG}
+\noindent\textbf{Enunciado General:} Dado un bloque VGG.
+% =========================================================================
+
+\pregunta{Pregunta 1.1}{¿Cuál es el tamaño de kernel utilizado en todas las convoluciones del bloque VGG?}
+
+\respuestadirecta{$3 \times 3$.}
+
+\procedimiento
+$$\mathbf{K}_{\text{VGG}} \in \mathbb{R}^{C_{out} \times C_{in} \times k_h \times k_w}, \quad (k_h, k_w) = (3, 3)$$
+$$\therefore \quad \text{Tamaño de kernel} = 3 \times 3$$
+
+\pregunta{Pregunta 1.2}{¿Qué tipo de capa se utiliza al final del bloque para reducir la resolución espacial?}
+
+\respuestadirecta{Capa de \textbf{Max-Pooling} (con ventana $2 \times 2$ y stride 2).}
+
+\procedimiento
+$$\mathcal{P}: \mathbb{R}^{H \times W \times C} \longrightarrow \mathbb{R}^{H' \times W' \times C}$$
+$$\text{Operador: } \text{MaxPool2D}, \quad k_p = (2, 2), \quad s = 2, \quad p = 0$$
+$$\begin{pmatrix} H' \\ W' \end{pmatrix} = \begin{pmatrix} \left\lfloor \dfrac{H - 2}{2} \right\rfloor + 1 \\ \left\lfloor \dfrac{W - 2}{2} \right\rfloor + 1 \end{pmatrix} = \begin{pmatrix} \left\lfloor \dfrac{H}{2} \right\rfloor \\ \left\lfloor \dfrac{W}{2} \right\rfloor \end{pmatrix}$$
+
+\pregunta{Pregunta 1.3}{¿Por qué se usa padding=1 en las convoluciones de $3 \times 3$?}
+
+\respuestadirecta{Para \textbf{mantener intacta la resolución espacial} (alto y ancho) del mapa de características tras la convolución, delegando la reducción espacial exclusivamente al Max-Pooling posterior.}
+
+\procedimiento
+$$H_{out} = \left\lfloor \frac{H_{in} + 2p - k}{s} \right\rfloor + 1$$
+Sustituyendo $k = 3$, $s = 1$, e imponiendo la preservación espacial $H_{out} = H_{in}$:
+$$H_{in} = \frac{H_{in} + 2p - 3}{1} + 1 \iff H_{in} = H_{in} + 2p - 2$$
+$$2p - 2 = 0 \implies p = 1$$
+$$\therefore \quad p = 1 \iff (H_{out}, W_{out}) = (H_{in}, W_{in})$$
+
+\vspace{0.4cm}
+\hrule
+\vspace{0.4cm}
+
+% =========================================================================
+\section*{Ejercicio 2: Convolución 1×1 en NiN}
+\noindent\textbf{Enunciado General:} "Aplicar una convolución de $1 \times 1$ es equivalente a tener una capa densa a nivel de píxel".
+% =========================================================================
+
+\pregunta{Pregunta 2.1}{Si tenemos un tensor de entrada de tamaño $H \times W \times C_{in}$ y aplicamos una convolución $1 \times 1$ con $C_{out}$ filtros, ¿cuál es el tamaño del tensor de salida?}
+
+\respuestadirecta{$H \times W \times C_{out}$.}
+
+\procedimiento
+$$\mathbf{X} \in \mathbb{R}^{H \times W \times C_{in}}, \quad \mathcal{W} \in \mathbb{R}^{C_{out} \times C_{in} \times 1 \times 1}, \quad s=1, \; p=0$$
+$$H_{out} = \left\lfloor \frac{H + 2(0) - 1}{1} \right\rfloor + 1 = H, \quad W_{out} = \left\lfloor \frac{W + 2(0) - 1}{1} \right\rfloor + 1 = W$$
+$$\mathbf{Y} \in \mathbb{R}^{H \times W \times C_{out}}$$
+
+\pregunta{Pregunta 2.2}{¿Cuántos parámetros tiene esta capa (sin considerar el sesgo)?}
+
+\respuestadirecta{$C_{in} \times C_{out}$ (o bien $1 \times 1 \times C_{in} \times C_{out}$).}
+
+\procedimiento
+$$N_{\text{params}} = C_{out} \times (k_h \times k_w \times C_{in}) = C_{out} \times (1 \times 1 \times C_{in}) = C_{in} \cdot C_{out}$$
+
+\pregunta{Pregunta 2.3}{Explique cómo esta operación permite la mezcla de información a través de los canales.}
+
+\respuestadirecta{Calcula una \textbf{combinación lineal ponderada de todos los canales de entrada en cada posición de píxel individual}, comportándose como un Perceptrón Multicapa (MLP / capa densa) que opera a nivel de píxel sin mezclar información espacial vecina.}
+
+\procedimiento
+Para cada coordenada espacial fija $(i, j) \in \{1,\dots,H\} \times \{1,\dots,W\}$:
+$$\mathbf{x}_{i,j} = \mathbf{X}[i, j, :] \in \mathbb{R}^{C_{in}}, \quad \mathbf{y}_{i,j} = \mathbf{Y}[i, j, :] \in \mathbb{R}^{C_{out}}$$
+$$\mathbf{y}_{i,j} = \mathbf{W}\mathbf{x}_{i,j}, \quad \mathbf{W} \in \mathbb{R}^{C_{out} \times C_{in}}$$
+Componente $c' \in \{1, \dots, C_{out}\}$:
+$$y_{i,j,c'} = \sum_{c=1}^{C_{in}} w_{c', c} \cdot x_{i,j,c}$$
+Estructura de acoplamiento diferencial:
+$$\frac{\partial y_{i,j,c'}}{\partial x_{i,j,c}} = w_{c', c} \neq 0 \quad (\text{Acoplamiento total cross-channel})$$
+$$\frac{\partial y_{i,j,c'}}{\partial x_{i',j',c}} = 0 \quad \forall (i', j') \neq (i, j) \quad (\text{Desacoplamiento espacial})$$
+
+\vspace{0.4cm}
+\hrule
+\vspace{0.4cm}
+
+% =========================================================================
+\section*{Ejercicio 3: DenseNet vs. ResNet}
+\noindent\textbf{Enunciado General:} Comparación de arquitecturas.
+% =========================================================================
+
+\pregunta{Pregunta 3.1}{¿Cuál es la diferencia fundamental en la conexión entre capas en ResNet versus DenseNet? (Pista: ¿suma o concatenación?)}
+
+\respuestadirecta{\textbf{ResNet} combina las capas mediante \textbf{suma elemento a elemento} ($x + f(x)$), mientras que \textbf{DenseNet} las combina mediante \textbf{concatenación de canales} ($[x, f(x)]$).}
+
+\procedimiento
+\begin{itemize}
+    \item \textbf{ResNet (Adición Residual):}
+    $$\mathbf{x}_{\ell} = \mathcal{H}_{\ell}(\mathbf{x}_{\ell-1}) + \mathbf{x}_{\ell-1}, \quad \mathbf{x}_{\ell} \in \mathbb{R}^{H \times W \times C}$$
+    \item \textbf{DenseNet (Concatenación por Canales):}
+    $$\mathbf{x}_{\ell} = \mathcal{H}_{\ell}([\mathbf{x}_0, \mathbf{x}_1, \dots, \mathbf{x}_{\ell-1}]), \quad [\cdot] = \text{Concat}_{\text{channel}}$$
+    $$\dim(\mathbf{x}_{\ell}) = H \times W \times \left( C_0 + \sum_{i=0}^{\ell-1} k_i \right)$$
+\end{itemize}
+
+\pregunta{Pregunta 3.2}{En DenseNet, ¿qué es la "tasa de crecimiento" ($k$)?}
+
+\respuestadirecta{Es el \textbf{número de canales nuevos} (mapas de características adicionales) producidos por cada capa convolucional dentro de un bloque denso.}
+
+\procedimiento
+$$k \triangleq \text{dim}_{\text{channel}}(\mathcal{H}_{\ell}(\cdot)) \in \mathbb{N}$$
+Progresión aritmética de canales de entrada a la capa $\ell$:
+$$C_{\ell} = C_0 + (\ell - 1) \cdot k$$
+
+\pregunta{Pregunta 3.3}{¿Por qué DenseNet es más eficiente en parámetros que ResNet? (Compare $\mathcal{O}(C \times C)$ vs $\mathcal{O}(\ell \times k \times k)$)}
+
+\respuestadirecta{Porque en DenseNet la tasa $k$ es muy pequeña ($k \ll C$), de modo que cada capa solo aprende un incremento estrecho de características y reutiliza directamente las previas, a diferencia de ResNet que recalcula capas con anchos completos de $C$ canales.}
+
+\procedimiento
+Para kernel $K \times K$ ($K=3$):
+\begin{align*}
+    N_{\text{ResNet}}^{(\ell)} &= K^2 \cdot C \cdot C = \mathcal{O}(K^2 C^2) \sim \mathcal{O}(C^2) \\
+    N_{\text{DenseNet}}^{(\ell)} &= K^2 \cdot C_{\ell} \cdot k = K^2 \cdot (\ell \cdot k) \cdot k = \mathcal{O}(\ell \cdot k^2)
+\end{align*}
+Dado que $k \ll C$ (ej. $k = 32$, $C = 256$, capa $\ell = 4$):
+$$\frac{N_{\text{DenseNet}}^{(\ell)}}{N_{\text{ResNet}}^{(\ell)}} = \frac{\ell \cdot k^2}{C^2} = \frac{4 \cdot (32)^2}{(256)^2} = \frac{4096}{65536} = \frac{1}{16} \implies 93.75\% \text{ reducción en parámetros}$$
+
+\vspace{0.4cm}
+\hrule
+\vspace{0.4cm}
+
+% =========================================================================
+\section*{Ejercicio 5: Arquitectura GoogLeNet}
+\noindent\textbf{Enunciado General:} En el bloque Inception.
+% =========================================================================
+
+\pregunta{Pregunta 5.1}{¿Qué cuatro ramas paralelas componen el bloque Inception?}
+
+\respuestadirecta{
+\begin{enumerate}
+    \item \textbf{Rama 1:} Convolución $1 \times 1$.
+    \item \textbf{Rama 2:} Convolución $1 \times 1$ seguida de convolución $3 \times 3$.
+    \item \textbf{Rama 3:} Convolución $1 \times 1$ seguida de convolución $5 \times 5$.
+    \item \textbf{Rama 4:} Max-Pooling $3 \times 3$ (stride 1, padding 1) seguido de convolución $1 \times 1$.
+\end{enumerate}
+}
+
+\procedimiento
+Para entrada $\mathbf{X} \in \mathbb{R}^{H \times W \times C_{in}}$:
+\begin{align*}
+    \mathbf{P}_1 &= \sigma\left(\text{Conv}_{1 \times 1}^{c_1}(\mathbf{X})\right) \\
+    \mathbf{P}_2 &= \sigma\left(\text{Conv}_{3 \times 3, p=1}^{c_{2,2}}\left(\sigma\left(\text{Conv}_{1 \times 1}^{c_{2,1}}(\mathbf{X})\right)\right)\right) \\
+    \mathbf{P}_3 &= \sigma\left(\text{Conv}_{5 \times 5, p=2}^{c_{3,2}}\left(\sigma\left(\text{Conv}_{1 \times 1}^{c_{3,1}}(\mathbf{X})\right)\right)\right) \\
+    \mathbf{P}_4 &= \sigma\left(\text{Conv}_{1 \times 1}^{c_4}\left(\text{MaxPool}_{3 \times 3, s=1, p=1}(\mathbf{X})\right)\right)
+\end{align*}
+
+\pregunta{Pregunta 5.2}{¿Qué operación se realiza al final para combinar las salidas de las cuatro ramas?}
+
+\respuestadirecta{\textbf{Concatenación a lo largo de la dimensión de canales} (\texttt{torch.cat(..., dim=1)}).}
+
+\procedimiento
+$$\mathbf{Y} = [\mathbf{P}_1, \mathbf{P}_2, \mathbf{P}_3, \mathbf{P}_4]_{\text{axis}=1} = \text{Concat}(\mathbf{P}_1, \mathbf{P}_2, \mathbf{P}_3, \mathbf{P}_4)$$
+$$\mathbf{Y} \in \mathbb{R}^{H \times W \times C_{out}}, \quad C_{out} = c_1 + c_{2,2} + c_{3,2} + c_4$$
+
+\pregunta{Pregunta 5.3}{¿Por qué se usan convoluciones $1 \times 1$ antes de las convoluciones $3 \times 3$ y $5 \times 5$?}
+
+\respuestadirecta{Funcionan como un \textbf{cuello de botella (bottleneck)} para reducir el número de canales antes de las convoluciones espaciales grandes, reduciendo drásticamente el costo computacional (FLOPS) y los parámetros.}
+
+\procedimiento
+Tomando $C_{in} = 192$, $C_{red} = 96$, $C_{out} = 128$, mapa $H \times W = 28 \times 28$:
+\begin{itemize}
+    \item \textbf{Sin convolución $1 \times 1$ previa:}
+    $$\text{Params} = 3^2 \cdot 192 \cdot 128 = 221{,}184, \quad \text{FLOPs} = 2 \cdot 28^2 \cdot 221{,}184 \approx 346.82 \times 10^6$$
+    \item \textbf{Con convolución $1 \times 1$ reductora ($C_{red}=96$):}
+    $$\text{Params} = (1^2 \cdot 192 \cdot 96) + (3^2 \cdot 96 \cdot 128) = 18{,}432 + 110{,}592 = 129{,}024$$
+    $$\text{FLOPs} = 2 \cdot 28^2 \cdot 129{,}024 \approx 202.31 \times 10^6$$
+\end{itemize}
+Factor de reducción:
+$$\Delta_{\text{Params}} = 1 - \frac{129{,}024}{221{,}184} = 41.66\% \downarrow, \quad \Delta_{\text{FLOPs}} = 1 - \frac{202.31}{346.82} = 41.66\% \downarrow$$
+*(En la rama $5 \times 5$ la reducción supera el $70\%$, diapo 25: $1.22\text{M} \to 0.16\text{M}$).*
+
+\vspace{0.4cm}
+\hrule
+\vspace{0.4cm}
+
+% =========================================================================
+\section*{Ejercicio 6: AlexNet y Aumento de Datos}
+\noindent\textbf{Enunciado General:} En el aumento de datos (transformaciones geométricas y lumínicas).
+% =========================================================================
+
+\pregunta{Pregunta 6.1}{Mencione tres transformaciones geométricas y tres lumínicas mostradas.}
+
+\respuestadirecta{
+\begin{itemize}
+    \item \textbf{Geométricas:} Volteo horizontal (\textit{Horizontal Flip}), recorte aleatorio (\textit{Random Crop}) y deformación afín/perspectiva (\textit{Affine/Shear}).
+    \item \textbf{Lumínicas:} \texttt{RGBShift}, \texttt{HueSaturationValue} y \texttt{ChannelShuffle} (también presentes: \texttt{CLAHE}, \texttt{RandomContrast}, \texttt{RandomBrightness}).
+\end{itemize}
+}
+
+\procedimiento
+\begin{itemize}
+    \item \textbf{Operadores Geométricos $\mathcal{T}_g: \mathbb{R}^2 \to \mathbb{R}^2$:}
+    \begin{align*}
+        \text{Flip:} \quad \begin{bmatrix} x' \\ y' \end{bmatrix} &= \begin{bmatrix} -1 & 0 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix} + \begin{bmatrix} W \\ 0 \end{bmatrix} \\
+        \text{Crop:} \quad \mathbf{I}'(x, y) &= \mathbf{I}(x + \delta_x, y + \delta_y) \\
+        \text{Affine:} \quad \mathbf{x}' &= \mathbf{A}\mathbf{x} + \mathbf{b}
+    \end{align*}
+    \item \textbf{Operadores Lumínicos $\mathcal{T}_l: \mathbb{R}^3 \to \mathbb{R}^3$:}
+    \begin{align*}
+        \text{RGBShift:} \quad I'_c(x, y) &= \text{clip}(I_c(x, y) + \Delta_c, \, 0, \, 255) \\
+        \text{HSV:} \quad \mathbf{I}' &= \mathcal{F}_{\text{HSV}\to\text{RGB}}\left( \mathcal{F}_{\text{RGB}\to\text{HSV}}(\mathbf{I}) + [\delta_H, \delta_S, \delta_V]^T \right) \\
+        \text{ChannelShuffle:} \quad \mathbf{I}' &= \mathbf{P}_{\pi} \mathbf{I}, \quad \mathbf{P}_{\pi} \in \mathcal{P}_3
+    \end{align*}
+\end{itemize}
+
+\pregunta{Pregunta 6.2}{¿Por qué el aumento de datos es crucial para entrenar redes con muchos parámetros como AlexNet?}
+
+\respuestadirecta{Porque AlexNet cuenta con \textbf{60 millones de parámetros} y tiende a memorizar el conjunto de entrenamiento (sobreajuste); el aumento de datos sintetiza infinitas muestras nuevas, forzando a la red a ser invariante a traslaciones, escala y cambios lumínicos.}
+
+\procedimiento
+Relación dimensión del espacio paramétrico vs muestra:
+$$|\Theta_{\text{AlexNet}}| \approx 6.0 \times 10^7, \quad |D_{\text{train}}| = N \approx 1.2 \times 10^6 \implies \frac{|\Theta|}{N} \approx 50 \gg 1$$
+Cota de generalización (Vapnik-Chervonenkis):
+$$\mathcal{R}(\theta) \le \mathcal{R}_{\text{emp}}(\theta) + \mathcal{O}\left( \sqrt{\frac{d_{\text{VC}}}{N}} \right)$$
+Para $N \ll |\Theta| \implies \mathcal{R}_{\text{emp}}(\theta) \to 0$ pero $\mathcal{R}(\theta) \gg 0$ (Sobreajuste). \\
+Operador estocástico de aumento $\mathcal{T} \sim \mathcal{P}_{\mathcal{T}}$:
+$$N_{\text{efectivo}} = |\mathcal{T}(D)| \to \infty$$
+$$\min_\theta \mathbb{E}_{(\mathbf{x}, y) \sim D} \, \mathbb{E}_{\mathcal{T} \sim \mathcal{P}_{\mathcal{T}}} \left[ \mathcal{L}(f(\mathcal{T}(\mathbf{x}); \theta), y) \right]$$
+Restricción de invarianza:
+$$\nabla_{\mathcal{T}} f(\mathcal{T}(\mathbf{x}); \theta) \to \mathbf{0} \implies f(\mathcal{T}(\mathbf{x})) = f(\mathbf{x})$$
+
+\end{document}
