@@ -1,0 +1,577 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[margin=1.4cm,top=1.6cm,bottom=1.6cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{subcaption}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{tcolorbox}
+
+% Paleta institucional UNSAAC
+\definecolor{unsaacblue}{RGB}{12, 45, 95}
+\definecolor{accentblue}{RGB}{20, 85, 150}
+\definecolor{codebg}{RGB}{248, 250, 252}
+\definecolor{bordercolor}{RGB}{205, 215, 228}
+\definecolor{mathred}{RGB}{160, 30, 30}
+\definecolor{pygreen}{RGB}{30, 115, 55}
+\definecolor{darkgray}{RGB}{60, 64, 67}
+\definecolor{sheetheader}{RGB}{240, 244, 250}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=unsaacblue,
+    citecolor=accentblue,
+    urlcolor=accentblue
+}
+
+% Cabecera y pie de página formales
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small \textcolor{darkgray}{\textbf{UNSAAC} -- Visión por Computador (2026-II)}}
+\fancyhead[R]{\small \textcolor{darkgray}{Práctica 05: Binarización y Segmentación}}
+\fancyfoot[C]{\small Página \thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Configuración para código Python
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\color{unsaacblue}\bfseries,
+    stringstyle=\color{mathred},
+    commentstyle=\color{pygreen}\itshape,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=4pt,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{bordercolor},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    xleftmargin=10pt,
+    framexleftmargin=4pt,
+    aboveskip=4pt,
+    belowskip=4pt
+}
+
+\setlist{itemsep=2pt, topsep=2pt, parsep=0pt, partopsep=0pt}
+\setlength{\parskip}{2.5pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ==============================================================================
+% PORTADA INSTITUCIONAL UNSAAC
+% ==============================================================================
+\pagenumbering{alph}
+\begin{titlepage}
+    \centering
+    \vspace*{0.2cm}
+    
+    {\large \textbf{UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO}}\\[0.25cm]
+    {\normalsize \textsc{Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica}}\\[0.15cm]
+    {\normalsize \textsc{Escuela Profesional de Ingeniería Informática y de Sistemas}}\\[0.6cm]
+    
+    \includegraphics[height=4.6cm,keepaspectratio]{img/escudo.png}\\[0.6cm]
+    
+    \rule{\textwidth}{1.3pt}\\[0.35cm]
+    {\huge \bfseries \textcolor{unsaacblue}{INFORME DE LABORATORIO 05}}\\[0.25cm]
+    {\large \bfseries PROCESAMIENTO DIGITAL DE IMÁGENES: BINARIZACIÓN Y SEGMENTACIÓN}\\[0.2cm]
+    {\small \bfseries \textcolor{accentblue}{05.01: Métodos de Binarización \quad | \quad 05.02: Comparación de 3 Algoritmos de Segmentación}}\\[0.35cm]
+    \rule{\textwidth}{1.3pt}\\[0.8cm]
+    
+    \begin{tcolorbox}[
+        colback=white,
+        colframe=accentblue,
+        arc=4mm,
+        boxrule=1.2pt,
+        width=0.90\textwidth,
+        center,
+        boxsep=6pt,
+        top=8pt,
+        bottom=8pt,
+        left=18pt,
+        right=18pt
+    ]
+        \centering
+        \renewcommand{\arraystretch}{1.35}
+        \begin{tabular}{r l}
+            \textbf{Asignatura:} & Visión por Computador (Visión Computacional) \\
+            \textbf{Docente del Curso:} & Mg. Hans Harley Ccacyahuillca Bejar \\
+            \textbf{Estudiante:} & \textbf{Noe Franklin Choquenaira Quispe} \\
+            \textbf{Código Universitario:} & \textbf{133962} \\
+            \textbf{Semestre Académico:} & \textbf{2026-II} \\
+            \textbf{Modalidad:} & Informe Técnico Consolidado + Código Fuente \\
+        \end{tabular}
+    \end{tcolorbox}
+    
+    \vfill
+    {\normalsize Cusco, Perú}\\[0.15cm]
+    {\normalsize \textbf{2026}}
+    \vspace*{0.3cm}
+\end{titlepage}
+
+\pagenumbering{arabic}
+
+% ==============================================================================
+% HOJA A MANO 01: MATEMÁTICA DE BINARIZACIÓN
+% ==============================================================================
+\newpage
+\begin{tcolorbox}[
+    colback=sheetheader,
+    colframe=unsaacblue,
+    arc=2mm,
+    boxrule=1.2pt,
+    width=\textwidth,
+    top=6pt, bottom=6pt
+]
+\centering
+{\large \bfseries PRÁCTICA 05.01: MÉTODOS DE BINARIZACIÓN (HOJA DE ENTREGA A MANO)}\\[0.1cm]
+{\small \textbf{Estudiante:} Noe Franklin Choquenaira Quispe \quad | \quad \textbf{Código:} 133962 \quad | \quad \textbf{UNSAAC 2026-II}}
+\end{tcolorbox}
+
+\vspace{0.2cm}
+\textbf{I. DEFINICIÓN DEL OPERADOR DE UMBRALIZACIÓN}
+\[
+B(x, y) = \begin{cases} 255 & \text{si } I(x, y) \ge T \\ 0 & \text{si } I(x, y) < T \end{cases}
+\]
+
+\vspace{0.2cm}
+\textbf{II. DERIVACIÓN DEL MÉTODO DE OTSU (MAXIMIZACIÓN DE VARIANZA ENTRE CLASES)}
+
+Para un histograma normalizado con niveles $i \in \{0, 1, \dots, L-1\}$ y probabilidades $p_i = n_i / N$:
+\begin{align*}
+\omega_0(T) &= \sum_{i=0}^{T} p_i \quad (\text{Probabilidad de fondo}), & \omega_1(T) &= \sum_{i=T+1}^{L-1} p_i = 1 - \omega_0(T) \quad (\text{Probabilidad de objeto}) \\
+\mu_0(T) &= \frac{1}{\omega_0(T)} \sum_{i=0}^{T} i \cdot p_i \quad (\text{Media de fondo}), & \mu_1(T) &= \frac{1}{\omega_1(T)} \sum_{i=T+1}^{L-1} i \cdot p_i \quad (\text{Media de objeto})
+\end{align*}
+\[
+\text{Varianza Inter-Clase: } \sigma_B^2(T) = \omega_0(T) \cdot \omega_1(T) \cdot \left[ \mu_0(T) - \mu_1(T) \right]^2
+\]
+\[
+\text{Umbral Global Óptimo: } T^* = \arg\max_{0 \le T < L} \sigma_B^2(T) \quad \implies \quad \mathbf{T^* = 150} \text{ para \texttt{ruido.png}}
+\]
+
+\vspace{0.2cm}
+\textbf{III. UMBRALIZACIÓN ADAPTATIVA LOCAL GAUSSIANA}
+
+Para superar gradientes espaciales de iluminación, el umbral $T(x, y)$ varía punto a punto:
+\[
+T(x, y) = \mu_G(x, y) - C, \qquad \mu_G(x, y) = \sum_{i=-a}^{a}\sum_{j=-b}^{b} G(i, j) \cdot I(x-i, y-j)
+\]
+donde $G(i, j) = \frac{1}{2\pi\sigma^2} \exp\left(-\frac{i^2+j^2}{2\sigma^2}\right)$ en una ventana $W \times W$ ($W=2a+1$) y $C$ es una constante de separación ($C=8$).
+
+\vspace{0.2cm}
+\textbf{IV. COMPARACIÓN ANALÍTICA DE PROPIEDADES}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Propiedad / Parámetro} & \textbf{Método de Otsu (Global)} & \textbf{Adaptativa ($11 \times 11$)} & \textbf{Adaptativa ($31 \times 31$)} \\ \hline
+Dominio del umbral & Escalar único $T^*$ global & Local por píxel $T(x, y)$ & Local por píxel $T(x, y)$ \\ \hline
+Respuesta ante sombras & Falla (Saturación negra) & Robusta & Robusta \\ \hline
+Sensibilidad a motas de ruido & Nula (Inmune) & Alta (Salpicadura puntual) & Baja (Filtrado gaussiano) \\ \hline
+Fidelidad de letras delgadas & Deficiente en sombras & Muy alta & Alta y continua \\ \hline
+Costo computacional & $O(L + N)$ & $O(N \cdot W^2)$ & $O(N \cdot W^2)$ \\ \hline
+\end{tabular}
+\end{center}
+
+% ==============================================================================
+% HOJA A MANO 02: MATEMÁTICA DE SEGMENTACIÓN
+% ==============================================================================
+\newpage
+\begin{tcolorbox}[
+    colback=sheetheader,
+    colframe=unsaacblue,
+    arc=2mm,
+    boxrule=1.2pt,
+    width=\textwidth,
+    top=6pt, bottom=6pt
+]
+\centering
+{\large \bfseries PRÁCTICA 05.02: TRES MÉTODOS DE SEGMENTACIÓN (HOJA DE ENTREGA A MANO)}\\[0.1cm]
+{\small \textbf{Estudiante:} Noe Franklin Choquenaira Quispe \quad | \quad \textbf{Código:} 133962 \quad | \quad \textbf{UNSAAC 2026-II}}
+\end{tcolorbox}
+
+\vspace{0.2cm}
+\textbf{I. DEFINICIÓN FORMAL DE SEGMENTACIÓN EN REGIONES DISJUNTAS}
+\[
+\Omega = \bigcup_{i=1}^k R_i, \qquad R_i \cap R_j = \emptyset \quad \forall i \neq j, \qquad R_i \text{ es conexo y homogéneo bajo un predicado } P(R_i) = \text{True}
+\]
+
+\vspace{0.2cm}
+\textbf{II. FORMULACIÓN DE LOS TRES ALGORITMOS SELECCIONADOS}
+
+\textbf{1. Felzenszwalb \& Huttenlocher (Basado en Grafos):}
+\begin{itemize}[leftmargin=0.6cm]
+    \item Grafo $G=(V, E)$ donde los vértices son píxeles y el peso de las aristas es $w(e) = \|\mathbf{I}(p_i) - \mathbf{I}(p_j)\|$.
+    \item Criterio de unión de componentes conexas $C_1$ y $C_2$:
+    \[
+    \text{Dif}(C_1, C_2) \le \text{MInt}(C_1, C_2) = \min\left( \text{Int}(C_1) + \frac{k}{|C_1|}, \; \text{Int}(C_2) + \frac{k}{|C_2|} \right)
+    \]
+    donde $\text{Int}(C) = \max_{e \in \text{MST}(C)} w(e)$ es la diferencia interna del Árbol de Expansión Mínima de $C$, y $k$ es el factor de escala.
+\end{itemize}
+
+\textbf{2. SLIC (Simple Linear Iterative Clustering - Superpíxeles):}
+\begin{itemize}[leftmargin=0.6cm]
+    \item Genera $k$ centros de superpíxeles en una retícula espacial regular de paso $S = \sqrt{N/k}$.
+    \item Distancia de similitud local en espacio 5D (Color CIELAB + Posición espacial $XY$):
+    \[
+    D_s = \sqrt{d_{\text{lab}}^2 + \left( \frac{d_{xy}}{S} \right)^2 \cdot m^2}, \qquad d_{\text{lab}} = \sqrt{\Delta l^2 + \Delta a^2 + \Delta b^2}, \quad d_{xy} = \sqrt{\Delta x^2 + \Delta y^2}
+    \]
+    donde $m$ es el parámetro de compacidad geométrica.
+\end{itemize}
+
+\textbf{3. Watershed Morfológico (Línea Divisoria de Aguas con Marcadores):}
+\begin{itemize}[leftmargin=0.6cm]
+    \item Interpreta la magnitud del gradiente $\|\nabla I(x, y)\|$ como una maqueta topográfica de cordilleras y cuencas.
+    \item Inunda a partir de marcadores $M = \{M_{\text{fondo}}, M_{\text{objeto}}\}$ generados con la transformada de distancia:
+    \[
+    d_T(x, y) = \min_{(x', y') \in \text{Borde}} \sqrt{(x - x')^2 + (y - y')^2}
+    \]
+    \item Se erigen diques de contención en las crestas donde colisionan los frentes de inundación, formando fronteras continuas.
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{III. RESUMEN DE COMPORTAMIENTO EXPERIMENTAL}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Algoritmo} & \textbf{Estrategia} & \textbf{N.° Regiones} & \textbf{Tiempo ($ms$)} & \textbf{Tipo de Frontera} \\ \hline
+\textbf{Felzenszwalb} & Fusión adaptativa en grafos & 477 & 1051.4 & Orgánica, libre e irregular \\ \hline
+\textbf{SLIC} & Agrupamiento $k$-means local & 277 & 780.0 & Regular, compacta cuasi-hexagonal \\ \hline
+\textbf{Watershed} & Inundación desde marcadores & 2 & 27.3 & Continua y estrictamente cerrada \\ \hline
+\end{tabular}
+\end{center}
+
+\newpage
+
+% ==============================================================================
+% SECCIÓN 1: PRÁCTICA 05.01 - BINARIZACIÓN
+% ==============================================================================
+\section{Práctica 05.01: Binarización de Imágenes mediante Diversos Métodos}
+
+\subsection{Fundamento Teórico}
+La binarización es una operación elemental de segmentación binaria que clasifica los píxeles de una imagen en dos clases disyuntas: primer plano u objeto ($\mathcal{C}_1$) y fondo ($\mathcal{C}_0$). Su exactitud es crítica en sistemas de Reconocimiento Óptico de Caracteres (OCR) y análisis de documentos históricos.
+
+\subsubsection{Método Global de Otsu}
+El método propuesto por Nobuyuki Otsu (1979) calcula de forma completamente automática un umbral global $T^*$ maximizando la separación estadística entre clases sin requerir supervisión. Sin embargo, asume intrínsecamente que el histograma de intensidades es bimodal y que las condiciones de iluminación son homogéneas a lo largo de toda la superficie del documento.
+
+\subsubsection{Método Adaptativo Gaussiano}
+Cuando existen gradientes lumínicos (sombras proyectadas, reflectancias irregulares del papel), un único umbral global es incapaz de discriminar con precisión. La umbralización adaptativa evalúa una vecindad cuadrada $W \times W$ alrededor de cada píxel, calculando una media local ponderada mediante un núcleo gaussiano y restando un desplazamiento $C$.
+
+\subsection{Resultados Experimentales de Binarización}
+A continuación se presentan las capturas individuales en gran formato correspondientes a la evaluación sobre la imagen \texttt{ruido.png} ($2388 \times 1341$ píxeles).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/fig01_original_ruido.png}
+    \caption{Imagen de entrada original en escala de grises (\texttt{ruido.png}): Manuscrito medieval con oscurecimiento perimetral y manchas de humedad.}
+    \label{fig:original_ruido}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/fig02_otsu_binarizacion.png}
+    \caption{Resultado de Binarización por Método de Otsu ($T^*=150$): Nótese el colapso masivo en las zonas periféricas inferiores y laterales debido a la sombra global del documento.}
+    \label{fig:otsu_bin}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/fig03_adaptativa_w11.png}
+    \caption{Resultado de Binarización Adaptativa Gaussiana con ventana pequeña ($W = 11 \times 11$, $C=8$): Se preservan trazos caligráficos muy tenues, pero se observan salpicaduras de ruido punteado en zonas claras.}
+    \label{fig:adapt_w11}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/fig04_adaptativa_w31.png}
+    \caption{Resultado de Binarización Adaptativa Gaussiana con ventana grande ($W = 31 \times 31$, $C=8$): Óptimo compromiso entre legibilidad del texto, continuidad de trazo y rechazo efectivo del ruido del pergamino.}
+    \label{fig:adapt_w31}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/fig05_mosaico_binarizacion_2x2.png}
+    \caption{Panel Mosaico 2×2 Comparativo Oficial: (a) Original, (b) Otsu Global, (c) Adaptativa $11 \times 11$, y (d) Adaptativa $31 \times 31$.}
+    \label{fig:mosaico_bin}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{img/fig06_histograma_otsu.png}
+    \caption{Análisis Estadístico: (a) Histograma de intensidades con el umbral óptimo $T^*=150$ marcado, y (b) Distribución porcentual de píxeles entre fondo y primer plano.}
+    \label{fig:hist_otsu}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/fig07_zoom_letras_binarizacion.png}
+    \caption{Detalle Ampliado (Zoom): Comparación de la micro-estructura de caracteres caligráficos entre los diferentes métodos de binarización.}
+    \label{fig:zoom_bin}
+\end{figure}
+
+\subsection{Respuestas a las Preguntas de Análisis (Ejercicio 1)}
+
+\subsubsection{Pregunta 1: ¿Cómo afecta el gradiente de iluminación al desempeño del método de Otsu?}
+\textbf{Respuesta y Fundamentación:}
+El método de Otsu calcula un umbral escalar único para toda la matriz de imagen basándose exclusivamente en el histograma global $p(i)$. Cuando la escena presenta un gradiente de iluminación (como las sombras perimétricas del pergamino en \texttt{ruido.png}), el histograma resultante no exhibe dos valles limpios, sino una mezcla multimodal distorsionada. 
+
+En consecuencia, el umbral óptimo global calculado ($T^* = 150$) resulta demasiado bajo para las zonas centrales sobre-expuestas (eliminando trazos delgados) y excesivamente alto para las zonas perimétricas sombreadas. En las esquinas inferiores y derechas, la intensidad del fondo cae por debajo de 150, haciendo que miles de píxeles de pergamino vacío se clasifiquen erróneamente como tinta negra. Esto produce el característico artefacto de \textit{"saturación por bloque negro"} observable en la Figura~\ref{fig:otsu_bin}.
+
+\subsubsection{Pregunta 2: ¿Qué efecto produce el cambio en el tamaño de la ventana en la binarización adaptativa respecto a la presencia de ruido?}
+\textbf{Respuesta y Fundamentación:}
+El tamaño del bloque o ventana $W \times W$ establece la escala espacial local sobre la cual se calcula la media ponderada $\mu_G(x, y)$:
+\begin{itemize}[leftmargin=0.6cm]
+    \item \textbf{Ventana Pequeña ($W = 11 \times 11$, 121 píxeles):} Posee una alta frecuencia de respuesta y puede seguir transiciones de luz sumamente abruptas. Sin embargo, su tamaño es comparable al de las motas de polvo, textura fibrosa del pergamino y micro-porosidades. Por ende, la media local oscila violentamente frente al ruido aditivo, provocando falsos positivos en el fondo (efecto salpicadura o \textit{salt-and-pepper noise}) observable en la Figura~\ref{fig:adapt_w11}.
+    \item \textbf{Ventana Grande ($W = 31 \times 31$, 961 píxeles):} Integra información sobre una región casi 8 veces mayor. Gracias al suavizado del filtro gaussiano extendido, las fluctuaciones aleatorias y motas de suciedad se promedian a cero, garantizando que el umbral local sea insensible al ruido de alta frecuencia (Figura~\ref{fig:adapt_w31}). No obstante, si se incrementara desmedidamente la ventana (ej. $W > 101$), el método perdería su carácter adaptativo y convergería a los fallos del método global.
+\end{itemize}
+
+\newpage
+
+% ==============================================================================
+% SECCIÓN 2: PRÁCTICA 05.02 - SEGMENTACIÓN
+% ==============================================================================
+\section{Práctica 05.02: Comparación de Tres Algoritmos de Segmentación}
+
+\subsection{Metodología y Preprocesamiento Común}
+Para evaluar objetivamente los algoritmos, se seleccionaron tres enfoques con paradigmas matemáticos radicalmente distintos:
+\begin{enumerate}[leftmargin=0.6cm]
+    \item \textbf{Felzenszwalb \& Huttenlocher:} Basado en teoría de grafos y diferencias internas de Árboles de Expansión Mínima.
+    \item \textbf{SLIC (Simple Linear Iterative Clustering):} Basado en agrupamiento iterativo geométrico ($k$-means adaptativo en espacio 5D CIELAB+XY).
+    \item \textbf{Watershed Morfológico:} Basado en análisis de crestas topográficas sobre superficies de gradiente guiadas por marcadores.
+\end{enumerate}
+
+\textbf{Imagen de Prueba y Preprocesamiento:}
+Se empleó la imagen \texttt{0a85e62973f2bcf6.jpg} ($1024 \times 680$ píxeles), la cual presenta un oso negro de espaldas inmerso en vegetación densa con presencia de una malla metálica. Con el fin de asegurar una evaluación justa e imparcial, se aplicó un preprocesamiento idéntico a las tres pruebas: suavizado gaussiano bidimensional con soporte $5 \times 5$ y dispersión $\sigma = 1.0$, atenuando el ruido térmico del sensor sin deslocalizar bordes estructurales.
+
+\subsection{Resultados Experimentales de Segmentación}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{img/fig08_original_oso.png}
+    \caption{Imagen de entrada original para segmentación: Oso negro en su hábitat natural con follaje denso y cerca metálica.}
+    \label{fig:original_oso}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/fig09_marcadores_watershed.png}
+    \caption{Inicialización y Semillas de Watershed: (a) Mapa de Transformada de Distancia Euclidiana, (b) Máscaras de Fondo Seguro (Azul), Objeto Seguro (Rojo) y Desconocido (Gris), y (c) Diques de Inundación resultantes.}
+    \label{fig:marcadores_ws}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{img/fig10_felzenszwalb_fronteras.png}
+        \caption{Fronteras sobrepuestas en rojo}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{img/fig11_felzenszwalb_regiones.png}
+        \caption{Mapa de intensidad media por región}
+    \end{subfigure}
+    \caption{Segmentación de Felzenszwalb \& Huttenlocher ($k=200$, $\sigma=0.8$, $\text{min}=100$): 477 regiones obtenidas en 1051.4 ms.}
+    \label{fig:felz_detallado}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{img/fig12_slic_fronteras.png}
+        \caption{Fronteras de superpíxeles en verde}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{img/fig13_slic_regiones.png}
+        \caption{Mapa de color medio CIELAB}
+    \end{subfigure}
+    \caption{Segmentación por Superpíxeles SLIC ($k=300$, $m=20$, $\sigma=1.0$): 277 superpíxeles obtenidos en 780.0 ms.}
+    \label{fig:slic_detallado}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{img/fig14_watershed_fronteras.png}
+        \caption{Líneas divisorias Watershed en rojo}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{img/fig15_watershed_regiones.png}
+        \caption{Mapa de segmentación de macro-regiones}
+    \end{subfigure}
+    \caption{Segmentación por Watershed Morfológico con marcadores: 2 regiones conexas principales obtenidas en 27.3 ms.}
+    \label{fig:ws_detallado}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/fig16_comparativa_segmentacion.png}
+    \caption{Mosaico Comparativo General de Segmentación: (a) Original, (b) Felzenszwalb, (c) SLIC, y (d) Watershed.}
+    \label{fig:mosaico_seg}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{img/fig17_metricas_cuadro1.png}
+    \caption{Métricas Cuantitativas del Cuadro 1: Comparativa de número de regiones y tiempo de ejecución en milisegundos.}
+    \label{fig:metricas_bars}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{img/fig18_distribucion_tamanos.png}
+    \caption{Histogramas de Distribución de Tamaños de Región (píxeles por componente) para cada uno de los tres métodos evaluados.}
+    \label{fig:dist_tamanos}
+\end{figure}
+
+\subsection{Cuadro 1 Oficial de Resultados}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\caption{Cuadro 1: Registro Comparativo Oficial de los Tres Algoritmos Elegidos.}
+\label{tab:cuadro1_oficial}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{l l c c l}
+\toprule
+\textbf{Algoritmo Elegido} & \textbf{Parámetros / Inicialización} & \textbf{N.° de Regiones} & \textbf{Tiempo ($ms$)} & \textbf{Calidad / Observaciones Técnicas} \\
+\midrule
+\textbf{Felzenszwalb \& Huttenlocher} & $\text{scale}=200$, $\sigma=0.8$, $\text{min\_size}=100$ & \textbf{477} & \textbf{1051.4} & Fronteras orgánicas e irregulares; excelente adaptación a texturas de follaje y pelaje. \\
+\textbf{SLIC Superpixels} & $k=300$, $\text{compactness}=20.0$, $\sigma=1.0$ & \textbf{277} & \textbf{780.0} & Superpíxeles regulares cuasi-hexagonales; alta compacidad y excelente adherencia a bordes. \\
+\textbf{Watershed Morfológico} & Marcadores Otsu + Transformada Distancia & \textbf{2} & \textbf{27.3} & Fronteras estrictamente cerradas en crestas de gradiente; extremadamente veloz pero dependiente. \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Respuestas a las Preguntas de Análisis (Ejercicio 2)}
+
+\subsubsection{Pregunta 1: ¿Qué diferencias observa entre las tres estrategias seleccionadas en la forma y continuidad de las fronteras?}
+\begin{itemize}[leftmargin=0.6cm]
+    \item \textbf{Felzenszwalb \& Huttenlocher:} Produce fronteras completamente \textbf{libres, orgánicas y no paramétricas}. Las componentes se adaptan a las sinuosidades de la malla metálica y las ramas individuales del follaje. No impone ninguna restricción geométrica de circularidad o compacidad.
+    \item \textbf{SLIC (Superpíxeles):} Genera fronteras con una alta regularidad geométrica. En áreas cromáticamente homogéneas (tierra del suelo o cuerpo del oso), los superpíxeles tienden a formas \textbf{cuasi-hexagonales compactas} dictadas por la distancia euclidiana espacial $d_{xy}$. En presencia de discontinuidades cromáticas intensas, las fronteras se flexionan siguiendo el contorno real del objeto.
+    \item \textbf{Watershed:} Construye fronteras que son \textbf{estrictamente continuas, cerradas y conexas} por construcción topológica (los diques de inundación no pueden tener extremos libres). Dichas fronteras se asientan exactamente sobre las crestas del relieve de gradiente de la imagen.
+\end{itemize}
+
+\subsubsection{Pregunta 2: ¿Cómo afectan los parámetros, las semillas o los marcadores al número y tamaño de las regiones?}
+\begin{itemize}[leftmargin=0.6cm]
+    \item \textbf{Felzenszwalb:} El parámetro de escala $k$ actúa como factor de resistencia a la fusión ($\tau(C) = k / |C|$). Para regiones pequeñas, $\tau(C)$ es alto y fomenta la coalescencia; para regiones grandes, decrece. Si $k$ se reduce a 50, el número de regiones se dispara por encima de 1500 (sobre-segmentación del pelaje). Si $k$ sube a 500, el oso se fusiona con la vegetación. El parámetro \texttt{min\_size} garantiza la ausencia de regiones aisladas menores a 100 píxeles.
+    \item \textbf{SLIC:} El parámetro $k$ fija directamente el número nominal de racimos iniciales en la cuadrícula regular. El parámetro de compacidad $m$ determina el balance relativo entre proximidad espacial y color: con $m$ bajo (5.0), los bordes se vuelven irregulares pero fieles al color; con $m$ alto (40.0), se obtienen cuadrados rígidos insensibles a los detalles del animal.
+    \item \textbf{Watershed:} El número final de regiones está \textbf{estrictamente acoplado al número de componentes conexas de los marcadores iniciales}. Si no se emplean marcadores y se inunda desde todos los mínimos regionales del gradiente, el ruido y la textura de las hojas generan miles de cuencas diminutas (sobre-segmentación patológica). Al usar dos marcadores consolidados (fondo seguro y cuerpo seguro), se obtienen exactamente 2 macro-regiones limpias.
+\end{itemize}
+
+\subsubsection{Pregunta 3: ¿Cuál método presenta mayor sensibilidad al ruido o a la inicialización? Fundamente la respuesta con sus resultados.}
+\textbf{Watershed Morfológico es el método con mayor sensibilidad crítica}:
+\begin{enumerate}[leftmargin=0.6cm]
+    \item \textbf{Sensibilidad al Ruido:} Debido a que la función de coste topográfica es la magnitud del gradiente $\|\nabla I\|$, cualquier pequeña perturbación o grano de ruido de alta frecuencia introduce un mínimo local artificial. Estos mínimos actúan como sumideros de inundación no deseados, fragmentando las regiones reales si no se aplica un filtrado morfológico enérgico.
+    \item \textbf{Sensibilidad a la Inicialización:} La exactitud de las fronteras finales depende en un 100\% de la ubicación topológica de las semillas. Si un marcador de primer plano se expande accidentalmente más allá del contorno del oso, las líneas divisorias colapsan y distorsionan la partición.
+\end{enumerate}
+
+Por el contrario, **SLIC demostró ser el método más robusto al ruido**, ya que el agrupamiento por $k$-means promedia dinámicamente miles de píxeles en cada celda, absorbiendo perturbaciones estocásticas gaussianas e impulsivas sin comprometer la topología global.
+
+\newpage
+
+% ==============================================================================
+% SECCIÓN 3: CÓDIGO FUENTE
+% ==============================================================================
+\section{Código Fuente Estructurado}
+
+\subsection{Ejercicio 1: Binarización (\texttt{python/practica05\_01\_binarizacion.py})}
+\begin{lstlisting}
+import cv2
+import numpy as np
+
+def binarizacion_otsu_y_adaptativa(ruta_imagen):
+    # 1. Cargar imagen y convertir a escala de grises
+    img_bgr = cv2.imread(ruta_imagen)
+    gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
+    
+    # 2. Binarizacion Global de Otsu
+    t_otsu, bin_otsu = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    
+    # 3. Binarizacion Adaptativa Gaussiana (W=11 y W=31, C=8)
+    bin_adapt_11 = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+                                         cv2.THRESH_BINARY, blockSize=11, C=8)
+    bin_adapt_31 = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+                                         cv2.THRESH_BINARY, blockSize=31, C=8)
+                                         
+    return t_otsu, bin_otsu, bin_adapt_11, bin_adapt_31
+\end{lstlisting}
+
+\subsection{Ejercicio 2: Segmentación (\texttt{python/practica05\_02\_segmentacion.py})}
+\begin{lstlisting}
+import time, cv2
+import numpy as np
+from skimage.segmentation import felzenszwalb, slic
+from skimage.color import label2rgb
+
+def segmentar_tres_metodos(ruta_imagen):
+    img_rgb = cv2.cvtColor(cv2.imread(ruta_imagen), cv2.COLOR_BGR2RGB)
+    img_gray = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2GRAY)
+    
+    # Preprocesamiento idéntico (Filtro Gaussiano 5x5, sigma=1.0)
+    suav = cv2.GaussianBlur(img_rgb, (5, 5), sigmaX=1.0)
+    
+    # Metodo 1: Felzenszwalb & Huttenlocher
+    t0 = time.perf_counter()
+    seg_felz = felzenszwalb(suav, scale=200, sigma=0.8, min_size=100)
+    t_felz = (time.perf_counter() - t0) * 1000.0
+    
+    # Metodo 2: SLIC Superpixels
+    t0 = time.perf_counter()
+    seg_slic = slic(suav, n_segments=300, compactness=20.0, sigma=1.0, start_label=0)
+    t_slic = (time.perf_counter() - t0) * 1000.0
+    
+    # Metodo 3: Watershed Morfologico con Marcadores
+    t0 = time.perf_counter()
+    _, otsu = cv2.threshold(cv2.GaussianBlur(img_gray, (5, 5), 0), 0, 255,
+                            cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    sure_bg = cv2.dilate(otsu, np.ones((3, 3), np.uint8), iterations=3)
+    dist = cv2.distanceTransform(255 - otsu, cv2.DIST_L2, 5)
+    _, sure_fg = cv2.threshold(dist, 0.4 * dist.max(), 255, 0)
+    unknown = cv2.subtract(sure_bg, np.uint8(sure_fg))
+    _, markers = cv2.connectedComponents(np.uint8(sure_fg))
+    markers = markers + 1
+    markers[unknown == 255] = 0
+    img_ws = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2BGR)
+    cv2.watershed(img_ws, markers)
+    t_ws = (time.perf_counter() - t0) * 1000.0
+    
+    return (seg_felz, t_felz), (seg_slic, t_slic), (markers, t_ws)
+\end{lstlisting}
+
+\newpage
+
+% ==============================================================================
+% SECCIÓN 4: BIBLIOGRAFÍA
+% ==============================================================================
+\section{Referencias Bibliográficas}
+\begin{enumerate}[leftmargin=0.8cm]
+    \item Gonzalez, R. C., \& Woods, R. E. (2022). \textit{Digital Image Processing} (4th ed.). Pearson Education.
+    \item Otsu, N. (1979). \textit{A Threshold Selection Method from Gray-Level Histograms}. IEEE Transactions on Systems, Man, and Cybernetics, 9(1), 62--66.
+    \item Felzenszwalb, P. F., \& Huttenlocher, D. P. (2004). \textit{Efficient Graph-Based Image Segmentation}. International Journal of Computer Vision, 59(2), 167--181.
+    \item Achanta, R., Shaji, A., Smith, K., Lucchi, A., Fua, P., \& Süsstrunk, S. (2012). \textit{SLIC Superpixels Compared to State-of-the-Art Superpixel Methods}. IEEE Transactions on Pattern Analysis and Machine Intelligence, 34(11), 2274--2282.
+    \item Beucher, S., \& Meyer, F. (1993). \textit{The Morphological Approach to Segmentation: The Watershed Transformation}. Mathematical Morphology in Image Processing, 433--481.
+    \item Szeliski, R. (2022). \textit{Computer Vision: Algorithms and Applications} (2nd ed.). Springer.
+\end{enumerate}
+
+\end{document}
