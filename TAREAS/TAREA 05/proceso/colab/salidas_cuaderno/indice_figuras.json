@@ -1,0 +1,54 @@
+[
+  {
+    "stem": "01_muestras_dataset",
+    "section": 3
+  },
+  {
+    "stem": "02_distribucion",
+    "section": 3
+  },
+  {
+    "stem": "03_preprocesamiento",
+    "section": 3
+  },
+  {
+    "stem": "04_arquitectura",
+    "section": 4
+  },
+  {
+    "stem": "accuracy_validacion",
+    "section": 6
+  },
+  {
+    "stem": "perdidas",
+    "section": 6
+  },
+  {
+    "stem": "confusion_train",
+    "section": 7
+  },
+  {
+    "stem": "confusion_val",
+    "section": 7
+  },
+  {
+    "stem": "confusion_test",
+    "section": 7
+  },
+  {
+    "stem": "08_metricas_por_clase",
+    "section": 7
+  },
+  {
+    "stem": "09_predicciones_correctas",
+    "section": 7
+  },
+  {
+    "stem": "10_errores",
+    "section": 7
+  },
+  {
+    "stem": "11_calibracion",
+    "section": 7
+  }
+]
