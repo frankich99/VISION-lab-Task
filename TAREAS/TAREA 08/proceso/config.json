@@ -1,0 +1,193 @@
+{
+  "project": "TAREA 08 — Reconocimiento Facial (1:1 y 1:N) con AdaFace y Análisis Biométrico",
+  "student": {
+    "name": "Noe Franklin Choquenaira Quispe",
+    "code": "133962",
+    "university": "Universidad Nacional de San Antonio Abad del Cusco (UNSAAC)",
+    "school": "Escuela Profesional de Ingeniería Informática y de Sistemas",
+    "course": "Visión por Computador",
+    "semester": "2026-II",
+    "instructor": "Mg. Hans Harley Ccacyahuillca Bejar"
+  },
+  "seed": 42,
+  "single_image_per_figure": true,
+  "figure_policy": {
+    "single_image_per_figure": true,
+    "max_images_per_notebook_cell": 1,
+    "max_includegraphics_per_latex_figure": 1,
+    "forbid_subfigure_and_subcaption": true,
+    "forbid_markdown_base64_images": true,
+    "formats": [
+      "png",
+      "pdf"
+    ],
+    "total_canonical_figures": 17
+  },
+  "model": {
+    "name": "AdaFace",
+    "architecture": "ir_101",
+    "pretrained_dataset": "webface12m",
+    "hf_repo": "VishalMishraTss/AdaFace",
+    "checkpoint": "adaface_ir101_webface12m.ckpt",
+    "input_size": [
+      112,
+      112
+    ],
+    "color_order": "BGR",
+    "normalization_range": [
+      -1.0,
+      1.0
+    ],
+    "embedding_dim": 512,
+    "l2_normalized": true,
+    "use_flip": true,
+    "batch_size": 64
+  },
+  "detector": {
+    "name": "MTCNN",
+    "package": "facenet-pytorch==2.6.0",
+    "keep_all": true,
+    "min_det_prob": 0.9,
+    "min_box_size": 32
+  },
+  "verification": {
+    "similarity_metric": "cosine_dot_product",
+    "base_threshold": 0.45,
+    "decision_rule": "score > 0.45",
+    "biometric_library": "pyeer"
+  },
+  "datasets": {
+    "basic_example": {
+      "directory": "proceso/datos/basico",
+      "total_images": 3,
+      "images": [
+        {
+          "id": "A1",
+          "filename": "merylstreep1.png",
+          "identity": "Meryl Streep",
+          "resolution": [
+            458,
+            586
+          ]
+        },
+        {
+          "id": "A2",
+          "filename": "merylstreep2.png",
+          "identity": "Meryl Streep",
+          "resolution": [
+            514,
+            724
+          ]
+        },
+        {
+          "id": "B1",
+          "filename": "arturovidal.png",
+          "identity": "Arturo Vidal",
+          "resolution": [
+            468,
+            706
+          ]
+        }
+      ]
+    },
+    "ORL": {
+      "zip_source": "MATERIAL-DE-DESARROLLO/ORL.zip",
+      "directory": "proceso/datos/ORL",
+      "pattern": "face*.png",
+      "total_images": 400,
+      "num_subjects": 40,
+      "images_per_subject": 10,
+      "resolutions": {
+        "80x80": 400
+      },
+      "color_mode": "L",
+      "genuine_pairs_with_diagonal": 4000,
+      "genuine_pairs_off_diagonal": 3600,
+      "impostor_pairs": 156000
+    },
+    "faces_ARLQ": {
+      "zip_source": "MATERIAL-DE-DESARROLLO/faces_ARLQ.zip",
+      "directory": "proceso/datos/faces_ARLQ",
+      "pattern": "face*.png",
+      "total_images": 3600,
+      "num_subjects": 100,
+      "images_per_subject": 36,
+      "resolutions": {
+        "120x165": 3100,
+        "48x66": 100,
+        "24x33": 100,
+        "15x22": 100,
+        "8x11": 100,
+        "5x7": 100
+      },
+      "color_mode": "L",
+      "conditions": {
+        "gallery_neutral": "01",
+        "ar_originals": "02-26",
+        "low_resolution_L1_L5": "27-31",
+        "blurred_B1_B5": "32-36"
+      },
+      "genuine_pairs_with_diagonal": 129600,
+      "genuine_pairs_off_diagonal": 126000,
+      "impostor_pairs": 12830400,
+      "reference": "Heinsohn, D., Villalobos, E., Prieto, L., & Mery, D. (2019). Face recognition in low-quality images using adaptive sparse representations. Image and Vision Computing, 85, 46-58."
+    }
+  },
+  "canonical_figures": [
+    "01_input_a1_meryl1",
+    "02_crop_a1_meryl1",
+    "03_input_a2_meryl2",
+    "04_crop_a2_meryl2",
+    "05_input_b1_arturo",
+    "06_crop_b1_arturo",
+    "07_orl_matriz_similitud",
+    "08_orl_curva_roc",
+    "09_orl_distribuciones",
+    "10_orl_fmr_fnmr",
+    "11_orl_curva_det",
+    "12_arlq_matriz_similitud",
+    "13_arlq_curva_roc",
+    "14_arlq_distribuciones",
+    "15_arlq_fmr_fnmr",
+    "16_arlq_curva_det",
+    "17_arlq_degradacion_condiciones"
+  ],
+  "material_original": {
+    "13_AnalisisFacial.pptx.pdf": {
+      "bytes": 10162152,
+      "sha256": "b50a2069fc9acba4a06337fce609409544e70815ccdcd8a120c4de0489c09220"
+    },
+    "FaceRecognition_AdaFace.ipynb": {
+      "bytes": 5162904,
+      "sha256": "be31784cd6545beb0e1d29e962dd467b92777613f424263caea474da7b1361f4"
+    },
+    "faces_ARLQ.zip": {
+      "bytes": 32683276,
+      "sha256": "e01a4d7c1c2a1864ad7914819d2ea4f7524a88bdeea3d1a352e234491ea43efc"
+    },
+    "ORL.zip": {
+      "bytes": 1804508,
+      "sha256": "202229d8f47343069b18472f7b2817695dbc84ea76cacea2bd8a6e3d0757a3b4"
+    },
+    "arturovidal.png": {
+      "bytes": 351563,
+      "sha256": "80fca7f55aa28a0b1fb2c21242525c20d36f78605ce9b1f43e139939b7abb825"
+    },
+    "merylstreep1.png": {
+      "bytes": 398008,
+      "sha256": "a31c7b5e16f3b7e078f1ad82f8d0ff4b20049bf65b9ba1b3eb35ce84d7f923c7"
+    },
+    "merylstreep2.png": {
+      "bytes": 530598,
+      "sha256": "5b095d86e08ef8350529dc6260b667ccda0e1e9d03369452e1cb4bc97cafbadc"
+    }
+  },
+  "deliverables": {
+    "notebook": "COLAB/FaceRecognition_AdaFace_completo.ipynb",
+    "report_pdf": "LATEX/main.pdf",
+    "report_tex": "LATEX/main.tex",
+    "overleaf_zip": "proceso/entrega_latex_overleaf.zip",
+    "images_dir": "IMG",
+    "python_dir": "PYTHON"
+  }
+}
