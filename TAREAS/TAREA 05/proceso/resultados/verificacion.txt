@@ -1,0 +1,17 @@
+test_architecture_and_invalid_input (__main__.TestBikes3.test_architecture_and_invalid_input) ... ok
+test_checkpoint_is_saved_even_with_zero_accuracy (__main__.TestBikes3.test_checkpoint_is_saved_even_with_zero_accuracy) ... ok
+test_checkpoint_reproduces_predictions (__main__.TestBikes3.test_checkpoint_reproduces_predictions) ... ok
+test_figures_and_pdf (__main__.TestBikes3.test_figures_and_pdf) ... ok
+test_inventory_counts_and_decoding (__main__.TestBikes3.test_inventory_counts_and_decoding) ... ok
+test_letterbox_preserves_tall_shape (__main__.TestBikes3.test_letterbox_preserves_tall_shape) ... ok
+test_metrics_weight_samples_not_batches (__main__.TestBikes3.test_metrics_weight_samples_not_batches) ... ok
+test_notebook_executed_and_agrees (__main__.TestBikes3.test_notebook_executed_and_agrees) ... ok
+test_notebook_sections_immediate_outputs_and_identity (__main__.TestBikes3.test_notebook_sections_immediate_outputs_and_identity) ... ok
+test_original_utilities_unchanged (__main__.TestBikes3.test_original_utilities_unchanged) ... ok
+test_selection_and_metrics_consistency (__main__.TestBikes3.test_selection_and_metrics_consistency) ... ok
+test_summary_cases_match_saved_predictions (__main__.TestBikes3.test_summary_cases_match_saved_predictions) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 1.939s
+
+OK

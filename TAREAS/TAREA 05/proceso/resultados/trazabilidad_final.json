@@ -1,0 +1,27 @@
+{
+  "material_original_sha256": {
+    "09_CNN.pptx.pdf": "fffa8000860b509c6b6f6655b14d430e5e46d3632ff8e6fc74abd4944d474bf6",
+    "bikes3.zip": "25d9df0acbd9d81005581f09b91caba1a621db79e9ce2133844d8cdd70c28061",
+    "CNN_Bikes3_empty.ipynb": "282fe4bcba62a3c3d790dc9a3784f022ff61bd064c129085e212522648742aae",
+    "cnn_utils.py": "d275f1baa0af6eedbe0d53933ff2e7edf8764471559016ab6f9f1955cd4b4e62"
+  },
+  "fuentes_entregadas_sha256": {
+    "auditar_cuaderno.py": "7ac32021e3faba61cf8ce43e5f26a93df75c0591a0e279047537763581ad9094",
+    "cnn_utils.py": "831a71cd7dcb837f43ff9d0f220574a3eabe43d7082d5a48262bb0d733c9f320",
+    "cnn_utils_original.py": "d275f1baa0af6eedbe0d53933ff2e7edf8764471559016ab6f9f1955cd4b4e62",
+    "ejecutar_cuaderno.py": "e0a7a5315675cf0bb4964a4f143a1492d9410a347041ce8d75a99727872f10a1",
+    "entrenar.py": "f43cd05fbaca55b1924f25f852a7fd9e7541a9069db96960a919fcc1a238fc0c",
+    "generar_cuaderno.py": "ff86405f7e75a13b32b1c5485ad9088e56e7bee111d14164dfae78fcfbd38257",
+    "generar_figuras.py": "2a58f26fff981cf38f80c15466175f1f8f8080d81a73126d61f24dfbd375f5a4",
+    "generar_figuras_resumen.py": "6d54906eda2e73cec22d3684c85fbfa1615ca98b95995fc2c9e1b7d4bd6d657a",
+    "generar_informe.py": "6fab6485cfdd713aa6afd8514e50500942d88ccdadcd72bdcc74e103e53cb19c",
+    "predecir.py": "02a4246bf9b8ce75fec70ee0000bec0318c7b7f58561fd226f06f4b9e8c43ee4",
+    "preparar_datos.py": "95e5727d417d9068f615b279ebc9cf2f771cb0eff00f3dd54194dd6cc5db18af",
+    "publicar.py": "12f8ac43132e9fabf5064a96d213d5e8651642a0929861b18b054cfc64cfc8bf",
+    "reproducir.py": "523e4dc3e331a656a917f712dd7b6c46ba8a948b5493e053345c289f513b19bf",
+    "revisar_pdf.py": "55abefcff3324a7a1ad4b21340442ca5d5ebbb47730ab7f5fcad91bc5ad97191",
+    "verificar.py": "f905e088dc7e005d3e94d86f278e2e2167a2a5518c8b1372b43619fe8489318c",
+    "verificar_entrega.py": "265e11f6f80405ce2492a590ed0a28fc7c7bfa34cb57ecc0991f1af3df6f4244"
+  },
+  "nota": "experimento.json conserva los hashes observados al entrenar. Después se mejoraron etiquetas de figuras, maquetación, descubrimiento de rutas, pruebas y empaquetado. Arquitectura, entrenamiento, preprocesamiento y selección permanecen iguales; cuaderno y script coinciden en las tres matrices."
+}

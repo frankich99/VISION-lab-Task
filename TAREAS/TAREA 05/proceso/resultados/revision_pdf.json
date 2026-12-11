@@ -1,0 +1,62 @@
+{
+  "n_pages": 14,
+  "blocks_outside_page": [],
+  "pages": [
+    {
+      "page": 1,
+      "text_characters": 536
+    },
+    {
+      "page": 2,
+      "text_characters": 1658
+    },
+    {
+      "page": 3,
+      "text_characters": 1026
+    },
+    {
+      "page": 4,
+      "text_characters": 1773
+    },
+    {
+      "page": 5,
+      "text_characters": 1866
+    },
+    {
+      "page": 6,
+      "text_characters": 1166
+    },
+    {
+      "page": 7,
+      "text_characters": 1445
+    },
+    {
+      "page": 8,
+      "text_characters": 876
+    },
+    {
+      "page": 9,
+      "text_characters": 831
+    },
+    {
+      "page": 10,
+      "text_characters": 916
+    },
+    {
+      "page": 11,
+      "text_characters": 1234
+    },
+    {
+      "page": 12,
+      "text_characters": 1277
+    },
+    {
+      "page": 13,
+      "text_characters": 1473
+    },
+    {
+      "page": 14,
+      "text_characters": 2588
+    }
+  ]
+}

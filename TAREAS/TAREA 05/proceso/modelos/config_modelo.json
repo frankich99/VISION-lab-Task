@@ -1,0 +1,14 @@
+{
+  "classes": [
+    "bikes",
+    "noperson",
+    "person"
+  ],
+  "class_to_idx": {
+    "bikes": 0,
+    "noperson": 1,
+    "person": 2
+  },
+  "image_size": 64,
+  "preprocessing": "RGB + letterbox gray128 + ToTensor"
+}

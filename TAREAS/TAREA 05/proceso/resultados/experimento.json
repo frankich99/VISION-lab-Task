@@ -1,0 +1,43 @@
+{
+  "utc": "2026-11-07T22:01:51.608619+00:00",
+  "config": {
+    "seed": 42,
+    "image_size": 64,
+    "batch_size": 32,
+    "epochs": 50,
+    "patience": 12,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0,
+    "num_workers": 0,
+    "cpu_threads": 4,
+    "device": "cpu",
+    "augmentation": false,
+    "selection": "maximum validation accuracy; minimum validation loss breaks ties"
+  },
+  "config_sha256": "8af5037d321303f0d992060b161ee58aa1bcb1f26f72f6b8beca189edb037f5a",
+  "source_sha256": {
+    "cnn_utils.py": "bc1b577b2c1f59a53e935eeb40b0402ff02fde52cd32f38bde02b967a07b5612",
+    "cnn_utils_original.py": "d275f1baa0af6eedbe0d53933ff2e7edf8764471559016ab6f9f1955cd4b4e62",
+    "entrenar.py": "f43cd05fbaca55b1924f25f852a7fd9e7541a9069db96960a919fcc1a238fc0c",
+    "generar_figuras.py": "0f093f1ad074c65295af5b660e7dc64074812410d5fa1be04f09ff40109bfeba",
+    "predecir.py": "0db54035346fc5d0bf06f36ba60eafb1c8c7baf3747969d12215b2366950f421",
+    "preparar_datos.py": "255f470de2a4feb0c91992c535dea387604cb9e4cce38dae764a8f62380eaa3a"
+  },
+  "git_commit": null,
+  "git_note": "La carpeta de trabajo no es un repositorio git.",
+  "python": "3.12.8",
+  "torch": "2.15.0+cpu",
+  "torchvision": "0.29.2+cpu",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "device": "cpu",
+  "cpu_threads": 4,
+  "parameters": 1054179,
+  "best_epoch": 13,
+  "epochs_completed": 25,
+  "best_val_accuracy": 0.8833333333333333,
+  "best_val_loss": 0.3922432899475098,
+  "training_wall_seconds_including_snapshots": 76.58877630002098,
+  "training_loop_seconds": 42.52153969992651,
+  "checkpoint_sha256": "36c0401b5f3e7b121913a28ba84625ea3845638cf87479f8451d571ed949fcad",
+  "test_used_for_selection": false
+}

@@ -1,0 +1,21 @@
+{
+  "published_files_verified": 71,
+  "notebook_code_cells_executed": 24,
+  "overleaf_clean_compile": true,
+  "pdf_pages": 14,
+  "report_figures": 13,
+  "notebook_figure_outputs": 13,
+  "notebook_sections": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "outputs_immediately_below_code": true,
+  "final_gallery": false,
+  "bibliography": false,
+  "maximum_pages": 15,
+  "overleaf_zip_sha256": "21a64afa0f70cd2d4c3008f0713ef8c27fc41c1fcf859a450f47d62d76f6ce18"
+}

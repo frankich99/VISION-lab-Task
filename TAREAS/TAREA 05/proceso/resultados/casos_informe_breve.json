@@ -1,0 +1,50 @@
+[
+  {
+    "case": "A",
+    "index": 0,
+    "path": "person_03_0171.png",
+    "true": 0,
+    "prediction": 0,
+    "confidence": 0.98798006772995
+  },
+  {
+    "case": "B",
+    "index": 84,
+    "path": "person_02_0171.png",
+    "true": 1,
+    "prediction": 1,
+    "confidence": 0.9513509273529053
+  },
+  {
+    "case": "C",
+    "index": 168,
+    "path": "person_01_0171.png",
+    "true": 2,
+    "prediction": 2,
+    "confidence": 0.6525000929832458
+  },
+  {
+    "case": "D",
+    "index": 42,
+    "path": "person_03_0213.png",
+    "true": 0,
+    "prediction": 2,
+    "confidence": 0.8890307545661926
+  },
+  {
+    "case": "E",
+    "index": 135,
+    "path": "person_02_0222.png",
+    "true": 1,
+    "prediction": 0,
+    "confidence": 0.9644076824188232
+  },
+  {
+    "case": "F",
+    "index": 220,
+    "path": "person_01_0223.png",
+    "true": 2,
+    "prediction": 0,
+    "confidence": 0.8526751399040222
+  }
+]

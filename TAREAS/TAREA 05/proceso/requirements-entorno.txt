@@ -1,0 +1,13 @@
+# Versiones observadas en la máquina del experimento.
+torch==2.15.0
+torchvision==0.29.2
+numpy==2.5.3
+matplotlib==3.11.1
+scikit-learn==1.9.1
+seaborn==0.13.2
+Pillow==12.3.0
+nbformat==5.11.1
+nbclient==0.11.0
+ipykernel==7.3.0
+pypdf==6.18.1
+PyMuPDF==1.28.2
