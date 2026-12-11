@@ -1,0 +1,668 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyMysrqpHiRSCyb/RHMCCB4c"
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "source": [
+        "# Guía Práctica de Morfología Matemática"
+      ],
+      "metadata": {
+        "id": "YZGMbYYQ1Nru"
+      }
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "## Introducción\n",
+        "Esta guía te permitirá aplicar los conceptos teóricos de morfología matemática usando Python en Google Colab. Trabajaremos con imágenes binarias y elementos estructuradores para entender dilatación, erosión, apertura, cierre y esqueleto.\n",
+        "\n",
+        "**Librerías necesarias:**"
+      ],
+      "metadata": {
+        "id": "WGgJs_t71O9V"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import numpy as np\n",
+        "import cv2\n",
+        "import matplotlib.pyplot as plt\n",
+        "from google.colab import files\n",
+        "from google.colab.patches import cv2_imshow"
+      ],
+      "metadata": {
+        "id": "HkMJ7Gvv1VxF"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "## Ejercicio 1: Teoría de Conjuntos y Operaciones Básicas\n",
+        "**Objetivo:** Representar imágenes como conjuntos de píxeles y aplicar operaciones de unión, intersección y complemento."
+      ],
+      "metadata": {
+        "id": "XoeCHMST1YfF"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Crear dos imágenes binarias de ejemplo (matrices 6x6)\n",
+        "A = np.array([\n",
+        "    [0,0,0,0,1,1],\n",
+        "    [1,1,0,0,1,1],\n",
+        "    [1,1,1,1,1,1],\n",
+        "    [1,1,1,1,0,1],\n",
+        "    [1,0,1,0,1,1],\n",
+        "    [1,1,0,1,1,1]\n",
+        "], dtype=np.uint8)\n",
+        "\n",
+        "B = np.array([\n",
+        "    [1,1,1,1,1,1],\n",
+        "    [0,0,0,0,1,1],\n",
+        "    [1,1,0,0,1,1],\n",
+        "    [1,1,1,1,1,1],\n",
+        "    [1,1,1,1,0,1],\n",
+        "    [1,0,1,0,1,1]\n",
+        "], dtype=np.uint8)\n",
+        "\n",
+        "# Complemento (A')\n",
+        "A_comp = 1 - A\n",
+        "\n",
+        "# Unión (A ∪ B) - OR\n",
+        "A_union = cv2.bitwise_or(A, B)\n",
+        "\n",
+        "# Intersección (A ∩ B) - AND\n",
+        "A_inter = cv2.bitwise_and(A, B)\n",
+        "\n",
+        "# Visualizar\n",
+        "fig, axes = plt.subplots(2, 3, figsize=(12, 8))\n",
+        "axes[0,0].imshow(A, cmap='gray'); axes[0,0].set_title('A')\n",
+        "axes[0,1].imshow(A_comp, cmap='gray'); axes[0,1].set_title(\"A' (Complemento)\")\n",
+        "axes[0,2].imshow(B, cmap='gray'); axes[0,2].set_title('B')\n",
+        "axes[1,0].imshow(A_union, cmap='gray'); axes[1,0].set_title('A ∪ B')\n",
+        "axes[1,1].imshow(A_inter, cmap='gray'); axes[1,1].set_title('A ∩ B')\n",
+        "for ax in axes.flat: ax.axis('off')\n",
+        "plt.tight_layout()\n",
+        "plt.show()"
+      ],
+      "metadata": {
+        "id": "LtswwJz-1a_F"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "### Ejercicio propuesto 1.1: Implementa la traslación de A por el vector t=(1,0) y la reflexión de A (rotación 180°)."
+      ],
+      "metadata": {
+        "id": "4kMOys411e0F"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Traslación: A_t = {c | c = a + t}\n",
+        "def trasladar(imagen, tx, ty):\n",
+        "    filas, cols = imagen.shape\n",
+        "    resultado = np.zeros_like(imagen)\n",
+        "    for i in range(filas):\n",
+        "        for j in range(cols):\n",
+        "            ni, nj = i + ty, j + tx\n",
+        "            if 0 <= ni < filas and 0 <= nj < cols:\n",
+        "                resultado[ni, nj] = imagen[i, j]\n",
+        "    return resultado\n",
+        "\n",
+        "# Reflexión: rotación 180° respecto al origen\n",
+        "def reflexion(imagen):\n",
+        "    return np.rot90(imagen, 2)\n",
+        "\n",
+        "A_trasladada = trasladar(A, 1, 0)\n",
+        "A_reflejada = reflexion(A)\n",
+        "\n",
+        "fig, axes = plt.subplots(1, 3, figsize=(12, 4))\n",
+        "axes[0].imshow(A, cmap='gray'); axes[0].set_title('A original')\n",
+        "axes[1].imshow(A_trasladada, cmap='gray'); axes[1].set_title('A trasladada (1,0)')\n",
+        "axes[2].imshow(A_reflejada, cmap='gray'); axes[2].set_title('A reflejada')\n",
+        "for ax in axes: ax.axis('off')\n",
+        "plt.show()"
+      ],
+      "metadata": {
+        "id": "UBK9ubNQ1gnd"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "## Ejercicio 2: Dilatación\n",
+        "**Objetivo:** Aplicar dilatación con diferentes elementos estructuradores."
+      ],
+      "metadata": {
+        "id": "r0nL5r9V1h7N"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Cargar imagen de ejemplo\n",
+        "import os\n",
+        "import urllib.request\n",
+        "\n",
+        "# Cargar/descargar imagen de ejemplo (compatible con Windows y Colab)\n",
+        "if not os.path.exists('lena.jpg'):\n",
+        "    url = 'https://raw.githubusercontent.com/opencv/opencv/master/samples/data/lena.jpg'\n",
+        "    urllib.request.urlretrieve(url, 'lena.jpg')\n",
+        "\n",
+        "img = cv2.imread('lena.jpg', cv2.IMREAD_GRAYSCALE)\n",
+        "_, img_bin = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)\n",
+        "\n",
+        "# Elementos estructuradores típicos\n",
+        "kernel_cuadrado = cv2.getStructuringElement(cv2.MORPH_RECT, (5,5))\n",
+        "kernel_cruz = cv2.getStructuringElement(cv2.MORPH_CROSS, (5,5))\n",
+        "kernel_elipse = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5,5))\n",
+        "\n",
+        "# Dilatación\n",
+        "dilat_cuad = cv2.dilate(img_bin, kernel_cuadrado, iterations=1)\n",
+        "dilat_cruz = cv2.dilate(img_bin, kernel_cruz, iterations=1)\n",
+        "dilat_elip = cv2.dilate(img_bin, kernel_elipse, iterations=1)\n",
+        "\n",
+        "fig, axes = plt.subplots(1, 4, figsize=(20, 5))\n",
+        "axes[0].imshow(img_bin, cmap='gray'); axes[0].set_title('Original')\n",
+        "axes[1].imshow(dilat_cuad, cmap='gray'); axes[1].set_title('Dilatación cuadrado 5x5')\n",
+        "axes[2].imshow(dilat_cruz, cmap='gray'); axes[2].set_title('Dilatación cruz 5x5')\n",
+        "axes[3].imshow(dilat_elip, cmap='gray'); axes[3].set_title('Dilatación elipse 5x5')\n",
+        "for ax in axes: ax.axis('off')\n",
+        "plt.show()"
+      ],
+      "metadata": {
+        "id": "4MxPLv7F1mVG"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "### Ejercicio propuesto 2.1: Implementa la dilatación manualmente usando la definición de conjuntos:"
+      ],
+      "metadata": {
+        "id": "c_ypjLzD1qke"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def dilatacion_manual(imagen, elemento):\n",
+        "    filas, cols = imagen.shape\n",
+        "    ef, ec = elemento.shape\n",
+        "    cf, cc = ef // 2, ec // 2\n",
+        "    resultado = np.zeros_like(imagen)\n",
+        "\n",
+        "    for i in range(filas):\n",
+        "        for j in range(cols):\n",
+        "            if imagen[i, j] == 255:\n",
+        "                for m in range(ef):\n",
+        "                    for n in range(ec):\n",
+        "                        if elemento[m, n] == 255:\n",
+        "                            ni, nj = i + m - cf, j + n - cc\n",
+        "                            if 0 <= ni < filas and 0 <= nj < cols:\n",
+        "                                resultado[ni, nj] = 255\n",
+        "    return resultado\n",
+        "\n",
+        "# Probar con una imagen pequeña\n",
+        "test_img = np.zeros((10, 10), dtype=np.uint8)\n",
+        "test_img[5, 5] = 255\n",
+        "elem = np.array([[0,255,0],[255,255,255],[0,255,0]], dtype=np.uint8)\n",
+        "\n",
+        "resultado_manual = dilatacion_manual(test_img, elem)\n",
+        "resultado_cv2 = cv2.dilate(test_img, elem)\n",
+        "\n",
+        "print(\"¿Coinciden?\", np.array_equal(resultado_manual, resultado_cv2))"
+      ],
+      "metadata": {
+        "id": "MK1aAH_O1yio"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "## Ejercicio 3: Erosión\n",
+        "**Objetivo:** Aplicar erosión y comparar con dilatación."
+      ],
+      "metadata": {
+        "id": "XqwUfM-X11Jn"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Erosión con diferentes elementos\n",
+        "erosion_cuad = cv2.erode(img_bin, kernel_cuadrado, iterations=1)\n",
+        "erosion_cruz = cv2.erode(img_bin, kernel_cruz, iterations=1)\n",
+        "erosion_elip = cv2.erode(img_bin, kernel_elipse, iterations=1)\n",
+        "\n",
+        "fig, axes = plt.subplots(1, 4, figsize=(20, 5))\n",
+        "axes[0].imshow(img_bin, cmap='gray'); axes[0].set_title('Original')\n",
+        "axes[1].imshow(erosion_cuad, cmap='gray'); axes[1].set_title('Erosión cuadrado')\n",
+        "axes[2].imshow(erosion_cruz, cmap='gray'); axes[2].set_title('Erosión cruz')\n",
+        "axes[3].imshow(erosion_elip, cmap='gray'); axes[3].set_title('Erosión elipse')\n",
+        "for ax in axes: ax.axis('off')\n",
+        "plt.show()"
+      ],
+      "metadata": {
+        "id": "87z_bm1a12Bv"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "### Ejercicio propuesto 3.1: Implementa la erosión manualmente:"
+      ],
+      "metadata": {
+        "id": "V5ehPIgw16Fv"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def erosion_manual(imagen, elemento):\n",
+        "    filas, cols = imagen.shape\n",
+        "    ef, ec = elemento.shape\n",
+        "    cf, cc = ef // 2, ec // 2\n",
+        "    resultado = np.zeros_like(imagen)\n",
+        "\n",
+        "    for i in range(filas):\n",
+        "        for j in range(cols):\n",
+        "            coincide = True\n",
+        "            for m in range(ef):\n",
+        "                for n in range(ec):\n",
+        "                    if elemento[m, n] == 255:\n",
+        "                        ni, nj = i + m - cf, j + n - cc\n",
+        "                        if not (0 <= ni < filas and 0 <= nj < cols) or imagen[ni, nj] != 255:\n",
+        "                            coincide = False\n",
+        "                            break\n",
+        "                if not coincide:\n",
+        "                    break\n",
+        "            if coincide:\n",
+        "                resultado[i, j] = 255\n",
+        "    return resultado\n",
+        "\n",
+        "resultado_erosion = erosion_manual(test_img, elem)\n",
+        "print(\"Erosión manual vs OpenCV:\", np.array_equal(resultado_erosion, cv2.erode(test_img, elem)))"
+      ],
+      "metadata": {
+        "id": "aQ57IGHw161_"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "## Ejercicio 4: Dualidad Dilatación-Erosión\n",
+        "**Objetivo:** Verificar las propiedades de dualidad."
+      ],
+      "metadata": {
+        "id": "nzCETkr91-Nq"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Dualidad: (A ⊕ B)' = A' ⊖ B\n",
+        "A = img_bin\n",
+        "B = kernel_cuadrado\n",
+        "\n",
+        "# Lado izquierdo: complemento de la dilatación\n",
+        "dilat = cv2.dilate(A, B)\n",
+        "comp_dilat = cv2.bitwise_not(dilat)\n",
+        "\n",
+        "# Lado derecho: erosión del complemento\n",
+        "comp_A = cv2.bitwise_not(A)\n",
+        "eros_comp = cv2.erode(comp_A, B)\n",
+        "\n",
+        "# Comparar\n",
+        "diferencia = cv2.absdiff(comp_dilat, eros_comp)\n",
+        "print(f\"Píxeles diferentes: {np.count_nonzero(diferencia)}\")\n",
+        "\n",
+        "fig, axes = plt.subplots(1, 3, figsize=(15, 5))\n",
+        "axes[0].imshow(comp_dilat, cmap='gray'); axes[0].set_title(\"(A ⊕ B)'\")\n",
+        "axes[1].imshow(eros_comp, cmap='gray'); axes[1].set_title(\"A' ⊖ B\")\n",
+        "axes[2].imshow(diferencia, cmap='gray'); axes[2].set_title('Diferencia')\n",
+        "for ax in axes: ax.axis('off')\n",
+        "plt.show()"
+      ],
+      "metadata": {
+        "id": "SXJdlwcm2BKQ"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "### Ejercicio propuesto 4.1: Verifica la otra dualidad:$(A\\ominus B)' = A' \\oplus B$"
+      ],
+      "metadata": {
+        "id": "8plAMx6j2JWI"
+      }
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "## Ejercicio 5: Apertura y Cierre\n",
+        "**Objetivo:** Aplicar apertura y cierre para filtrado morfológico."
+      ],
+      "metadata": {
+        "id": "UBMLunzR2RhK"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Apertura: erosión seguida de dilatación\n",
+        "apertura = cv2.morphologyEx(img_bin, cv2.MORPH_OPEN, kernel_elipse)\n",
+        "\n",
+        "# Cierre: dilatación seguida de erosión\n",
+        "cierre = cv2.morphologyEx(img_bin, cv2.MORPH_CLOSE, kernel_elipse)\n",
+        "\n",
+        "fig, axes = plt.subplots(1, 3, figsize=(15, 5))\n",
+        "axes[0].imshow(img_bin, cmap='gray'); axes[0].set_title('Original')\n",
+        "axes[1].imshow(apertura, cmap='gray'); axes[1].set_title('Apertura (elimina detalles pequeños)')\n",
+        "axes[2].imshow(cierre, cmap='gray'); axes[2].set_title('Cierre (rellena agujeros)')\n",
+        "for ax in axes: ax.axis('off')\n",
+        "plt.show()"
+      ],
+      "metadata": {
+        "id": "gWkn6nrG2Ucg"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "### Ejercicio propuesto 5.1: Extracción de código de barras usando apertura con elemento estructurador lineal vertical."
+      ],
+      "metadata": {
+        "id": "VspStbAF2Xzx"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Crear imagen sintética de código de barras\n",
+        "barcode = np.zeros((100, 200), dtype=np.uint8)\n",
+        "for i in range(10, 190, 8):\n",
+        "    cv2.rectangle(barcode, (i, 20), (i+3, 80), 255, -1)\n",
+        "\n",
+        "# Elemento estructurador lineal horizontal (1x100)\n",
+        "kernel_lineal = cv2.getStructuringElement(cv2.MORPH_RECT, (1, 100))\n",
+        "\n",
+        "# Erosión con elemento lineal\n",
+        "erosion_lineal = cv2.erode(barcode, kernel_lineal)\n",
+        "\n",
+        "# Dilatación para restaurar\n",
+        "apertura_lineal = cv2.dilate(erosion_lineal, kernel_lineal)\n",
+        "\n",
+        "fig, axes = plt.subplots(1, 3, figsize=(15, 5))\n",
+        "axes[0].imshow(barcode, cmap='gray'); axes[0].set_title('Código de barras')\n",
+        "axes[1].imshow(erosion_lineal, cmap='gray'); axes[1].set_title('Erosión (1x100)')\n",
+        "axes[2].imshow(apertura_lineal, cmap='gray'); axes[2].set_title('Apertura (1x100)')\n",
+        "for ax in axes: ax.axis('off')\n",
+        "plt.show()"
+      ],
+      "metadata": {
+        "id": "AtHqogj-2Yqx"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "## Ejercicio 6: Descomposición del Elemento Estructurador\n",
+        "**Objetivo:** Descomponer un elemento estructurador grande en operaciones sucesivas."
+      ],
+      "metadata": {
+        "id": "i16S-8Mv2bcJ"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Elemento estructurador cuadrado 5x5 descompuesto en:\n",
+        "# - Columna vertical 3x1\n",
+        "# - Fila horizontal 1x5\n",
+        "kernel_cuadrado_5 = cv2.getStructuringElement(cv2.MORPH_RECT, (5,5))\n",
+        "kernel_vertical = cv2.getStructuringElement(cv2.MORPH_RECT, (1,3))\n",
+        "kernel_horizontal = cv2.getStructuringElement(cv2.MORPH_RECT, (5,1))\n",
+        "\n",
+        "# Dilatación directa\n",
+        "dilat_directa = cv2.dilate(img_bin, kernel_cuadrado_5)\n",
+        "\n",
+        "# Dilatación por descomposición\n",
+        "dilat_paso1 = cv2.dilate(img_bin, kernel_vertical)\n",
+        "dilat_paso2 = cv2.dilate(dilat_paso1, kernel_horizontal)\n",
+        "\n",
+        "# Comparar\n",
+        "diferencia = cv2.absdiff(dilat_directa, dilat_paso2)\n",
+        "print(f\"Diferencia con descomposición: {np.count_nonzero(diferencia)} píxeles\")\n",
+        "\n",
+        "fig, axes = plt.subplots(1, 3, figsize=(15, 5))\n",
+        "axes[0].imshow(dilat_directa, cmap='gray'); axes[0].set_title('Dilatación directa 5x5')\n",
+        "axes[1].imshow(dilat_paso2, cmap='gray'); axes[1].set_title('Descomposición: vertical + horizontal')\n",
+        "axes[2].imshow(diferencia, cmap='gray'); axes[2].set_title('Diferencia')\n",
+        "for ax in axes: ax.axis('off')\n",
+        "plt.show()"
+      ],
+      "metadata": {
+        "id": "utNHujlw2dTR"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "## Ejercicio 7: Esqueleto Multiescala\n",
+        "**Objetivo:** Calcular el esqueleto de una figura usando morfología."
+      ],
+      "metadata": {
+        "id": "rXjhPZm82gaJ"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Crear figura de prueba (letra \"T\")\n",
+        "figura = np.zeros((100, 100), dtype=np.uint8)\n",
+        "cv2.rectangle(figura, (20, 20), (80, 30), 255, -1)  # Barra horizontal\n",
+        "cv2.rectangle(figura, (45, 20), (55, 80), 255, -1)  # Barra vertical\n",
+        "\n",
+        "# Esqueleto usando OpenCV\n",
+        "esqueleto = np.zeros_like(figura)\n",
+        "temp = figura.copy()\n",
+        "kernel = cv2.getStructuringElement(cv2.MORPH_CROSS, (3,3))\n",
+        "\n",
+        "while True:\n",
+        "    erosion = cv2.erode(temp, kernel)\n",
+        "    dilatacion = cv2.dilate(erosion, kernel)\n",
+        "    resta = cv2.subtract(temp, dilatacion)\n",
+        "    esqueleto = cv2.bitwise_or(esqueleto, resta)\n",
+        "    temp = erosion\n",
+        "    if cv2.countNonZero(temp) == 0:\n",
+        "        break\n",
+        "\n",
+        "fig, axes = plt.subplots(1, 2, figsize=(10, 5))\n",
+        "axes[0].imshow(figura, cmap='gray'); axes[0].set_title('Figura original')\n",
+        "axes[1].imshow(esqueleto, cmap='gray'); axes[1].set_title('Esqueleto')\n",
+        "for ax in axes: ax.axis('off')\n",
+        "plt.show()"
+      ],
+      "metadata": {
+        "id": "NbY_hq0a2htZ"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "### Ejercicio propuesto 7.1: Aplica el esqueleto a una imagen real (por ejemplo, la letra \"A\" binaria) y visualiza el resultado."
+      ],
+      "metadata": {
+        "id": "FeFLT0Gj2mQq"
+      }
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "## Ejercicio 8: Aplicación Práctica - Separación de Objetos en Contacto\n",
+        "**Objetivo:** Usar erosión para separar objetos que están débilmente unidos."
+      ],
+      "metadata": {
+        "id": "KgvXqqIG2naR"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Crear imagen con objetos en contacto\n",
+        "objetos = np.zeros((200, 200), dtype=np.uint8)\n",
+        "cv2.circle(objetos, (60, 100), 30, 255, -1)\n",
+        "cv2.circle(objetos, (140, 100), 30, 255, -1)\n",
+        "cv2.rectangle(objetos, (90, 95), (110, 105), 255, -1)  # Puente de conexión\n",
+        "\n",
+        "# Erosión para separar\n",
+        "kernel_sep = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7,7))\n",
+        "erosionado = cv2.erode(objetos, kernel_sep, iterations=1)\n",
+        "\n",
+        "# Etiquetar componentes conexos\n",
+        "num_labels, labels = cv2.connectedComponents(erosionado)\n",
+        "\n",
+        "# Visualizar con colores\n",
+        "labels_color = np.zeros((200, 200, 3), dtype=np.uint8)\n",
+        "for i in range(1, num_labels):\n",
+        "    labels_color[labels == i] = np.random.randint(0, 255, 3)\n",
+        "\n",
+        "fig, axes = plt.subplots(1, 3, figsize=(15, 5))\n",
+        "axes[0].imshow(objetos, cmap='gray'); axes[0].set_title('Objetos en contacto')\n",
+        "axes[1].imshow(erosionado, cmap='gray'); axes[1].set_title('Después de erosión')\n",
+        "axes[2].imshow(labels_color); axes[2].set_title(f'{num_labels-1} objetos separados')\n",
+        "for ax in axes: ax.axis('off')\n",
+        "plt.show()"
+      ],
+      "metadata": {
+        "id": "NhnstW8G2qwB"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "## Ejercicio 9: Relleno de Agujeros con Cierre\n",
+        "**Objetivo:** Usar cierre para rellenar agujeros pequeños."
+      ],
+      "metadata": {
+        "id": "g4xhOOFN2tgx"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Crear imagen con agujeros\n",
+        "img_agujeros = np.zeros((200, 200), dtype=np.uint8)\n",
+        "cv2.rectangle(img_agujeros, (50, 50), (150, 150), 255, -1)\n",
+        "# Agregar agujeros\n",
+        "cv2.circle(img_agujeros, (80, 80), 5, 0, -1)\n",
+        "cv2.circle(img_agujeros, (120, 120), 8, 0, -1)\n",
+        "cv2.circle(img_agujeros, (100, 70), 4, 0, -1)\n",
+        "\n",
+        "# Cierre con diferentes tamaños\n",
+        "kernel_peq = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5,5))\n",
+        "kernel_med = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15,15))\n",
+        "kernel_gra = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25,25))\n",
+        "\n",
+        "cierre_peq = cv2.morphologyEx(img_agujeros, cv2.MORPH_CLOSE, kernel_peq)\n",
+        "cierre_med = cv2.morphologyEx(img_agujeros, cv2.MORPH_CLOSE, kernel_med)\n",
+        "cierre_gra = cv2.morphologyEx(img_agujeros, cv2.MORPH_CLOSE, kernel_gra)\n",
+        "\n",
+        "fig, axes = plt.subplots(1, 4, figsize=(20, 5))\n",
+        "axes[0].imshow(img_agujeros, cmap='gray'); axes[0].set_title('Con agujeros')\n",
+        "axes[1].imshow(cierre_peq, cmap='gray'); axes[1].set_title('Cierre kernel 5x5')\n",
+        "axes[2].imshow(cierre_med, cmap='gray'); axes[2].set_title('Cierre kernel 15x15')\n",
+        "axes[3].imshow(cierre_gra, cmap='gray'); axes[3].set_title('Cierre kernel 25x25')\n",
+        "for ax in axes: ax.axis('off')\n",
+        "plt.show()"
+      ],
+      "metadata": {
+        "id": "TsE4udjD2vSx"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "## Ejercicio 10: Detección de Bordes Morfológica\n",
+        "**Objetivo:** Usar gradiente morfológico para detectar bordes."
+      ],
+      "metadata": {
+        "id": "ZvAgrz-r2yFa"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Gradiente morfológico = dilatación - erosión\n",
+        "gradiente = cv2.morphologyEx(img_bin, cv2.MORPH_GRADIENT, kernel_elipse)\n",
+        "\n",
+        "# Gradiente interno = original - erosión\n",
+        "gradiente_interno = cv2.subtract(img_bin, cv2.erode(img_bin, kernel_elipse))\n",
+        "\n",
+        "# Gradiente externo = dilatación - original\n",
+        "gradiente_externo = cv2.subtract(cv2.dilate(img_bin, kernel_elipse), img_bin)\n",
+        "\n",
+        "fig, axes = plt.subplots(1, 4, figsize=(20, 5))\n",
+        "axes[0].imshow(img_bin, cmap='gray'); axes[0].set_title('Original')\n",
+        "axes[1].imshow(gradiente, cmap='gray'); axes[1].set_title('Gradiente morfológico')\n",
+        "axes[2].imshow(gradiente_interno, cmap='gray'); axes[2].set_title('Gradiente interno')\n",
+        "axes[3].imshow(gradiente_externo, cmap='gray'); axes[3].set_title('Gradiente externo')\n",
+        "for ax in axes: ax.axis('off')\n",
+        "plt.show()"
+      ],
+      "metadata": {
+        "id": "fKuEMnft2ziq"
+      },
+      "execution_count": null,
+      "outputs": []
+    }
+  ]
+}
