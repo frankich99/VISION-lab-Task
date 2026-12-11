@@ -1,0 +1,420 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[margin=1.5cm,top=1.8cm,bottom=1.8cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{subcaption}
+\usepackage{microtype}
+\usepackage{tcolorbox}
+
+% Paleta de colores formal institucional
+\definecolor{unsaacblue}{RGB}{12, 45, 95}
+\definecolor{accentblue}{RGB}{20, 85, 150}
+\definecolor{codebg}{RGB}{248, 250, 252}
+\definecolor{bordercolor}{RGB}{205, 215, 228}
+\definecolor{mathred}{RGB}{160, 30, 30}
+\definecolor{pygreen}{RGB}{30, 115, 55}
+\definecolor{darkgray}{RGB}{60, 64, 67}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=unsaacblue,
+    citecolor=accentblue,
+    urlcolor=accentblue
+}
+
+% Cabecera y pie de página formales
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small \textcolor{darkgray}{\textbf{UNSAAC} -- Visión por Computador (2026-II)}}
+\fancyhead[R]{\small \textcolor{darkgray}{Lab 03: Morfología Matemática y Segmentación Retiniana}}
+\fancyfoot[C]{\small Página \thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Configuración de listados de código
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\color{unsaacblue}\bfseries,
+    stringstyle=\color{mathred},
+    commentstyle=\color{pygreen}\itshape,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=4pt,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{bordercolor},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    xleftmargin=10pt,
+    framexleftmargin=4pt,
+    aboveskip=4pt,
+    belowskip=4pt
+}
+
+\setlist{itemsep=1.5pt, topsep=2pt, parsep=0pt, partopsep=0pt}
+\setlength{\parskip}{2.5pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ==============================================================================
+% PORTADA INSTITUCIONAL FORMAL (UNSAAC 2026-II)
+% ==============================================================================
+\pagenumbering{alph}
+\begin{titlepage}
+    \centering
+    \vspace*{0.3cm}
+    
+    {\large \textbf{UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO}}\\[0.25cm]
+    {\normalsize \textsc{Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica}}\\[0.15cm]
+    {\normalsize \textsc{Escuela Profesional de Ingeniería Informática y de Sistemas}}\\[0.8cm]
+    
+    \includegraphics[height=5.2cm,keepaspectratio]{img/escudo.png}\\[0.8cm]
+    
+    \rule{\textwidth}{1.3pt}\\[0.35cm]
+    {\huge \bfseries \textcolor{unsaacblue}{INFORME DE LABORATORIO 03}}\\[0.25cm]
+    {\large \bfseries MORFOLOGÍA MATEMÁTICA Y EJERCICIO INTEGRADOR}\\[0.2cm]
+    {\small \bfseries \textcolor{accentblue}{Operadores Binarios, Dualidad, Descomposición, Esqueleto y Segmentación Retiniana en STARE}}\\[0.35cm]
+    \rule{\textwidth}{1.3pt}\\[1.0cm]
+    
+    \begin{tcolorbox}[
+        colback=white,
+        colframe=accentblue,
+        arc=4mm,
+        boxrule=1.2pt,
+        width=0.88\textwidth,
+        center,
+        boxsep=6pt,
+        top=8pt,
+        bottom=8pt,
+        left=18pt,
+        right=18pt
+    ]
+        \centering
+        \renewcommand{\arraystretch}{1.35}
+        \begin{tabular}{r l}
+            \textbf{Asignatura:} & Visión por Computador (Visión Computacional) \\
+            \textbf{Docente del Curso:} & Mg. Hans Harley Ccacyahuillca Bejar \\
+            \textbf{Estudiante:} & \textbf{Noe Franklin Choquenaira Quispe} \\
+            \textbf{Código Universitario:} & \textbf{133962} \\
+            \textbf{Semestre Académico:} & \textbf{2026-II} \\
+        \end{tabular}
+    \end{tcolorbox}
+    
+    \vfill
+    {\normalsize Cusco, Perú}\\[0.15cm]
+    {\normalsize \textbf{2026}}
+    \vspace*{0.4cm}
+\end{titlepage}
+
+\pagenumbering{arabic}
+
+% ==============================================================================
+% SECCIÓN 1: FUNDAMENTACIÓN TEÓRICA
+% ==============================================================================
+\section{Fundamentación Teórica de Morfología Matemática}
+La morfología matemática estudia las estructuras geométricas espaciales mediante la interacción conjuntista entre una imagen binaria $A \subset \mathbb{Z}^2$ y una sonda o elemento estructurador $B \subset \mathbb{Z}^2$:
+
+\begin{itemize}[leftmargin=0.8cm]
+    \item \textbf{Dilatación:} $A \oplus B = \{z \in \mathbb{Z}^2 \mid (\hat{B})_z \cap A \neq \emptyset\} = \bigcup_{b \in B} (A)_b$. Expande contornos e interconecta componentes vecinos.
+    \item \textbf{Erosión:} $A \ominus B = \{z \in \mathbb{Z}^2 \mid (B)_z \subseteq A\} = \bigcap_{b \in B} (A)_{-b}$. Contrae contornos y elimina componentes menores que la sonda.
+    \item \textbf{Leyes de Dualidad:}
+    \[
+    (A \oplus B)^c = A^c \ominus \hat{B} \qquad \text{y} \qquad (A \ominus B)^c = A^c \oplus \hat{B}
+    \]
+    donde $\hat{B} = \{-b \mid b \in B\}$ es la reflexión central del elemento respecto al origen.
+    \item \textbf{Apertura y Cierre Morfológico:}
+    \[
+    A \circ B = (A \ominus B) \oplus B \quad (\text{tamiz de crestas y ruido}), \qquad A \bullet B = (A \oplus B) \ominus B \quad (\text{sellado de orificios})
+    \]
+    Ambos operadores son crecientes, idempotentes y satisfacen la condición de filtrado morfológico.
+    \item \textbf{Descomposición de Kernels:} Si $B = B_1 \oplus B_2$, entonces $A \oplus B = (A \oplus B_1) \oplus B_2$. Para un elemento $K \times K$, se descompone en $1 \times K \oplus K \times 1$, reduciendo el costo computacional de $K^2$ a $2K$ operaciones por píxel ($60\%$ de optimización para $K=5$).
+    \item \textbf{Esqueleto de Lantuéjoul y Teorema de Reconstrucción Exacta:}
+    \[
+    S(A) = \bigcup_{k=0}^{K} S_k(A), \quad \text{con } S_k(A) = (A \ominus kB) \setminus ((A \ominus kB) \circ B)
+    \]
+    La inversión morfológica garantiza la reconstrucción fiel sin pérdida de información:
+    \[
+    A = \bigcup_{k=0}^{K} (S_k(A) \oplus kB)
+    \]
+\end{itemize}
+
+% ==============================================================================
+% SECCIÓN 2: DESARROLLO DE LA PRÁCTICA 03.1
+% ==============================================================================
+\section{Desarrollo Experimental: Práctica 03.1}
+
+\subsection{Implementación Manual de Operadores Base frente a OpenCV}
+Se codificaron dilatación y erosión manual a nivel de conjuntos de píxeles activos, contrastando con OpenCV (\texttt{cv2.dilate} y \texttt{cv2.erode}):
+
+\begin{lstlisting}
+def dilatacion_manual(imagen, elemento):
+    filas, cols = imagen.shape; ef, ec = elemento.shape; cf, cc = ef // 2, ec // 2
+    res = np.zeros_like(imagen)
+    for i in range(filas):
+        for j in range(cols):
+            if imagen[i, j] == 255:
+                for m in range(ef):
+                    for n in range(ec):
+                        if elemento[m, n] > 0 and 0 <= i+m-cf < filas and 0 <= j+n-cc < cols:
+                            res[i+m-cf, j+n-cc] = 255
+    return res
+\end{lstlisting}
+
+La validación arrojó \textbf{0 píxeles de discrepancia} tanto en dilatación como en erosión frente a OpenCV.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/fig_nb1_01_conjuntos.png}
+        \caption{Operaciones de Conjuntos ($6 \times 6$).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/fig_nb1_04_dilatacion_manual.png}
+        \caption{Dilatación: Manual vs OpenCV ($0$ px diff).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/fig_nb1_06_erosion_manual.png}
+        \caption{Erosión: Manual vs OpenCV ($0$ px diff).}
+    \end{subfigure}
+    \caption{Validación algorítmica de operaciones conjuntistas, dilatación y erosión manual frente a OpenCV.}
+    \label{fig:nb1_operadores_base}
+\end{figure}
+
+\subsection{Comprobación Experimental de Ambas Leyes de Dualidad}
+Se verificó computacionalmente la identidad de ambas leyes de dualidad evaluando el complemento del operador frente al operador dual aplicado sobre el complemento con sonda reflejada:
+\[
+\text{Ley 1: } (A \oplus B)^c = A^c \ominus \hat{B} \qquad \text{y} \qquad \text{Ley 2: } (A \ominus B)^c = A^c \oplus \hat{B}
+\]
+En ambos ensayos se obtuvo \textbf{0 píxeles de diferencia} en la matriz residual \texttt{cv2.absdiff}.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/fig_nb1_07_dualidad1.png}
+        \caption{Primera Dualidad: $(A \oplus B)^c = A^c \ominus \hat{B}$ ($0$ px diff).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/fig_nb1_08_dualidad2.png}
+        \caption{Segunda Dualidad: $(A \ominus B)^c = A^c \oplus \hat{B}$ ($0$ px diff).}
+    \end{subfigure}
+    \caption{Verificación rigurosa de las dos leyes de dualidad morfológica.}
+    \label{fig:nb1_dualidad}
+\end{figure}
+
+\subsection{Descomposición de Kernels y Reconstrucción del Esqueleto}
+Se demostró la descomposición del elemento cuadrado $5 \times 5$ en la suma de Minkowski de una columna $1 \times 5$ y una fila $5 \times 1$. La aplicación sucesiva $(A \oplus B_{1\times 5}) \oplus B_{5\times 1}$ produjo coincidencia exacta con $A \oplus B_{5\times 5}$ con \textbf{0 píxeles de error} y $60\%$ de ahorro computacional.
+
+Asimismo, se calculó el esqueleto de Lantuéjoul sobre la letra 'A' en 16 etapas ($K=16$), obteniendo reconstrucción geométrica perfecta con \textbf{0 píxeles de error}.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/fig_nb1_11_descomposicion.png}
+        \caption{Descomposición ortogonal $1 \times 5 \oplus 5 \times 1$ ($0$ px error).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/fig_nb1_13_esqueleto_A.png}
+        \caption{Esqueleto de la letra 'A' y reconstrucción ($0$ px error).}
+    \end{subfigure}
+    \caption{Factorización de elementos estructuradores y reconstrucción exacta de la representación de esqueleto.}
+    \label{fig:nb1_esqueleto}
+\end{figure}
+
+\subsection{Aplicaciones Avanzadas: Filtrado Lineal, Componentes y Gradientes}
+Se implementaron cuatro aplicaciones morfológicas clave en la Figura~\ref{fig:nb1_aplicaciones}:
+\begin{enumerate}[leftmargin=0.6cm]
+    \item \textbf{Apertura Lineal Vertical ($1 \times 30$):} Preservación de barras verticales en códigos de barras sin alteración geométrica.
+    \item \textbf{Separación por Erosión ($7 \times 7$):} Ruptura de puentes de unión entre componentes conexos circulares.
+    \item \textbf{Relleno de Cavidades mediante Cierre ($15 \times 15$ y $25 \times 25$):} Supresión selectiva de orificios internos.
+    \item \textbf{Gradientes Morfológicos de Beucher:} Extracción de bordes simétricos, internos ($A \setminus (A \ominus B)$) y externos ($(A \oplus B) \setminus A$).
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/fig_nb1_10_barcode.png}
+        \caption{Código de barras: preservación lineal vertical ($1 \times 30$).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/fig_nb1_14_separacion_objetos.png}
+        \caption{Separación de objetos conexos unidos por puente.}
+    \end{subfigure}
+    \vspace{4pt}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/fig_nb1_15_relleno_agujeros.png}
+        \caption{Relleno selectivo de cavidades mediante cierre.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/fig_nb1_16_gradientes.png}
+        \caption{Gradientes morfológicos de Beucher (externo, interno, total).}
+    \end{subfigure}
+    \caption{Aplicaciones avanzadas de morfología matemática en procesamiento digital de imágenes.}
+    \label{fig:nb1_aplicaciones}
+\end{figure}
+
+% ==============================================================================
+% SECCIÓN 3: EJERCICIO INTEGRADOR - SEGMENTACIÓN RETINIANA STARE
+% ==============================================================================
+\section{Ejercicio Integrador: Segmentación Vascular en Retina STARE}
+Se procesó la imagen clínica patológica \texttt{im0044.ppm} ($605 \times 700$ px, $N_{total}=423,500$ px) de la base oftalmológica STARE, validando la segmentación automática frente a la verdad fundamental (\textit{Ground Truth}) del Dr. Adam Hoover (\texttt{im0044.ah.ppm}).
+
+\subsection{Descripción Metodológica de las 8 Fases del Procedimiento}
+El procedimiento analítico desarrollado comprende ocho fases secuenciales interdependientes:
+\begin{enumerate}[leftmargin=0.6cm]
+    \item \textbf{Extracción del Canal Verde ($I_G$):} Proporciona la mayor absorción óptica de la hemoglobina ($HbO_2$), maximizando el contraste de los vasos frente al fondo retiniano.
+    \item \textbf{Generación de la Máscara FOV:} Binarización bimodal ($T=15$), sellado perimetral con cierre morfológico ($15 \times 15$) y erosión de seguridad perimetral para omitir el borde oscuro de la cámara.
+    \item \textbf{Realce Adaptativo CLAHE:} Homogeneización del gradiente de luminosidad centro-periferia mediante ecualización adaptativa limitada por contraste ($8 \times 8$, corte $2.0$).
+    \item \textbf{Inversión de Polaridad (Negativo Morfológico):} Convierte las estructuras vasculares oscuras en crestas de alta intensidad sobre fondo oscuro.
+    \item \textbf{Banco de Filtros Top-Hat Orientados y Discoidal:} Extracción multiescala y multidireccional mediante 12 sondas lineales rotadas cada $15^\circ$ ($0^\circ$ a $165^\circ$, longitud 13 px) combinadas con elemento discoidal $11 \times 11$.
+    \item \textbf{Umbralización Binaria Óptima ($T=25$):} Separación de la respuesta morfológica vascular acumulada.
+    \item \textbf{Postprocesamiento y Limpieza Morfológica:} Intersección lógica con la máscara FOV y apertura morfológica con disco $3 \times 3$ para suprimir artefactos y falsos positivos aislados.
+    \item \textbf{Evaluación Cuantitativa Espacial:} Comparación píxel a píxel frente al Ground Truth experto, calculando la matriz de confusión espacial y las métricas de concordancia diagnóstica.
+\end{enumerate}
+
+% ==============================================================================
+% SUBSECCIONES CON LAS HOJAS INDIVIDUALES MANUSCRITAS EN ORDEN CRONOLÓGICO
+% ==============================================================================
+\newpage
+\subsection{Resolución Manuscrita Individual: Hoja 1 (Fases 1, 2 y 3)}
+La Figura~\ref{fig:hoja1_manuscrita} presenta la primera hoja de resolución analítica manuscrita, detallando la extracción del canal verde ($I_G$), la generación y refinamiento de la máscara FOV ($M_{FOV}$) y el realce adaptativo local por CLAHE.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth,height=18.5cm,keepaspectratio]{img/solucion_manuscrita_pag1.jpg}
+    \caption{Resolución analítica manuscrita -- Hoja 1: Fases 1, 2 y 3 (Canal Verde, Máscara FOV y CLAHE).}
+    \label{fig:hoja1_manuscrita}
+\end{figure}
+
+\newpage
+\subsection{Resolución Manuscrita Individual: Hoja 2 (Fases 4, 5 y 6)}
+La Figura~\ref{fig:hoja2_manuscrita} presenta la segunda hoja de resolución analítica manuscrita, detallando la inversión de intensidad (negativo morfológico), el banco Top-Hat multiangular con elemento discoidal y la umbralización binaria óptima.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth,height=18.5cm,keepaspectratio]{img/solucion_manuscrita_pag2.jpg}
+    \caption{Resolución analítica manuscrita -- Hoja 2: Fases 4, 5 y 6 (Negativo, Top-Hat multiangular y umbral).}
+    \label{fig:hoja2_manuscrita}
+\end{figure}
+
+\newpage
+\subsection{Resolución Manuscrita Individual: Hoja 3 (Fases 7 y 8 y Métricas)}
+La Figura~\ref{fig:hoja3_manuscrita} presenta la tercera hoja de resolución analítica manuscrita, detallando el postprocesamiento por apertura morfológica de limpieza, la matriz de confusión espacial y la formulación analítica de las métricas diagnósticas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth,height=18.5cm,keepaspectratio]{img/solucion_manuscrita_pag3.jpg}
+    \caption{Resolución analítica manuscrita -- Hoja 3: Fases 7 y 8 (Apertura de limpieza, matriz de confusión y métricas).}
+    \label{fig:hoja3_manuscrita}
+\end{figure}
+
+\newpage
+\subsection{Diagrama de Flujo Metodológico General (Flujograma de las 8 Fases)}
+La Figura~\ref{fig:manuscrito_flujograma} presenta el diagrama de flujo metodológico consolidado, ilustrando la secuencia completa de transformaciones, transiciones morfológicas y el resumen numérico cuantitativo final del pipeline.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth,height=13.0cm,keepaspectratio]{img/solucion_manuscrita_diagrama.jpg}
+    \caption{Diagrama de flujo metodológico de las 8 fases del procesamiento morfológico retiniano -- Noe Franklin Choquenaira Quispe (133962).}
+    \label{fig:manuscrito_flujograma}
+\end{figure}
+
+% ==============================================================================
+% SUBSECCIÓN: RESULTADOS COMPUTACIONALES Y EVALUACIÓN CUANTITATIVA
+% ==============================================================================
+\newpage
+\subsection{Resultados Experimentales Computacionales del Pipeline}
+En las Figuras~\ref{fig:nb2_etapas} y~\ref{fig:nb2_groundtruth} se exponen las imágenes resultantes de la ejecución del pipeline computacional en Python sobre la imagen patológica \texttt{im0044.ppm}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth,height=8.3cm,keepaspectratio]{img/fig_nb2_01_etapas_preprocesamiento.png}
+    \caption{Evolución por etapas del preprocesamiento: (a) Original RGB, (b) Canal Verde, (c) CLAHE, (d) Máscara FOV, (e) Top-Hat realzado, (f) Segmentación binaria resultante.}
+    \label{fig:nb2_etapas}
+\end{figure}
+\vspace{-6pt}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth,height=8.3cm,keepaspectratio]{img/fig_nb2_02_comparacion_groundtruth.png}
+    \caption{Comparación frente al Ground Truth experto y mapa de confusión espacial: Verdaderos Positivos (Verde), Falsos Positivos (Rojo), Falsos Negativos (Azul).}
+    \label{fig:nb2_groundtruth}
+\end{figure}
+
+\newpage
+\subsection{Evaluación Numérica y Métricas Diagnósticas}
+En la Tabla~\ref{tab:metricas_integrador} se detalla la matriz de confusión espacial y las métricas estadísticas obtenidas al comparar la segmentación final con la anotación clínica de referencia.
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \caption{Evaluación Cuantitativa y Métricas de Rendimiento (\texttt{im0044.ppm} vs \texttt{im0044.ah.ppm}).}
+    \label{tab:metricas_integrador}
+    \vspace{2pt}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrr|lr>{\raggedright\arraybackslash}p{3.5cm}@{}}
+        \toprule
+        \textbf{Conteo Espacial} & \textbf{Píxeles} & \textbf{\%} & \textbf{Métrica Diagnóstica} & \textbf{Valor} & \textbf{Interpretación Técnica} \\
+        \midrule
+        Dimensión de la Imagen & $605 \times 700\text{ px}$ & -- & \textbf{Exactitud Global (Accuracy)} & \textbf{96.52\%} & Concordancia global en retina \\
+        Total Píxeles ($N_{total}$) & $423,500\text{ px}$ & $100.00\%$ & \textbf{Sensibilidad (Recall)} & \textbf{78.04\%} & Cobertura de red vascular \\
+        \textbf{Píxeles Coincidentes} & \textbf{408,744 px} & \textbf{96.52\%} & \textbf{Especificidad} & \textbf{97.90\%} & Supresión de fondo \\
+        \textbf{Píxeles Diferentes (\texttt{absdiff})} & \textbf{14,756 px} & \textbf{3.48\%} & \textbf{Precisión Positiva} & \textbf{73.55\%} & Pureza de vasos detectados \\
+        Verdaderos Positivos (TP) & $23,018\text{ px}$ & $5.44\%$ & \textbf{Coeficiente Dice ($F_1$)} & \textbf{0.7573} & Solapamiento armónico vascular \\
+        Verdaderos Negativos (TN) & $385,726\text{ px}$ & $91.08\%$ & \textbf{Índice Jaccard (IoU)} & \textbf{0.6094} & Intersección sobre unión \\
+        Falsos Positivos (FP) & $8,278\text{ px}$ & $1.95\%$ & \textit{Localización FP:} & \multicolumn{2}{r}{Borde de papila y exudados} \\
+        Falsos Negativos (FN) & $6,478\text{ px}$ & $1.53\%$ & \textit{Localización FN:} & \multicolumn{2}{r}{Capilares finos ($1\text{ px}$)} \\
+        \bottomrule
+    \end{tabular*}
+\end{table}
+
+% ==============================================================================
+% SECCIÓN 4: CONCLUSIONES Y REFERENCIAS
+% ==============================================================================
+\section{Conclusiones Técnicas}
+\begin{enumerate}[leftmargin=0.8cm]
+    \item \textbf{Exactitud y Rigor Matemático:} La implementación manual de los operadores básicos y la verificación de las leyes de dualidad arrojaron exactamente \textbf{0 píxeles de discrepancia} frente a OpenCV, confirmando la validez computacional de las definiciones conjuntistas.
+    \item \textbf{Eficiencia por Descomposición de Minkowski:} La factorización de un elemento cuadrado $5 \times 5$ en dos núcleos ortogonales $1 \times 5 \oplus 5 \times 1$ reduce el cómputo en un \textbf{60\%} conservando identidad espacial exacta ($0\text{ px}$ de diferencia).
+    \item \textbf{Preservación Topológica del Esqueleto:} El algoritmo de Lantuéjoul demostró la reversibilidad completa de la representación morfológica, logrando la reconstrucción de la letra 'A' con \textbf{0 píxeles de error} mediante dilataciones iterativas de cada subcapa $S_k$.
+    \item \textbf{Rendimiento en Segmentación Vascular Clínica:} El pipeline integrador propuesto alcanzó una \textbf{exactitud del 96.52\%}, especificidad del \textbf{97.90\%} y coeficiente Dice de \textbf{0.7573} sobre la muestra patológica \texttt{im0044} de STARE, restringiendo los píxeles discrepantes a únicamente el \textbf{3.48\%} del total de la imagen analizada.
+\end{enumerate}
+
+\vspace{4pt}
+\begin{thebibliography}{9}
+\footnotesize
+\bibitem{serra} J. Serra, \textit{Image Analysis and Mathematical Morphology}, Academic Press, London, 1982.
+\bibitem{soille} P. Soille, \textit{Morphological Image Analysis: Principles and Applications}, 2nd ed., Springer, 2003.
+\bibitem{hoover} A. Hoover, V. Kouznetsova, and M. Goldbaum, ``Locating blood vessels in retinal images by piecewise threshold probing'', \textit{IEEE Transactions on Medical Imaging}, vol. 19, no. 3, pp. 203--210, 2000.
+\bibitem{gonzalez} R. C. Gonzalez and R. E. Woods, \textit{Digital Image Processing}, 4th ed., Pearson, 2018.
+\end{thebibliography}
+
+\end{document}
