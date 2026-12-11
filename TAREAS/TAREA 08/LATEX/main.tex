@@ -1,0 +1,354 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noquoting,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.0cm,top=1.9cm,bottom=1.9cm,headheight=15pt]{geometry}
+\usepackage{graphicx,xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{float,caption,enumitem,listings,fancyhdr,titlesec,microtype,hyperref}
+
+\definecolor{unsaacblue}{RGB}{12,45,95}
+\definecolor{accentblue}{RGB}{20,85,150}
+\definecolor{darkgray}{RGB}{60,64,67}
+\definecolor{codebg}{RGB}{246,248,251}
+
+\input{autor}
+\input{datos_resultados}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=unsaacblue,
+  urlcolor=accentblue,
+  pdftitle={Tarea 08: Reconocimiento Facial y Evaluación Biométrica con AdaFace},
+  pdfauthor={\NombreEstudiante}
+}
+
+\graphicspath{{img/}}
+\captionsetup{font=small,labelfont={bf,color=unsaacblue},skip=6pt}
+
+% Espaciado cómodo entre líneas, párrafos, títulos y listas
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\setlength{\textfloatsep}{12pt}
+\setlength{\intextsep}{11pt}
+\setlist{topsep=5pt,itemsep=5pt,parsep=2pt,leftmargin=*}
+\renewcommand{\arraystretch}{1.26}
+\titleformat{\section}{\large\bfseries\color{unsaacblue}}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{darkgray}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{7pt}
+\titlespacing*{\subsection}{0pt}{6pt}{6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{darkgray}{\textbf{UNSAAC} -- \NombreCurso}}
+\fancyhead[R]{\small\textcolor{darkgray}{Tarea 08 -- Reconocimiento Facial con AdaFace}}
+\fancyfoot[C]{\small Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+\lstset{
+  language={},
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{gray!25},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false
+}
+
+% Macros estrictas de figura individual (1 bloque figure = 1 sola imagen)
+\newcommand{\figretrato}[4]{\begin{figure}[H]\centering
+  \includegraphics[width=0.52\linewidth,height=#2\textheight,keepaspectratio]{#1}
+  \caption{#3}\label{#4}\end{figure}}
+
+\newcommand{\panel}[4]{\begin{figure}[H]\centering
+  \includegraphics[width=0.88\linewidth,height=#2\textheight,keepaspectratio]{#1}
+  \caption{#3}\label{#4}\end{figure}}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\linespread{1.0}\selectfont
+\centering
+\vspace*{0.2cm}
+{\Large\bfseries UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO\par}
+\vspace{0.2cm}
+{\large Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica\par}
+\vspace{0.15cm}
+{\large Escuela Profesional de Ingeniería Informática y de Sistemas\par}
+\vspace{0.6cm}
+\includegraphics[height=5.0cm,keepaspectratio]{escudo.png}\par
+\vspace{0.6cm}
+\rule{\textwidth}{1.2pt}\par
+\vspace{0.25cm}
+{\LARGE\bfseries\textcolor{unsaacblue}{INFORME DE LA TAREA 08}\par}
+\vspace{0.3cm}
+{\Large\bfseries Reconocimiento Facial y Evaluación Biométrica con AdaFace\par}
+\vspace{0.2cm}
+{\large Verificación 1:1, búsqueda 1:N y robustez ante baja calidad en ORL y AR-LQ\par}
+\vspace{0.25cm}
+\rule{\textwidth}{1.2pt}\par
+\vspace{0.8cm}
+\fcolorbox{accentblue}{white}{\begin{minipage}{0.91\textwidth}
+\vspace{0.3cm}\centering
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{ll}
+\textbf{Asignatura:} & \NombreCurso\\
+\textbf{Semestre académico:} & \SemestreAcademico\\
+\textbf{Docente:} & \NombreDocente\\
+\textbf{Estudiante:} & \textbf{\NombreEstudiante}\\
+\textbf{Código:} & \textbf{\CodigoEstudiante}\\
+\textbf{Datasets:} & Caso básico (3 PNG), \texttt{ORL} (400 PNG) y \texttt{AR-LQ} (3\,600 PNG)
+\end{tabular}\par\vspace{0.3cm}
+\end{minipage}}
+\vfill
+{\large\bfseries Cusco, Perú -- 2026\par}
+\end{titlepage}
+
+\pagenumbering{arabic}
+\hypersetup{pageanchor=true}
+\linespread{1.24}\selectfont
+
+% =============================================================================
+\section{Objetivo, método y auditoría de datos}
+% =============================================================================
+
+\textbf{Objetivo.}
+Evaluar el reconocimiento facial en verificación 1:1 e identificación 1:N usando \textbf{MTCNN} y \textbf{AdaFace} (\texttt{IR-101}, \texttt{WebFace12M}). Se sigue el cuaderno y las diapositivas del curso sobre tres retratos de prueba, el conjunto \texttt{ORL} y el conjunto degradado \texttt{AR-LQ}.
+
+\textbf{Descriptores y similitud.}
+A diferencia de una red clasificadora de clases fijas, el extractor convierte cada rostro en un vector $\mathbf{x}\in\mathbb{R}^{512}$ con norma unitaria ($\|\mathbf{x}\|_2 = 1$). Así, el producto punto entre dos descriptores equivale directamente al coseno del ángulo $\alpha$ que los separa:
+\begin{equation}
+  s(\mathbf{x}_1,\mathbf{x}_2) = \mathbf{x}_1\mathbf{x}_2^{\mathsf{T}} = \cos(\alpha) \in [-1,1],
+  \qquad
+  \mathbf{s} = \mathbf{Y}\mathbf{x}^{\mathsf{T}} \in \mathbb{R}^{m\times 1}.
+  \label{eq:similitud}
+\end{equation}
+
+En verificación 1:1 se acepta la misma identidad cuando $s > \theta$ (con umbral base $\theta = \UmbralDecision$). En búsqueda 1:N se comparan todas las filas de la galería $\mathbf{Y}$ mediante el producto matriz--vector $\mathbf{s}=\mathbf{Y}\mathbf{x}^{\mathsf{T}}$ y se elige el puntaje máximo.
+
+\textbf{Modelo y entorno.}
+Los experimentos corrieron sobre \texttt{\DispositivoEjecucion} (Python \texttt{\VersionPython}, PyTorch \texttt{\VersionTorch}). MTCNN recorta el rostro en fotografías completas; en \texttt{ORL} y \texttt{AR-LQ} cada rostro se reescala a $112\times112$~px (\texttt{INTER\_AREA}). AdaFace promedia cada rostro con su reflejo horizontal (\texttt{USE\_FLIP=True}) y entrega además la norma previa $\|\mathbf{f}\|_2$, que sirve como indicador natural de calidad visual.
+
+\begin{table}[H]\centering\small
+\caption{Imágenes válidas, archivos auxiliares excluidos y resoluciones por conjunto.}
+\label{tab:datasets}
+\input{tabla_datasets}
+\end{table}
+
+\textbf{Auditoría.}
+Se limpiaron todos los archivos ocultos de macOS (\texttt{\_\_MACOSX}, \texttt{.\_*} y \texttt{.DS\_Store}) antes de extraer características. En \texttt{AR-LQ} (Heinsohn et al., 2019), cada uno de los $100$ sujetos tiene $36$ muestras reales: $26$ originales de \texttt{AR}, $5$ de baja resolución (\texttt{L1..L5}, de $48\times66$ hasta $5\times7$~px) y $5$ desenfocadas (\texttt{B1..B5}).
+
+\clearpage
+% =============================================================================
+\section{Caso práctico 1:1 (Meryl Streep vs.\ Arturo Vidal)}
+% =============================================================================
+
+Se probaron dos retratos distintos de Meryl Streep ($A_1$ y $A_2$) y uno de Arturo Vidal ($B_1$). Cada imagen original y cada recorte facial de MTCNN se muestran por separado para comprobar el encuadre previo a AdaFace.
+
+\figretrato{01_input_a1_meryl1.pdf}{0.27}{Imagen de entrada $A_1$ (\texttt{merylstreep1.png}, $458\times586$~px): retrato de estudio con fondo gris uniforme, cabello suelto y sonrisa abierta.}{fig:input_a1}
+
+Al aplicar \texttt{facecrop}, MTCNN localiza el rostro con probabilidad $\ProbAuno$ en la región $\BoxAuno$, dejando fuera el fondo y la ropa para que el descriptor se enfoque solo en los rasgos faciales.
+
+\figretrato{02_crop_a1_meryl1.pdf}{0.27}{Recorte facial $A_1$ obtenido por MTCNN ($\CropDimAuno$~px), listo para redimensionar a $112\times112$~px.}{fig:crop_a1}
+
+\clearpage
+\subsection*{Segunda captura de Meryl Streep ($A_2$)}
+
+La muestra $A_2$ cambia claramente de condiciones: cabello recogido hacia atrás, pendientes colgantes, vestido azul satinado, sonrisa suave con labios cerrados, luz cálida y fondo oscuro desenfocado.
+
+\figretrato{03_input_a2_meryl2.pdf}{0.27}{Imagen de entrada $A_2$ (\texttt{merylstreep2.png}, $514\times724$~px): segunda captura de Meryl Streep bajo otra iluminación y peinado.}{fig:input_a2}
+
+MTCNN detecta el rostro con confianza $\ProbAdos$ en $\BoxAdos$, aislando ojos, nariz y boca para comparar únicamente la identidad facial frente a $A_1$.
+
+\figretrato{04_crop_a2_meryl2.pdf}{0.27}{Recorte facial $A_2$ generado por MTCNN ($\CropDimAdos$~px) sin fondo ni vestimenta.}{fig:crop_a2}
+
+\clearpage
+\subsection*{Sujeto distinto: Arturo Vidal ($B_1$)}
+
+Como identidad distinta se añade el retrato frontal $B_1$ (\texttt{arturovidal.png}), lo que permite medir la separación angular entre rostros de diferentes personas.
+
+\figretrato{05_input_b1_arturo.pdf}{0.27}{Imagen de entrada $B_1$ (\texttt{arturovidal.png}, $468\times706$~px): fotografía frontal empleada como sujeto impostor.}{fig:input_b1}
+
+MTCNN encuadra el rostro de $B_1$ con probabilidad $\ProbBuno$ en $\BoxBuno$, eliminando la camiseta y el borde superior antes de calcular el vector de 512 elementos.
+
+\figretrato{06_crop_b1_arturo.pdf}{0.27}{Recorte facial $B_1$ extraído por MTCNN ($\CropDimBuno$~px), listo para ingresar a AdaFace.}{fig:crop_b1}
+
+\clearpage
+\subsection*{Resultados de verificación 1:1 en el caso práctico}
+
+La tabla~\ref{tab:basico} reúne las normas de calidad $\|\mathbf{f}\|_2$, los puntajes de similitud coseno, el ángulo entre descriptores y la decisión con $\theta = \UmbralDecision$.
+
+\begin{table}[H]\centering\small
+\caption{Verificación 1:1 en el caso práctico con MTCNN + AdaFace ($\theta = \UmbralDecision$).}
+\label{tab:basico}
+\input{tabla_basico}
+\end{table}
+
+\textbf{Resultado.}
+El par de la misma persona $(A_1, A_2)$ alcanza $s = \ScoreMerylMeryl$ ($\alpha = \AnguloMerylMeryl^{\circ}$), muy por encima de $\UmbralDecision$. Los dos cruces con Arturo Vidal quedan cerca de cero ($\ScoreMerylUnoArturo$ y $\ScoreMerylDosArturo$, ángulos de $\AnguloMerylUnoArturo^{\circ}$ y $\AnguloMerylDosArturo^{\circ}$), separando ambas identidades sin duda.
+
+% =============================================================================
+\section{Evaluación biométrica en el dataset ORL}
+% =============================================================================
+
+El conjunto \texttt{ORL} reúne $400$ imágenes en escala de grises ($80\times80$~px) de $40$ sujetos, con $10$ fotos por persona y cambios moderados de gesto, luz y gafas. Primero se repitieron las cuatro comparaciones individuales del cuaderno entre los sujetos 18 y 19.
+
+\begin{table}[H]\centering\small
+\caption{Comparaciones 1:1 preliminares entre los sujetos 18 y 19 en \texttt{ORL} ($\theta = \UmbralDecision$).}
+\label{tab:orl_pares}
+\input{tabla_orl_pares}
+\end{table}
+
+\textbf{Métricas biométricas.}
+Con la matriz $Z = X X^{\mathsf{T}}$ se separan pares genuinos ($\mathcal{S}_G$, misma persona) e impostores ($\mathcal{S}_I$, personas distintas). Para cada umbral $\theta$ se miden la tasa de falsa aceptación ($\text{FMR}$), la tasa de falso rechazo ($\text{FNMR}$), su punto de cruce ($\text{EER}$) y la decidibilidad $d'$:
+\begin{equation}
+  \text{FMR}(\theta) = \frac{|\{s\in\mathcal{S}_I : s\ge\theta\}|}{|\mathcal{S}_I|},
+  \quad
+  \text{FNMR}(\theta) = \frac{|\{s\in\mathcal{S}_G : s<\theta\}|}{|\mathcal{S}_G|},
+  \quad
+  d' = \frac{|\mu_G - \mu_I|}{\sqrt{\tfrac{1}{2}(\sigma_G^2+\sigma_I^2)}}.
+  \label{eq:metricas}
+\end{equation}
+
+\clearpage
+\subsection*{Matriz de similitud completa en ORL ($400\times400$)}
+
+\panel{07_orl_matriz_similitud.pdf}{0.56}{Matriz de similitud coseno $Z = X X^{\mathsf{T}}$ ($400\times400$) en \texttt{ORL}. Destacan $40$ bloques diagonales brillantes de $10\times10$ frente al fondo impostor oscuro.}{fig:orl_matriz}
+
+\textbf{Lectura.}
+La matriz contiene $160\,000$ comparaciones: $\OrlParesGenuinos$ pares genuinos ($\OrlParesGenuinosSinDiag$ cruces distintos más $400$ diagonales $Z_{ii}=1$) y $\OrlParesImpostores$ pares impostores. Todos los bloques diagonales se distinguen con nitidez sobre un fondo homogéneo cercano a $0{,}0$.
+
+\clearpage
+\subsection*{Curva ROC y distribución de puntajes en ORL}
+
+\panel{08_orl_curva_roc.pdf}{0.32}{Curva ROC ($1-\text{FNMR}$ frente a $\text{FMR}$) sobre \texttt{ORL}, con $\text{AUC} = \OrlAuc$.}{fig:orl_roc}
+
+\panel{09_orl_distribuciones.pdf}{0.32}{Distribuciones de puntajes genuinos ($n=\OrlParesGenuinos$) e impostores ($n=\OrlParesImpostores$) en \texttt{ORL}.}{fig:orl_dist}
+
+\textbf{Interpretación.}
+En \texttt{ORL} no existe solapamiento entre poblaciones: el menor puntaje genuino ($\OrlThetaEer$) supera al mayor impostor ($0{,}3000$), logrando $\text{AUC} = \OrlAuc$ y $d' = \OrlDPrime$. La barra estrecha en $s = 1{,}0$ corresponde a las $400$ autocomparaciones diagonales $Z_{ii}=1$ del protocolo.
+
+\clearpage
+\subsection*{Curvas FMR/FNMR y curva DET en ORL}
+
+\panel{10_orl_fmr_fnmr.pdf}{0.32}{Curvas $\text{FMR}(\theta)$ y $\text{FNMR}(\theta)$ frente al umbral en \texttt{ORL}, con cruce en $\theta_{\text{EER}} = \OrlThetaEer$.}{fig:orl_fmr_fnmr}
+
+\panel{11_orl_curva_det.pdf}{0.32}{Curva DET ($\text{FNMR}$ frente a $\text{FMR}$) en \texttt{ORL}.}{fig:orl_det}
+
+\textbf{Resultado.}
+Existe un margen amplio entre $\theta \approx 0{,}30$ y $\theta \approx 0{,}55$ con error prácticamente nulo. Tanto el cruce $\text{EER}$ (\OrlEerPct\,\%, igual sin diagonal) como los puntos estrictos $\text{FMR1000}$ (\OrlFmrMilPct\,\%) y $\text{ZeroFMR}$ (\OrlZeroFmrPct\,\%) confirman una separación limpia en condiciones controladas.
+
+\clearpage
+% =============================================================================
+\section{Evaluación bajo degradación severa en el dataset AR-LQ}
+% =============================================================================
+
+El conjunto \texttt{AR-LQ} eleva la dificultad a $3\,600$ imágenes ($100$ sujetos $\times$ $36$ muestras), sumando oclusiones fuertes (gafas oscuras y bufandas) junto a desenfoque (\texttt{B1..B5}) y baja resolución extrema (\texttt{L1..L5} hasta $5\times7$~px). La matriz $Z = X X^{\mathsf{T}}$ evalúa $12\,960\,000$ pares ($\ArlqParesGenuinos$ genuinos y $\ArlqParesImpostores$ impostores).
+
+\panel{12_arlq_matriz_similitud.pdf}{0.52}{Matriz de similitud $Z = X X^{\mathsf{T}}$ ($3600\times3600$) en \texttt{AR-LQ}. Se ven los $100$ bloques de $36\times36$ con franjas internas atenuadas por las muestras más degradadas.}{fig:arlq_matriz}
+
+\textbf{Lectura.}
+A diferencia de \texttt{ORL}, dentro de cada bloque diagonal aparecen líneas oscuras donde las imágenes más pequeñas (\texttt{L4}, \texttt{L5}) o muy borrosas (\texttt{B5}) pierden similitud incluso frente a otras fotos del mismo sujeto.
+
+\clearpage
+\subsection*{Curva ROC y distribución de puntajes en AR-LQ}
+
+\panel{13_arlq_curva_roc.pdf}{0.32}{Curva ROC de AdaFace sobre el conjunto completo \texttt{AR-LQ} ($\text{AUC} = \ArlqAuc$).}{fig:arlq_roc}
+
+\panel{14_arlq_distribuciones.pdf}{0.32}{Distribuciones de puntajes genuinos ($n=\ArlqParesGenuinos$) e impostores ($n=\ArlqParesImpostores$) en \texttt{AR-LQ}.}{fig:arlq_dist}
+
+\textbf{Interpretación.}
+Mientras los impostores siguen agrupados cerca de $\mu_I = \ArlqMediaImpostora$, los pares genuinos forman \textbf{dos grupos claros} ($\mu_G = \ArlqMediaGenuina$, $d' = \ArlqDPrime$). El grupo alto ($s\approx 0{,}6$) corresponde a fotos nítidas o con degradación leve; el grupo bajo ($s\approx 0{,}0$) surge de miniaturas de $8\times11$ y $5\times7$~px donde ya no queda información facial reconocible.
+
+\clearpage
+\subsection*{Curvas FMR/FNMR y curva DET en AR-LQ}
+
+\panel{15_arlq_fmr_fnmr.pdf}{0.32}{Curvas $\text{FMR}(\theta)$ y $\text{FNMR}(\theta)$ en \texttt{AR-LQ}, con cruce en $\theta_{\text{EER}} = \ArlqThetaEer$ ($\text{EER} =$ \ArlqEerPct\,\%).}{fig:arlq_fmr_fnmr}
+
+\panel{16_arlq_curva_det.pdf}{0.32}{Curva DET en \texttt{AR-LQ}, mostrando el aumento de falso rechazo bajo requisitos estrictos de seguridad.}{fig:arlq_det}
+
+\textbf{Resultado.}
+El grupo genuino degradado desplaza el punto de equilibrio a $\theta_{\text{EER}} = \ArlqThetaEer$ con $\text{EER} =$ \ArlqEerPct\,\% (\ArlqEerSinDiagPct\,\% sin diagonal). Al exigir baja falsa aceptación ($\text{FMR100}$ y $\text{FMR1000}$), el falso rechazo sube a \ArlqFmrCienPct\,\% y \ArlqFmrMilPct\,\%.
+
+\clearpage
+\subsection*{Comparación biométrica directa: ORL frente a AR-LQ}
+
+La tabla~\ref{tab:biometrica} resume lado a lado todas las métricas obtenidas en ambos conjuntos bajo el mismo modelo AdaFace \texttt{IR-101}.
+
+\begin{table}[H]\centering\small
+\caption{Comparación biométrica global entre \texttt{ORL} y \texttt{AR-LQ} con AdaFace (\texttt{IR-101 / WebFace12M}).}
+\label{tab:biometrica}
+\input{tabla_biometrica}
+\end{table}
+
+\textbf{Análisis.}
+El contraste es claro: el modelo no falla por confundir identidades distintas ($\mu_I$ sigue bajo en ambos conjuntos), sino porque en \texttt{AR-LQ} una fracción de las capturas extremas pierde casi toda la señal facial y cae sobre la zona impostora.
+
+% =============================================================================
+\section{Identificación 1:N y sensibilidad a la degradación}
+% =============================================================================
+
+En un sistema real la galería enrolada se toma una sola vez en buena calidad. Por ello, se enroló la primera foto frontal neutra (\texttt{yy=01}) de los $100$ sujetos en la matriz $\mathbf{Y}\in\mathbb{R}^{100\times512}$ y se buscaron las $3\,500$ imágenes restantes mediante $\mathbf{s}=\mathbf{Y}\mathbf{x}^{\mathsf{T}}$. Aplicado sobre \texttt{ORL} ($40$ sujetos en galería y $360$ consultas), este protocolo alcanzó \OrlRankUnoPct\,\% en \emph{Rank-1}.
+
+\clearpage
+\subsection*{Desempeño 1:N por nivel de desenfoque y baja resolución}
+
+\begin{table}[H]\centering\small
+\caption{Identificación 1:N ($\mathbf{s}=\mathbf{Y}\mathbf{x}^{\mathsf{T}}$ frente a galería \texttt{yy=01}) y verificación ($\theta=\UmbralDecision$) por condición en \texttt{AR-LQ}.}
+\label{tab:condiciones}
+\input{tabla_condiciones_arlq}
+\end{table}
+
+\panel{17_arlq_degradacion_condiciones.pdf}{0.34}{Exactitud \emph{Rank-1} (1:N) en cada condición de \texttt{AR-LQ} frente a la galería frontal neutra \texttt{yy=01}.}{fig:arlq_condiciones}
+
+\textbf{Análisis.}
+En las $2\,500$ fotos originales (\texttt{02--26}, incluso con gafas y bufanda), AdaFace alcanza \CondOrigRankUnoPct\,\% en \emph{Rank-1} y sostiene \CondBcuatroRankUnoPct\,\% en desenfoque de \texttt{B1} a \texttt{B4} (cayendo recién a \CondBcincoRankUnoPct\,\% en \texttt{B5}).
+
+En baja resolución, mantiene \CondLunoRankUnoPct\,\% en \texttt{L1} ($48\times66$~px), cae a \CondLdosRankUnoPct\,\% en \texttt{L2} ($24\times33$~px) y \CondLtresRankUnoPct\,\% en \texttt{L3} ($15\times22$~px), y llega al azar (\CondLcuatroRankUnoPct\,\%) en \texttt{L4} y \texttt{L5}. A la par, la norma $\|\mathbf{f}\|_2$ baja de $\CondLunoNorma$ a $\CondLcincoNorma$, confirmando su utilidad para detectar capturas sin calidad suficiente.
+
+\clearpage
+% =============================================================================
+\section{Conclusiones y entrega verificada}
+% =============================================================================
+
+\begin{enumerate}
+  \item Los descriptores unitarios de AdaFace ($\|\mathbf{x}\|_2=1$) permiten verificar e identificar rostros mediante simples productos punto. En el caso práctico 1:1 separaron con holgura a Meryl Streep ($s = \ScoreMerylMeryl$) de Arturo Vidal ($\ScoreMerylUnoArturo$ y $\ScoreMerylDosArturo$) usando $\theta = \UmbralDecision$.
+  \item En condiciones controladas (\texttt{ORL}, $160\,000$ pares), el modelo logró separación completa: $\text{AUC} = \OrlAuc$, $\text{EER} =$ \OrlEerPct\,\%, $d' = \OrlDPrime$ y \OrlRankUnoPct\,\% de acierto \emph{Rank-1} en búsqueda 1:N.
+  \item En \texttt{AR-LQ} ($12{,}96$ millones de pares), el $\text{EER}$ subió a \ArlqEerPct\,\% ($\text{AUC} = \ArlqAuc$) porque las capturas extremas (\texttt{L4}, \texttt{L5} y \texttt{B5}) generan un segundo pico genuino cercano a cero.
+  \item En búsqueda 1:N frente a galería limpia (\texttt{yy=01}, \ArlqRankUnoGlobalPct\,\% global), el límite práctico de resolución se ubica alrededor de $24\times33$~px (\texttt{L2}); debajo de $8\times11$~px el modelo equivale al azar y la caída de $\|\mathbf{f}\|_2$ ($\CondLunoNorma \to \CondLcincoNorma$) permite filtrarlo antes de decidir.
+\end{enumerate}
+
+\textbf{Límites.}
+Se mantuvo la convención del cuaderno guía que incluye la diagonal $Z_{ii}=1$ en $\mathcal{S}_G$, pero también se auditó sin diagonal (\OrlEerSinDiagPct\,\% en \texttt{ORL} y \ArlqEerSinDiagPct\,\% en \texttt{AR-LQ}). En \texttt{ORL} y \texttt{AR-LQ} se usó reescalado directo a $112\times112$~px porque MTCNN no detecta rostros en miniaturas de $5\times7$~px. Como mejora práctica se recomienda rechazar capturas con norma $\|\mathbf{f}\|_2$ baja o aplicar restauración facial previa.
+
+\begin{table}[H]\centering\small
+\caption{Cobertura verificada de los entregables de la Tarea 08.}
+\label{tab:entregables}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X}\toprule
+Componente & Evidencia verificada\\\midrule
+Datos limpios & \texttt{ORL} ($400$ PNG) y \texttt{AR-LQ} ($3\,600$ PNG) sin basura \texttt{\_\_MACOSX}/\texttt{.\_*}.\\
+Inferencia GPU & MTCNN + AdaFace \texttt{IR-101}, \texttt{USE\_FLIP=True} y métricas en \texttt{metricas.json}.\\
+Figuras ($17$) & Pares \texttt{.pdf} y \texttt{.png} ($240$~DPI), estrictamente una sola imagen por figura.\\
+Cuaderno Colab & \texttt{FaceRecognition\_AdaFace\_completo.ipynb} ejecutado sin errores.\\
+Informe LaTeX & \texttt{main.pdf} compilado sin advertencias y paquete \texttt{entrega\_latex\_overleaf.zip}.\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Organización y verificación.}
+Todo el desarrollo se mantiene en \texttt{proceso/} y las copias finales en \texttt{COLAB/}, \texttt{LATEX/}, \texttt{IMG/} y \texttt{PYTHON/}. Los scripts reproducen los resultados y validan la compilación limpia del archivo de Overleaf:
+
+\begin{lstlisting}
+python proceso/python/generar_informe.py
+python proceso/python/publicar.py
+python proceso/python/verificar_entrega.py
+\end{lstlisting}
+
+\end{document}

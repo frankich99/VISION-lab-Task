@@ -1,0 +1,19 @@
+\begin{tabular}{lrr}\toprule
+Indicador biométrico & Dataset \texttt{ORL} & Dataset \texttt{AR-LQ}\\\midrule
+Sujetos $\times$ muestras ($N$ imágenes) & $40 \times 10$ ($400$) & $100 \times 36$ ($3\,600$)\\
+Comparaciones totales en $Z = XX^{\mathsf{T}}$ & 160\,000 & 12\,960\,000\\
+Pares genuinos (con diag.\ / sin diag.) & 4\,000 / 3\,600 & 129\,600 / 126\,000\\
+Pares impostores ($y_i \neq y_j$) & 156\,000 & 12\,830\,400\\
+Media y desv.\ est.\ genuina ($\mu_G \pm \sigma_G$) & $0{,}7593 \pm 0{,}1384$ & $0{,}4524 \pm 0{,}2702$\\
+Media y desv.\ est.\ impostora ($\mu_I \pm \sigma_I$) & $0{,}0246 \pm 0{,}0616$ & $0{,}0502 \pm 0{,}0858$\\
+Índice de decidibilidad ($d'$) & 6{,}86 & 2{,}01\\
+\emph{Equal Error Rate} ($\text{EER}$, \%) & 0{,}00\,\% & 14{,}75\,\%\\
+$\text{EER}$ excluyendo diagonal $i \neq j$ (\%) & 0{,}00\,\% & 15{,}08\,\%\\
+Umbral óptimo en el EER ($\theta_{\text{EER}}$) & 0{,}3288 & 0{,}1202\\
+$\text{FMR100}$ ($\text{FNMR}$ @ $\text{FMR}=1$\,\%) & 0{,}00\,\% & 28{,}67\,\%\\
+$\text{FMR1000}$ ($\text{FNMR}$ @ $\text{FMR}=0{,}1$\,\%) & 0{,}00\,\% & 96{,}10\,\%\\
+$\text{ZeroFMR}$ ($\text{FNMR}$ @ $\text{FMR}=0$\,\%) & 0{,}00\,\% & 97{,}22\,\%\\
+Área bajo la curva ROC ($\text{AUC}$) & 1{,}00000 & 0{,}8942\\
+Norma media de calidad AdaFace ($\overline{\|\mathbf{f}\|_2}$) & 24{,}34 & 23{,}90\\
+Identificación 1:N cerrada (\emph{Rank-1}, galería \texttt{01}) & 100{,}00\,\% & 89{,}97\,\%\\\bottomrule
+\end{tabular}
