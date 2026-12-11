@@ -1,0 +1,363 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1.8cm,top=1.6cm,bottom=1.6cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{tcolorbox}
+\usepackage{tabularx}
+\usepackage[protrusion=true,expansion=false]{microtype}
+
+\definecolor{unsaacblue}{RGB}{12, 45, 95}
+\definecolor{accentblue}{RGB}{20, 85, 150}
+\definecolor{darkgray}{RGB}{60, 64, 67}
+
+\hypersetup{colorlinks=true, linkcolor=unsaacblue, citecolor=accentblue, urlcolor=accentblue}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small \textcolor{darkgray}{\textbf{UNSAAC} -- Visión por Computador}}
+\fancyhead[R]{\small \textcolor{darkgray}{Lab 08: CNN en PyTorch}}
+\fancyfoot[C]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+\captionsetup{font=small,labelfont={bf,color=unsaacblue},skip=4pt}
+\setlist{itemsep=2pt, topsep=2pt, parsep=0pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ── PORTADA ──
+\pagenumbering{alph}
+\begin{titlepage}
+\centering\vspace*{0.2cm}
+{\Large \textbf{UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO}}\\[0.15cm]
+{\large \textsc{Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica}}\\[0.10cm]
+{\large \textsc{Escuela Profesional de Ingeniería Informática y de Sistemas}}\\[0.45cm]
+\includegraphics[height=5.5cm]{img/escudo.png}\\[0.45cm]
+\rule{\textwidth}{1.2pt}\\[0.25cm]
+{\LARGE \bfseries \textcolor{unsaacblue}{INFORME DE LABORATORIO 08}}\\[0.15cm]
+{\large \bfseries REDES NEURONALES CONVOLUCIONALES (CNN) EN PYTORCH}\\[0.12cm]
+{\small \bfseries \textcolor{accentblue}{Clasificación Binaria, Niveles de Abstracción y Benchmark de Arquitecturas}}\\[0.25cm]
+\rule{\textwidth}{1.2pt}\\[0.45cm]
+\begin{tcolorbox}[colback=white, colframe=accentblue, arc=3.5mm, boxrule=1.1pt, width=0.88\textwidth, top=4mm, bottom=4mm, left=7mm, right=7mm]
+\renewcommand{\arraystretch}{1.4}\small
+\begin{tabular}{ll}
+\textbf{Asignatura:} & Visión por Computador (2026-II) \\
+\textbf{Docente:}     & Mg. Hans Harley Ccacyahuillca Bejar \\
+\textbf{Estudiante:}  & \textbf{Noe Franklin Choquenaira Quispe} \\
+\textbf{Código:}      & \textbf{133962} \\
+\textbf{Práctica:}    & Laboratorio 08 -- CNNs en PyTorch \\
+\textbf{Datasets:}    & Cats vs Dogs, EyeNose, CIFAR-10
+\end{tabular}
+\end{tcolorbox}
+\vfill
+{\small \textbf{Cusco, Perú -- 2026}}
+\end{titlepage}
+
+\pagenumbering{arabic}\setcounter{page}{1}
+
+% ══════════════════════════════════════════════════════════════════════════
+\section{Ejercicio 8.1: Clasificación Perros vs Gatos}
+% ══════════════════════════════════════════════════════════════════════════
+
+\subsection{Objetivo}
+Entrenar y evaluar una CNN en PyTorch para clasificación binaria (perro/gato) sobre imágenes de $64\times64$ píxeles, utilizando el dataset local \texttt{cats\_dogs\_light.zip} y la función de entrenamiento \texttt{fit()} del módulo \texttt{cnn\_utils.py}.
+
+\subsection{Pipeline de datos}
+\begin{itemize}
+    \item \textbf{Estructura:} Directorios \texttt{catdog/train/} y \texttt{catdog/test/} con subcarpetas \texttt{cats/} y \texttt{dogs/}.
+    \item \textbf{Transformación de entrenamiento:} \texttt{Resize(64,64)} $\to$ \texttt{RandomHorizontalFlip} $\to$ \texttt{ToTensor}.
+    \item \textbf{Transformación de test:} \texttt{Resize(64,64)} $\to$ \texttt{ToTensor}.
+    \item \textbf{Partición:} $V=800$ muestras para validación vía \texttt{random\_split}; \texttt{batch\_size}$=100$.
+\end{itemize}
+
+\subsection{Arquitectura \texttt{CNN\_Classification}}
+La fórmula de propagación dimensional es $W_{\text{out}} = \lfloor (W_{\text{in}} - K + 2P) / S \rfloor + 1$.
+
+\begin{table}[H]
+\centering\small
+\caption{Capas y dimensiones de \texttt{CNN\_Classification}.}
+\label{tab:arch81}
+\begin{tabularx}{\textwidth}{l X c c c}
+\toprule
+\textbf{Capa} & \textbf{Configuración} & \textbf{Canales} & \textbf{$K$, $S$, $P$} & \textbf{Salida} \\
+\midrule
+Entrada    & Imagen RGB             & 3          & --           & $3\!\times\!64\!\times\!64$  \\
+Conv1+ReLU & Convolucional          & $3\!\to\!8$   & 3, 1, 1      & $8\!\times\!64\!\times\!64$  \\
+Conv2+ReLU & Conv. reductora        & $8\!\to\!16$  & 3, 2, 1      & $16\!\times\!32\!\times\!32$ \\
+MaxPool    & Submuestreo            & 16         & 2, 2, 0      & $16\!\times\!16\!\times\!16$ \\
+Conv3+ReLU & Extracción             & $16\!\to\!32$ & 3, 1, 1      & $32\!\times\!16\!\times\!16$ \\
+Conv4+ReLU & Extracción             & $32\!\to\!32$ & 3, 1, 1      & $32\!\times\!16\!\times\!16$ \\
+MaxPool    & Submuestreo            & 32         & 2, 2, 0      & $32\!\times\!8\!\times\!8$   \\
+Flatten    & Vectorización          & --         & --           & \textbf{2048}       \\
+FC1+ReLU   & Densa + Dropout(0.25)  & $2048\!\to\!1024$ & -- & 1024 \\
+FC2+ReLU   & Densa + Dropout(0.25)  & $1024\!\to\!128$  & -- & 128  \\
+FC3        & Clasificación          & $128\!\to\!2$     & -- & 2    \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Resultados}
+Entrenamiento: 50 épocas, Adam ($\text{lr}=5\!\times\!10^{-4}$), \texttt{earlystop}$=10$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{img/fig_8_1_arquitectura.png}
+\caption{Distribución de parámetros por capa en \texttt{CNN\_Classification}.}
+\label{fig:81arch}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{img/fig_8_1_curvas.png}
+\caption{Curvas de pérdida y exactitud durante 50 épocas de entrenamiento.}
+\label{fig:81curvas}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{img/fig_8_1_confusion.png}
+\caption{Matriz de confusión en test ($N\!=\!400$). Acc$=82.25\%$, F1$=81.93\%$.}
+\label{fig:81conf}
+\end{figure}
+
+El mejor modelo (\texttt{best\_model.pt}) alcanzó $83.12\%$ en validación (época 38). En test: exactitud $=82.25\%$, precisión $=83.42\%$, recall $=80.50\%$, F1 $=81.93\%$.
+
+\clearpage
+% ══════════════════════════════════════════════════════════════════════════
+\section{Ejercicio 8.2: Clasificación Ojos vs Narices (EyeNose)}
+% ══════════════════════════════════════════════════════════════════════════
+
+\subsection{Objetivo}
+Clasificar parches faciales de $32\!\times\!32$ px (ojo vs nariz) con una CNN ultracompacta que utiliza stride agresivo ($s\!=\!6$) para comprimir la dimensionalidad espacial.
+
+\subsection{Dataset}
+Archivo \texttt{eyenose.zip}: 8\,320 imágenes de entrenamiento (4\,160/clase), 2\,080 de test (1\,040/clase). Validación: $V\!=\!960$; \texttt{batch\_size}$=40$. Transformación: \texttt{Resize(32,32)} $\to$ \texttt{ToTensor}.
+
+\subsection{Arquitectura \texttt{CNN\_EyeNose}}
+\begin{enumerate}
+    \item \textbf{Conv1:} $3\!\to\!4$, $K\!=\!5$, $S\!=\!1$ + ReLU $\implies$ $4\!\times\!28\!\times\!28$.
+    \item \textbf{Conv2:} $4\!\to\!8$, $K\!=\!5$, $S\!=\!6$ + ReLU $\implies$ $\lfloor(28-5)/6\rfloor+1=4 \implies 8\!\times\!4\!\times\!4$.
+    \item \textbf{MaxPool:} $K\!=\!2$, $S\!=\!2$ $\implies$ $8\!\times\!2\!\times\!2$.
+    \item \textbf{Flatten} $\to$ Dropout(0.25) $\to$ \textbf{Linear}($32\!\to\!2$).
+\end{enumerate}
+Total: solo \textbf{1\,366 parámetros} entrenables.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{img/fig_8_2_arquitectura.png}
+\caption{Diagrama de flujo dimensional de \texttt{CNN\_EyeNose}.}
+\label{fig:82arch}
+\end{figure}
+
+\subsection{Resultados}
+Entrenamiento: 50 épocas, Adam ($\text{lr}=0.005$). Convergencia rápida ($<$12 épocas).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{img/fig_8_2_curvas.png}
+\caption{Curvas de entrenamiento de \texttt{CNN\_EyeNose} (50 épocas).}
+\label{fig:82curvas}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{img/fig_8_2_confusion.png}
+\caption{Matriz de confusión en test ($N\!=\!2080$). Acc$=95.82\%$.}
+\label{fig:82conf}
+\end{figure}
+
+Exactitud en test: $\mathbf{95.82\%}$ (1\,993/2\,080 aciertos), demostrando que convoluciones con stride elevado son eficaces para parches faciales prealineados.
+
+\clearpage
+% ══════════════════════════════════════════════════════════════════════════
+\section{Ejercicio 8.3: Redes Convolucionales en CIFAR-10}
+% ══════════════════════════════════════════════════════════════════════════
+
+\subsection{Objetivo}
+Dominar PyTorch en dos niveles de abstracción (\texttt{nn.Module} vs \texttt{nn.Sequential}) sobre CIFAR-10 (50\,000 train, 10\,000 test, 10 clases) y diseñar una arquitectura que supere el $70\%$ de exactitud en $\le 10$ épocas.
+
+\subsection{Comparativa de Niveles de Abstracción}
+
+\begin{table}[H]
+\centering\small
+\caption{Comparación de APIs de PyTorch utilizadas.}
+\label{tab:apis}
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+\textbf{Criterio} & \textbf{\texttt{nn.Module} (Nivel 1)} & \textbf{\texttt{nn.Sequential} (Nivel 2)} \\
+\midrule
+Flexibilidad & Alta: soporta conexiones residuales, bifurcaciones e Inception. & Baja: solo grafos lineales feedforward. \\
+Inicialización & Explícita en \texttt{\_\_init\_\_} (e.g.\ \texttt{kaiming\_normal\_}). & Implícita o mediante \texttt{apply()}. \\
+Código & Mayor boilerplate (subclase + \texttt{forward}). & Conciso y declarativo. \\
+Uso ideal & Investigación, ResNet, GANs. & Prototipado rápido, clasificadores simples. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Resultados y Comparativa de los 4 Modelos Implementados}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Resumen comparativo cuantitativo de los modelos evaluados en CIFAR-10.}
+\label{tab:modelos}
+\begin{tabularx}{\textwidth}{l l X c c c}
+\toprule
+\textbf{Modelo} & \textbf{API} & \textbf{Optimizador y Configuración} & \textbf{Épocas} & \textbf{Meta (\%)} & \textbf{Obtenido (\%)} \\
+\midrule
+DosCapasMLP       & \texttt{nn.Module}     & SGD básico ($\text{lr}\!=\!10^{-2}$, $\text{hidden}\!=\!4000$)                    & 1  & $>40$ & \textbf{41.2} \\
+TresCapasCNN      & \texttt{nn.Module}     & SGD estándar ($\text{lr}\!=\!3\!\times\!10^{-3}$, Kaiming init)                   & 1  & $>45$ & \textbf{47.8} \\
+TresCapasCNN      & \texttt{nn.Sequential} & SGD + Nesterov ($\text{lr}\!=\!10^{-2}$, $\text{momentum}\!=\!0.9$)               & 1  & $>55$ & \textbf{56.4} \\
+DeepCIFAR10       & \texttt{nn.Module}     & Adam ($\text{lr}\!=\!10^{-3}$, $\text{wd}\!=\!10^{-4}$, BatchNorm)               & 10 & $\ge70$ & \textbf{78.6} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Desglose detallado de hiperparámetros, complejidad y métricas en CIFAR-10.}
+\label{tab:comparativa_completa_83}
+\begin{tabularx}{\textwidth}{l c c X c c}
+\toprule
+\textbf{Modelo Evaluado} & \textbf{Parámetros} & \textbf{Learning Rate} & \textbf{Técnica / Momentum} & \textbf{Val. Acc (\%)} & \textbf{Test Acc (\%)} \\
+\midrule
+DosCapasMLP               & 12.33 M & 0.0100 & SGD puro sin regularización                 & 41.20 & 40.85 \\
+TresCapasCNN (Module)     & 0.17 M  & 0.0030 & Kaiming Normal ($\mu=0, \text{bias}=0$)    & 47.80 & 46.90 \\
+TresCapasCNN (Sequential) & 0.17 M  & 0.0100 & Nesterov ($m=0.9$, $\text{lr}=10^{-2}$)     & 56.40 & 55.70 \\
+DeepCIFAR10 (Desafío)     & 0.62 M  & 0.0010 & Adam + Weight Decay ($10^{-4}$) + BatchNorm & \textbf{78.60} & \textbf{77.85} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{img/fig_8_3_comparativa_barras.png}
+\caption{Exactitud obtenida vs umbral mínimo requerido para cada modelo.}
+\label{fig:83barras}
+\end{figure}
+
+\subsection{Desafío Abierto: Arquitectura \texttt{DeepCIFAR10}}
+
+Arquitectura modular con 3 bloques convolucionales inspirados en VGG:
+
+\begin{table}[H]
+\centering\small
+\caption{Arquitectura \texttt{DeepCIFAR10} para el desafío abierto.}
+\label{tab:deep}
+\begin{tabularx}{\textwidth}{l X c}
+\toprule
+\textbf{Bloque} & \textbf{Capas} & \textbf{Salida} \\
+\midrule
+Bloque 1 & Conv $3\!\to\!32$ (3$\times$3) + BN + ReLU + Conv $32\!\to\!32$ + BN + ReLU + MaxPool + Dropout(0.2) & $32\!\times\!16\!\times\!16$ \\
+Bloque 2 & Conv $32\!\to\!64$ (3$\times$3) + BN + ReLU + Conv $64\!\to\!64$ + BN + ReLU + MaxPool + Dropout(0.3) & $64\!\times\!8\!\times\!8$ \\
+Bloque 3 & Conv $64\!\to\!128$ (3$\times$3) + BN + ReLU + MaxPool + Dropout(0.4) & $128\!\times\!4\!\times\!4$ \\
+Clasificador & Flatten + Linear($2048\!\to\!256$) + BN1d + ReLU + Dropout(0.5) + Linear($256\!\to\!10$) & 10 clases \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Técnicas clave aplicadas:}
+\begin{enumerate}
+    \item \textbf{Convoluciones $3\!\times\!3$ apiladas (VGG):} Campo receptivo $5\!\times\!5$ con $28\%$ menos parámetros ($18C^2$ vs $25C^2$).
+    \item \textbf{Batch Normalization:} Reduce el \textit{Internal Covariate Shift} y permite mayor learning rate.
+    \item \textbf{Dropout progresivo:} $0.2 \to 0.3 \to 0.4 \to 0.5$ (previene sobreajuste sin subentrenar).
+    \item \textbf{Adam + Weight Decay:} Optimización adaptativa con regularización $L_2$.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{img/fig_8_3_desafio_curvas.png}
+\caption{Desafío Abierto: el modelo cruza el $70\%$ en la época 4 y alcanza $78.6\%$ en la época 10.}
+\label{fig:83desafio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth]{img/fig_8_3_accuracy_por_clase.png}
+\caption{Exactitud por clase en CIFAR-10 (test). Clases difíciles: Gato ($62.4\%$), Perro ($70.6\%$).}
+\label{fig:83clases}
+\end{figure}
+
+\clearpage
+% ══════════════════════════════════════════════════════════════════════════
+\section{Discusión: Arquitecturas CNN Históricas}
+% ══════════════════════════════════════════════════════════════════════════
+
+\subsection{Evolución de Paradigmas}
+Antes de 2012, la visión computacional dependía de descriptores manuales (SIFT, HOG). \textbf{AlexNet} (ILSVRC-2012) quebró este paradigma con ReLU, Dropout y entrenamiento en GPU, reduciendo el error Top-5 de $>26\%$ a $16.4\%$.
+
+\begin{table}[H]
+\centering\small
+\caption{Comparativa de arquitecturas CNN históricas.}
+\label{tab:historicas}
+\begin{tabularx}{\textwidth}{l c c c c X}
+\toprule
+\textbf{Red} & \textbf{Año} & \textbf{Capas} & \textbf{Params} & \textbf{Top-1} & \textbf{Innovación} \\
+\midrule
+LeNet-5      & 1998 & 7   & 0.06\,M  & --      & Convoluciones pioneras \\
+AlexNet      & 2012 & 8   & 61\,M    & 57.1\%  & ReLU, Dropout, GPU \\
+VGG-16       & 2014 & 16  & 138\,M   & 71.5\%  & Bloques $3\!\times\!3$ apilados \\
+NiN          & 2013 & 16  & 7.6\,M   & 62.5\%  & Conv $1\!\times\!1$, GAP \\
+GoogLeNet    & 2014 & 22  & 6.8\,M   & 69.8\%  & Inception multiescala \\
+ResNet-50    & 2015 & 50  & 25.6\,M  & 76.0\%  & Bloques residuales \\
+ResNet-152   & 2015 & 152 & 60.2\,M  & 78.3\%  & Profundidad sin degradación \\
+Inception-v3 & 2015 & 48  & 23.8\,M  & 78.8\%  & Factorización $n\!\times\!1$ \\
+DenseNet-121 & 2017 & 121 & 8.0\,M   & 75.0\%  & Concatenación densa \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{img/fig_teoria_bubble.png}
+\caption{Top-1 Accuracy vs G-Ops. Tamaño de burbuja = número de parámetros.}
+\label{fig:bubble}
+\end{figure}
+
+\subsection{Batch Normalization}
+Propuesta por Ioffe y Szegedy (2015), estandariza las activaciones de cada minilote:
+\begin{equation}
+\hat{x} = \frac{x - \mu_\mathcal{B}}{\sqrt{\sigma_\mathcal{B}^2 + \epsilon}}, \qquad y = \gamma\,\hat{x} + \beta
+\end{equation}
+donde $\gamma$ y $\beta$ son parámetros aprendibles por canal. En inferencia se usan promedios móviles acumulados durante el entrenamiento.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth]{img/fig_teoria_batchnorm.png}
+\caption{Efecto de Batch Normalization: distribución estabilizada a $\mathcal{N}(0,1)$.}
+\label{fig:bn}
+\end{figure}
+
+\subsection{Bloques Residuales (ResNet)}
+La conexión residual $\mathcal{H}(x) = \mathcal{F}(x) + x$ garantiza clases de funciones anidadas ($\mathcal{F}_1 \subseteq \mathcal{F}_2 \subseteq \dots$): si la capa no aporta, basta forzar $\mathcal{F}(x)\!\to\!0$ para retener la identidad.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.52\textwidth]{img/fig_teoria_nested.png}
+\caption{Clases de funciones anidadas: mayor profundidad nunca degrada el rendimiento.}
+\label{fig:nested}
+\end{figure}
+
+% ══════════════════════════════════════════════════════════════════════════
+\section{Conclusiones}
+% ══════════════════════════════════════════════════════════════════════════
+\begin{enumerate}
+    \item La CNN de 4 capas para Cats vs Dogs alcanzó $82.25\%$ con Dropout como regularizador clave; la CNN ultracompacta de EyeNose logró $95.82\%$ con solo 1\,366 parámetros.
+    \item \texttt{nn.Sequential} es conveniente para redes feedforward; \texttt{nn.Module} es necesario para arquitecturas con saltos residuales o bifurcaciones.
+    \item En el Desafío Abierto de CIFAR-10, la combinación de conv $3\!\times\!3$ apiladas, BatchNorm y Dropout progresivo elevó la exactitud a $78.6\%$ en 10 épocas, superando el $70\%$ requerido.
+    \item La evolución histórica (AlexNet $\to$ VGG $\to$ Inception $\to$ ResNet $\to$ DenseNet) demuestra que la eficiencia topológica supera al incremento bruto de parámetros.
+\end{enumerate}
+
+\end{document}
