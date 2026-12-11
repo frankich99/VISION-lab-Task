@@ -1,0 +1,268 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[margin=1.3cm,top=1.4cm,bottom=1.4cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{tcolorbox}
+\usepackage[protrusion=true,expansion=false]{microtype}
+
+% Paleta institucional UNSAAC
+\definecolor{unsaacblue}{RGB}{12, 45, 95}
+\definecolor{accentblue}{RGB}{20, 85, 150}
+\definecolor{darkgray}{RGB}{60, 64, 67}
+\definecolor{codebg}{RGB}{246, 248, 251}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=unsaacblue,
+    citecolor=accentblue,
+    urlcolor=accentblue
+}
+
+% Cabecera y pie de página
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small \textcolor{darkgray}{\textbf{UNSAAC} -- Visión por Computador}}
+\fancyhead[R]{\small \textcolor{darkgray}{Informe de Ejercicios Propuestos (Lab 07)}}
+\fancyfoot[C]{\small Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+\captionsetup{font=small,labelfont={bf,color=unsaacblue},skip=3pt}
+\setlist{itemsep=1.5pt, topsep=1.5pt, parsep=0pt, partopsep=0pt}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ==============================================================================
+% PORTADA INSTITUCIONAL UNSAAC
+% ==============================================================================
+\pagenumbering{alph}
+\begin{titlepage}
+    \centering
+    \vspace*{0.2cm}
+    
+    {\Large \textbf{UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO}}\\[0.15cm]
+    {\large \textsc{Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica}}\\[0.10cm]
+    {\large \textsc{Escuela Profesional de Ingeniería Informática y de Sistemas}}\\[0.45cm]
+    
+    \includegraphics[height=5.8cm,keepaspectratio]{img/escudo.png}\\[0.45cm]
+    
+    \rule{\textwidth}{1.2pt}\\[0.25cm]
+    {\LARGE \bfseries \textcolor{unsaacblue}{INFORME DE LABORATORIO 07}}\\[0.15cm]
+    {\large \bfseries RESOLUCIÓN INTEGRAL DE LOS EJERCICIOS PROPUESTOS}\\[0.12cm]
+    {\small \bfseries \textcolor{accentblue}{Extracción de Características Locales, Descriptores y Análisis Biométrico en FVC2004}}\\[0.25cm]
+    \rule{\textwidth}{1.2pt}\\[0.5cm]
+    
+    \begin{tcolorbox}[
+        colback=white,
+        colframe=accentblue,
+        arc=3.5mm,
+        boxrule=1.1pt,
+        width=0.88\textwidth,
+        top=5mm,
+        bottom=5mm,
+        left=8mm,
+        right=8mm
+    ]
+        \renewcommand{\arraystretch}{1.42}
+        \small
+        \begin{tabular}{ll}
+            \textbf{Asignatura:} & Visión por Computador (Semestre Académico 2026-II) \\
+            \textbf{Docente:} & Mg. Hans Harley Ccacyahuillca Bejar \\
+            \textbf{Estudiante:} & \textbf{Noe Franklin Choquenaira Quispe} \\
+            \textbf{Código:} & \textbf{133962} \\
+            \textbf{Práctica:} & Laboratorio 07: Extracción de Características y Biometría \\
+            \textbf{Dataset Evaluado:} & FVC2004 DB1\_B (80 huellas dactilares TIFF)
+        \end{tabular}
+    \end{tcolorbox}
+    
+    \vfill
+    {\small \textbf{Cusco, Perú}\\ \textbf{2026}}
+\end{titlepage}
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ==============================================================================
+% 1. EJERCICIO PROPUESTO 1 (PRÁCTICA 1)
+% ==============================================================================
+\section{Ejercicio Propuesto 1: Detección de Segmentos con HoughLinesP}
+
+\textbf{Enunciado y Objetivo:} Implementar un pipeline completo sobre una escena compleja (\texttt{skimage.data.rocket()} o fotografía arquitectónica), integrando: (1) conversión a escala de grises y desenfoque Gaussiano, (2) ajuste de umbrales en detector de bordes Canny, (3) Transformada Probabilística de Hough (\texttt{cv2.HoughLinesP}), y (4) análisis comparativo frente a \texttt{HoughLines} estándar.
+
+\textbf{Desarrollo Metodológico y Resultados:}
+El pipeline aplicó un filtrado Gaussiano con núcleo $5\times 5$ ($\sigma=1.5$) y Canny con umbrales de histéresis $[50, 150]$ (Figura~\ref{fig:prop1}(a)). Sobre el mapa binario de bordes, \texttt{cv2.HoughLinesP} parametrizado con $\rho=1$ px, $\theta=\pi/180$, umbral de votos $=50$, longitud mínima de segmento $\text{minLineLength}=30$ px y distancia máxima de brecha $\text{maxLineGap}=10$ px, detectó con éxito \textbf{48 segmentos de recta finitos} (Figura~\ref{fig:prop1}(c)).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.83\textwidth]{img/propuesto01_houghlinesp.png}
+    \caption{Ejercicio Propuesto 1: (a) Bordes Canny, (b) HoughLines estándar con rectas infinitas, (c) Segmentos finitos con HoughLinesP (48 segmentos), (d) Cuadro comparativo técnico.}
+    \label{fig:prop1}
+\end{figure}
+
+\textbf{Discusión Comparativa: HoughLines vs HoughLinesP:}
+\begin{itemize}[itemsep=1pt]
+    \item \textbf{Salida Geométrica (Finitud):} La transformada \texttt{HoughLines} entrega pares $(\rho, \theta)$ que representan líneas infinitas (Figura~\ref{fig:prop1}(b)). \texttt{HoughLinesP} devuelve directamente los extremos finitos $(x_1, y_1, x_2, y_2)$, delimitando contornos reales de objetos.
+    \item \textbf{Eficiencia y Memoria:} La versión estándar vota en una matriz 2D densa con complejidad $\mathcal{O}(N_{\text{edges}} \cdot N_\theta)$. \texttt{HoughLinesP} muestrea aleatoriamente píxeles de borde, reduciendo drásticamente tiempo y consumo de memoria.
+    \item \textbf{Continuidad:} Mediante \texttt{maxLineGap}, \texttt{HoughLinesP} une automáticamente segmentos colineales fragmentados por sombras o ruido.
+\end{itemize}
+
+\clearpage
+% ==============================================================================
+% 2. EJERCICIO PROPUESTO 2 (PRÁCTICA 2)
+% ==============================================================================
+\section{Ejercicio Propuesto 2: Segmentación del Disco Óptico en Retina}
+
+\textbf{Enunciado y Objetivo:} Detectar el disco óptico y la red vascular en imágenes de fondo de ojo (\texttt{skimage} retina) mediante acumulador de Hough circular y filtrado espectral adaptativo.
+
+\textbf{Desarrollo Metodológico y Resultados:}
+Dado que la retina presenta absorción diferencial de luz, se extrajo el \textbf{canal verde (G)}, el cual maximiza el contraste espectral entre la vasculatura rica en hemoglobina y el fondo retinal (Figura~\ref{fig:prop2}(b)). Se aplicó ecualización de histograma adaptativa limitada por contraste (CLAHE, $\text{clipLimit}=2.0$, rejilla $8\times 8$) y un filtro de mediana de $9\times 9$ para suprimir la textura capilar de fondo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{img/propuesto02_retina_circulos.png}
+    \caption{Ejercicio Propuesto 2: (a) Retina original, (b) Canal verde + CLAHE, (c) Segmentación circular del disco óptico ($r=38$ px), (d) Detección vascular con Canny.}
+    \label{fig:prop2}
+\end{figure}
+
+Mediante \texttt{cv2.HoughCircles} con el método \textit{Hough Gradient} ($dp=1.2$, $\text{minDist}=100$, $\text{param1}=50$, $\text{param2}=30$, rango de radio $r \in [28, 55]$ px), el algoritmo localizó de forma óptima el \textbf{disco óptico} con centro en $(x=77, y=390)$ y radio exacto de \textbf{$r=38$ píxeles} (Figura~\ref{fig:prop2}(c)). Asimismo, la aplicación de Canny sobre el canal ecualizado permitió extraer la red microvascular de soporte (Figura~\ref{fig:prop2}(d)).
+
+\clearpage
+% ==============================================================================
+% 3. EJERCICIO PROPUESTO 3 (PRÁCTICA 3)
+% ==============================================================================
+\section{Ejercicio Propuesto 3: Moravec en data.brick() y Anisotropía}
+
+\textbf{Enunciado y Objetivo:} Aplicar el detector de Moravec sobre \texttt{skimage.data.brick()} con umbralización al percentil 99.5. Responder a las interrogantes planteadas: (1) ¿Cuántas esquinas se detectan?, (2) ¿Detecta correctamente las esquinas de los ladrillos?, y (3) ¿Aparecen falsos positivos en bordes diagonales debido a la anisotropía del detector?
+
+\textbf{Análisis de la Anisotropía:}
+Dado que Moravec solo evalúa 8 desplazamientos discretos $\{(1,0), (1,1), \dots, (1,-1)\}$, ante un borde inclinado a $45^\circ$, ninguna dirección de prueba coincide con la tangente de mínima variación. Como resultado, $E(u,v) > 0$ en todas las direcciones evaluadas, arrojando una respuesta mínima $R = \min_{(u,v)} E(u,v) \gg 0$ a lo largo de todo el borde continuo (Figura~\ref{fig:prop3}(d)).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.86\textwidth]{img/propuesto03_moravec_brick.png}
+    \caption{Ejercicio Propuesto 3: (a) data.brick() con 1311 esquinas detectadas, (b) Mapa de intensidad Moravec, (c) Borde sintético a 45°, (d) Falsos positivos comprobados.}
+    \label{fig:prop3}
+\end{figure}
+
+\textbf{Respuestas a las Interrogantes del Ejercicio Propuesto:}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Cantidad de esquinas detectadas:} Al percentil 99.5 sobre la imagen de $512\times 512$, se aislaron exactamente \textbf{1311 esquinas candidatas} (Figura~\ref{fig:prop3}(a)).
+    \item \textbf{Detección en esquinas de ladrillos:} El detector sí localiza las intersecciones reales de las juntas de mortero (esquinas T y L), donde el cambio de intensidad es bidireccional.
+    \item \textbf{Presencia de falsos positivos en diagonales:} Se comprobó la aparición de múltiples detecciones falsas a lo largo de las juntas oblicuas y la rugosidad superficial del ladrillo, debido a la anisotropía del detector.
+
+\end{enumerate}
+
+\clearpage
+% ==============================================================================
+% 4. EJERCICIO PROPUESTO 4 (PRÁCTICA 4)
+% ==============================================================================
+\section{Ejercicio Propuesto 4: Benchmark Harris vs Shi-Tomasi vs Moravec}
+
+\textbf{Enunciado y Objetivo:} Implementar un benchmark cuantitativo comparando Harris, Shi-Tomasi y Moravec sobre una escena estructurada (\texttt{data.camera()}, $512\times 512$), reportando número de esquinas, tiempo de cómputo en milisegundos y estabilidad matemática.
+
+\textbf{Verificación Numérica de los Ejemplos de Clase:}
+Previamente se verificaron los cálculos analíticos expuestos por el docente:
+\begin{itemize}
+    \item \textbf{Ejemplo 1 (Borde):} $I_x = I_y = -225 \implies M = \begin{bmatrix} 50625 & 50625 \\ 50625 & 50625 \end{bmatrix}$. Con $k=0.04$, $\det(M)=0$, $\text{Tr}(M)=101\,250 \implies R = 0 - 0.04 \times (101\,250)^2 = \mathbf{-410\,062\,500} \ll 0$ (confirma formalmente un \textbf{Borde}).
+    \item \textbf{Ejemplo 2 (Esquina):} $M = \begin{bmatrix} 70000 & 10000 \\ 10000 & 65000 \end{bmatrix} \implies \det(M)=4.45\times 10^9$, $\text{Tr}(M)=135\,000 \implies R = 4.45\times 10^9 - 0.04 \times (1.8225\times 10^{10}) = \mathbf{3\,721\,000\,000} \gg 0$ (confirma formalmente una \textbf{Esquina}).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.86\textwidth]{img/propuesto04_benchmark_harris_shitomasi.png}
+    \caption{Ejercicio Propuesto 4: (a) Comparativa visual Verde: Shi-Tomasi (250) vs Rojo: Harris (200), (b) Descomposición espectral RGB ($\lambda_1, \lambda_2$), (c) Tiempos de CPU, (d) Resumen cuantitativo.}
+    \label{fig:prop4}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Detector Evaluado} & \textbf{Función de Respuesta ($R$)} & \textbf{Esquinas} & \textbf{Tiempo CPU (ms)} & \textbf{Factor de Aceleración} \\
+        \midrule
+        \textbf{Harris} & $\det(M) - k\,\text{Tr}(M)^2$ & 200 & \textbf{7.16 ms} & \textbf{12.08x más rápido} \\
+        \textbf{Shi-Tomasi} & $\min(\lambda_1, \lambda_2)$ & 250 & \textbf{7.75 ms} & \textbf{11.16x más rápido} \\
+        \textbf{Moravec} & $\min_{(u,v)} E(u,v)$ & 1311 & 86.55 ms & 1.00x (Base lenta) \\
+        \bottomrule
+    \end{tabular}
+    \caption{Benchmark cuantitativo sobre imagen de prueba de $512\times 512$ píxeles.}
+    \label{tab:bench}
+\end{table}
+
+\textbf{Discusión Técnica:} Harris y Shi-Tomasi resuelven completamente la anisotropía de Moravec al operar sobre el tensor diferencial continuo $M$. Computacionalmente, son \textbf{12 veces más veloces} que Moravec (Tabla~\ref{tab:bench}) y ofrecen una localización subpíxel robusta sin falsos positivos en bordes no ortogonales.
+
+\clearpage
+% ==============================================================================
+% 5. EJERCICIO PROPUESTO 5 (PRÁCTICA 5)
+% ==============================================================================
+\section{Ejercicio Propuesto 5: Correspondencia y Homografía con RANSAC}
+
+\textbf{Enunciado y Objetivo:} Implementar la correspondencia de características entre dos vistas deformadas por perspectiva mediante SIFT, filtrado con el test de razón de Lowe ($d_1/d_2 < 0.75$), estimación de la homografía proyectiva con RANSAC y cuantificación de inliers consistentes.
+
+\textbf{Desarrollo Metodológico y Resultados:}
+Se extrajeron descriptores SIFT de 128 dimensiones ($4\times 4$ celdas $\times$ 8 orientaciones). Al emparejar los descriptores entre ambas vistas con \texttt{BFMatcher} y aplicar la prueba de razón de Lowe ($0.75$), se aislaron \textbf{718 matches candidatos} de alta confianza.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{img/propuesto05_homografia_ransac.png}
+    \caption{Ejercicio Propuesto 5: (a) SIFT Rich Keypoints en Vista 1, (b) Vista 2 proyectiva, (c) Líneas de correspondencia con RANSAC (701 inliers consistentes), (d) Rendimiento del ajuste.}
+    \label{fig:prop5}
+\end{figure}
+
+Mediante el algoritmo RANSAC (\texttt{cv2.findHomography}, umbral de reproyección de $4.0$ píxeles), se estimó la matriz de transformación proyectiva $H \in \mathbb{R}^{3\times 3}$. El algoritmo validó \textbf{701 inliers geométricamente consistentes} frente a solo 17 outliers, alcanzando una tasa de consistencia del \textbf{97.6\%} (Figura~\ref{fig:prop5}(c)).
+
+\clearpage
+% ==============================================================================
+% 6. EJERCICIO PROPUESTO 6 (PRÁCTICA 6)
+% ==============================================================================
+\section{Ejercicio Propuesto 6: Minucias y Análisis Masivo en FVC2004}
+
+\textbf{Enunciado y Objetivo:} Procesar el dataset estándar internacional \textbf{FVC2004 DB1\_B} (80 imágenes TIFF de huellas dactilares) ejecutando el pipeline biométrico completo: CLAHE, binarización Otsu, adelgazamiento morfológico (\textit{skeletonize}), extracción por conectividad-8 y limpieza de calces falsos (bordes y cúmulos).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{img/propuesto06_fvc2004_minucias.png}
+    \caption{Ejercicio Propuesto 6: (a) Esqueleto adelgazado (1 px), (b) Minucias limpias en huella 101\_1 (Verde: Term, Rojo: Bif), (c) Distribución estadística en FVC2004 ($N=80$), (d) Resumen cuantitativo.}
+    \label{fig:prop6}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \small
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Tipo de Minucia} & \textbf{Conteo Bruto (Media $\pm \sigma$)} & \textbf{Conteo Limpio (Media $\pm \sigma$)} & \textbf{Rango Limpio [Mín, Máx]} & \textbf{Reducción de Calces Falsos} \\
+        \midrule
+        \textbf{Terminaciones ($N_8=1$)} & $367.31 \pm 237.39$ & \textbf{195.39 $\pm$ 111.54} & [29, 482] & \textbf{46.8\% de ruido suprimido} \\
+        \textbf{Bifurcaciones ($N_8=3$)} & $1019.25 \pm 765.27$ & \textbf{206.79 $\pm$ 143.41} & [19, 643] & \textbf{79.7\% de ruido suprimido} \\
+        \midrule
+        \textbf{Total de Minucias} & $1386.56 \pm 989.12$ & \textbf{402.18 $\pm$ 246.20} & [48, 1125] & \textbf{71.0\% de reducción global} \\
+        \bottomrule
+    \end{tabular}
+    }
+    \caption{Estadísticas consolidadas sobre las 80 imágenes del dataset estándar internacional FVC2004 DB1\_B.}
+    \label{tab:fvc}
+\end{table}
+
+\textbf{Análisis de Calces Falsos y Depuración Espacial:}
+Los extremos del sensor y las roturas por resequedad o exceso de presión generan calces falsos. La aplicación de la regla de exclusión de borde ($d_{\text{borde}} < 20$ px) y supresión de cúmulos de alta densidad ($d_{ij} < 8$ px) eliminó el \textbf{71.0\% del ruido global} (Tabla~\ref{tab:fvc}), estabilizando la signatura biométrica promedio en \textbf{195.39 terminaciones} y \textbf{206.79 bifurcaciones} por impresión dactilar.
+
+\section*{Conclusión}
+Los resultados confirman que la extracción de características permite analizar imágenes con precisión, comparar el rendimiento de distintos detectores y obtener información biométrica confiable. La combinación de filtrado, detección de bordes, descriptores locales, correspondencia geométrica y análisis de minucias mejora la robustez del procesamiento frente al ruido y las variaciones de la imagen. En conjunto, los experimentos demuestran que estas técnicas constituyen una base sólida para resolver problemas reales de visión por computador y reconocimiento de patrones.
+
+\end{document}
