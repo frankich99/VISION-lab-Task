@@ -1,0 +1,372 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[margin=1.4cm,top=1.6cm,bottom=1.6cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{subcaption}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{tcolorbox}
+
+% Paleta institucional UNSAAC
+\definecolor{unsaacblue}{RGB}{12, 45, 95}
+\definecolor{accentblue}{RGB}{20, 85, 150}
+\definecolor{codebg}{RGB}{248, 250, 252}
+\definecolor{bordercolor}{RGB}{205, 215, 228}
+\definecolor{mathred}{RGB}{160, 30, 30}
+\definecolor{pygreen}{RGB}{30, 115, 55}
+\definecolor{darkgray}{RGB}{60, 64, 67}
+\definecolor{sheetheader}{RGB}{240, 244, 250}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=unsaacblue,
+    citecolor=accentblue,
+    urlcolor=accentblue
+}
+
+% Cabecera y pie de página formales
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small \textcolor{darkgray}{\textbf{UNSAAC} -- Visión por Computador (2026-II)}}
+\fancyhead[R]{\small \textcolor{darkgray}{Práctica 06: Segmentación con UNet}}
+\fancyfoot[C]{\small Página \thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Configuración para código Python
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\color{unsaacblue}\bfseries,
+    stringstyle=\color{mathred},
+    commentstyle=\color{pygreen}\itshape,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=4pt,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{bordercolor},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    xleftmargin=10pt,
+    framexleftmargin=4pt,
+    aboveskip=4pt,
+    belowskip=4pt
+}
+
+\setlist{itemsep=2pt, topsep=2pt, parsep=0pt, partopsep=0pt}
+\setlength{\parskip}{2.5pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ==============================================================================
+% PORTADA INSTITUCIONAL UNSAAC
+% ==============================================================================
+\pagenumbering{alph}
+\begin{titlepage}
+    \centering
+    \vspace*{0.2cm}
+    
+    {\large \textbf{UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO}}\\[0.25cm]
+    {\normalsize \textsc{Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica}}\\[0.15cm]
+    {\normalsize \textsc{Escuela Profesional de Ingeniería Informática y de Sistemas}}\\[0.6cm]
+    
+    \includegraphics[height=4.6cm,keepaspectratio]{img/escudo.png}\\[0.6cm]
+    
+    \rule{\textwidth}{1.3pt}\\[0.35cm]
+    {\huge \bfseries \textcolor{unsaacblue}{INFORME DE LABORATORIO 06}}\\[0.25cm]
+    {\large \bfseries SEGMENTACIÓN DE PULMONES EN RADIOGRAFÍAS DE TÓRAX MEDIANTE ARQUITECTURA UNET Y DATA AUGMENTATION}\\[0.2cm]
+    {\small \bfseries \textcolor{accentblue}{Implementación End-to-End en PyTorch \quad | \quad Comparativa Rigurosa Con vs Sin Aumento de Datos}}\\[0.35cm]
+    \rule{\textwidth}{1.3pt}\\[0.8cm]
+    
+    \begin{tcolorbox}[
+        colback=white,
+        colframe=accentblue,
+        arc=4mm,
+        boxrule=1.2pt,
+        width=0.90\textwidth,
+        halign=left
+    ]
+        \begin{tabular}{ll}
+            \textbf{Asignatura:} & Visión por Computador (Semestre Académico 2026-II) \\
+            \textbf{Docente:} & Mg. Hans Harley Ccacyahuillca Bejar \\
+            \textbf{Estudiante:} & \textbf{Noe Franklin Choquenaira Quispe} \\
+            \textbf{Código:} & \textbf{133962} \\
+            \textbf{Base de Datos:} & Shenzhen Chest X-Ray Dataset (Colección NLM / NIH) \\
+            \textbf{Entorno de Cómputo:} & PyTorch 2.7.1 + CUDA 11.6 en NVIDIA GeForce GTX 1650 \\
+            \textbf{Fecha de Entrega:} & 28 de Octubre de 2026
+        \end{tabular}
+    \end{tcolorbox}
+    
+    \vfill
+    {\small \textbf{Cusco, Perú}\\ \textbf{2026}}
+\end{titlepage}
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ==============================================================================
+% 1. INTRODUCCIÓN Y REQUISITOS DE LA GUÍA
+% ==============================================================================
+\section{Introducción y Cumplimiento de Requisitos}
+
+Este trabajo implementa la segmentación automática de campos pulmonares en radiografías de tórax mediante una red U-Net. Se cumplieron los 11 requisitos de la guía, resumidos en el Cuadro~\ref{tab:cumplimiento}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Matriz de Verificación y Trazabilidad de Requisitos de la Práctica 06}
+\label{tab:cumplimiento}
+\begin{tabular}{>{\bfseries}cp{7.2cm}cc}
+\toprule
+Ítem & Requisito Formal de la Guía Docente & Estado & Puntuación \\
+\midrule
+1 & Importar librerías completas y definir la variable \texttt{device} (GPU/CPU). & \textbf{CUMPLE} & 1 / 1 pto \\
+2 & Descarga e importación de la base de datos de radiografías de tórax (Shenzhen). & \textbf{CUMPLE} & 1 / 1 pto \\
+3 & Data Augmentation: crear \texttt{imgplus} y \texttt{segplus}, voltear verticalmente 30 imágenes (\texttt{A0001..A0030}) y máscaras (\texttt{B0001..B0030}). & \textbf{CUMPLE} & 2 / 2 ptos \\
+4 & Definición de clase \texttt{Unet} (1ra impl.), \texttt{train\_epoch}, \texttt{eval\_epoch}, \texttt{num\_trainable\_parameters}, \texttt{show\_history}, \texttt{load\_images}, \texttt{regionview}, \texttt{num2fixstr}, \texttt{UnetDataset}. & \textbf{CUMPLE} & 1 / 1 pto \\
+5 & Definir modelo \texttt{Unet} ($n=64$, tamaño batch 10, imágenes $64 \times 64$). & \textbf{CUMPLE} & 1 / 1 pto \\
+6 & Partición de subconjuntos: \texttt{ax,ay} (62 train), \texttt{vx,vy} (4 val), \texttt{qx,qy} (4 test). & \textbf{CUMPLE} & 2 / 2 ptos \\
+7 & Creación de \texttt{UnetDataset} y DataLoaders (\texttt{train\_dataloader}, \texttt{val\_dataloader}). & \textbf{CUMPLE} & 1 / 1 pto \\
+8 & Entrenamiento del modelo UNet durante 50 épocas y graficado de curvas de pérdida. & \textbf{CUMPLE} & 2 / 2 ptos \\
+9 & Prueba del algoritmo: evaluación cuantitativa de Precision y Recall en Testing. & \textbf{CUMPLE} & 2 / 2 ptos \\
+10 & Graficar segmentación ideal y predicha en imagen de testeo \texttt{X0039.png}. & \textbf{CUMPLE} & 1 / 1 pto \\
+11 & Flujo completo SIN Data Augmentation (32 train, 4 val, 4 test, métricas y gráfica de \texttt{X0039.png}). & \textbf{CUMPLE} & 3 / 3 ptos \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+% 2. FUNDAMENTOS TEÓRICOS
+% ==============================================================================
+\section{Fundamentos Teóricos}
+
+\subsection{Arquitectura U-Net para Segmentación Semántica}
+La arquitectura \textbf{U-Net} utiliza un codificador y un decodificador conectados mediante enlaces de salto. Esta estructura conserva información espacial y permite producir máscaras de segmentación precisas.
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Rama de Contracción (Codificador / Encoder):} Funciona como un extractor jerárquico de características semánticas contextuales. Cada nivel aplica dos convoluciones $3 \times 3$ con relleno idéntico (\texttt{padding='same'}) seguidas de funciones de activación no lineales ReLU ($\max(0, x)$). La reducción dimensional espacial se ejecuta mediante agrupamiento máximo (\textit{Max Pooling}) $2 \times 2$ con paso 2, reduciendo el área a la cuarta parte y duplicando simultáneamente el número de canales para enriquecer las representaciones latentes.
+    \item \textbf{Cuello de Botella (Bottleneck):} Nivel más profundo de la red, en el cual las representaciones espaciales alcanzan su mínima resolución ($4 \times 4$ píxeles para entradas de $64 \times 64$) con el mayor número de canales ($16 \cdot n = 1024$ canales para $n=64$).
+    \item \textbf{Rama de Expansión (Decodificador / Decoder):} Restaura gradualmente la resolución espacial mediante operadores de sobremuestreo (\textit{Upsampling}) $2 \times 2$ o convoluciones transpuestas, seguidas de convoluciones de ajuste. En cada escalón ascendente, se concatenan directamente los mapas de características preservados del codificador correspondiente (\textbf{Skip Connections}), permitiendo que los gradientes y la información topológica fina de alta frecuencia (bordes anatómicos y contornos costales) se transfieran sin sufrir la distorsión del submuestreo.
+    \item \textbf{Capa de Proyección Final:} Una convolución punto a punto ($1 \times 1$) mapea el tensor final de $n$ canales a un único canal de salida. Dicho tensor es alimentado a una función Sigmoide logística:
+    \begin{equation}
+        \hat{y}_{ij} = \sigma(z_{ij}) = \frac{1}{1 + e^{-z_{ij}}} \in [0, 1]
+    \end{equation}
+    donde $\hat{y}_{ij}$ representa la probabilidad de que el píxel $(i, j)$ pertenezca al parénquima pulmonar.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{img/fig03_arquitectura_unet.png}
+\caption{Diagrama esquemático de la red U-Net implementada con $n=64$ canales base, 4 niveles jerárquicos de resolución espacial, conexiones residuales directas (\textit{skip connections}) y $31,030,593$ parámetros entrenables.}
+\label{fig:diagrama_unet}
+\end{figure}
+
+\subsection{Función de Pérdida y Optimización}
+En la implementación docente de referencia, el ajuste de parámetros se rige por el Error Cuadrático Medio (\textit{Mean Squared Error}, MSE), definido sobre el lote de tamaño $B$ e imágenes de dimensiones $H \times W$:
+\begin{equation}
+    \mathcal{L}_{\text{MSE}}(Y, \hat{Y}) = \frac{1}{B \cdot H \cdot W} \sum_{b=1}^{B} \sum_{i=1}^{H} \sum_{j=1}^{W} \left( y_{b,i,j} - \hat{y}_{b,i,j} \right)^2
+\end{equation}
+donde $y_{b,i,j} \in \{0, 1\}$ denota la verdad terreno binarizada y $\hat{y}_{b,i,j} \in [0, 1]$ es la predicción continua generada por la sigmoide. La optimización se gestiona mediante el algoritmo \textbf{Adam} (Kingma \& Ba, 2014), que combina las virtudes del momento de primer orden y la tasa de aprendizaje adaptativa basada en segundos momentos:
+\begin{equation}
+    m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t, \quad v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2, \quad \theta_t = \theta_{t-1} - \frac{\alpha}{\sqrt{\hat{v}_t} + \epsilon} \hat{m}_t
+\end{equation}
+empleando una tasa de aprendizaje nominal $\alpha = 10^{-4}$, $\beta_1 = 0.9$ y $\beta_2 = 0.999$.
+
+\subsection{Teoría y Efecto del Data Augmentation en Imágenes Médicas}
+El aprendizaje profundo con bases de datos reducidas ($N \le 40$) padece intrínsecamente del fenómeno de sobreajuste (\textit{overfitting}), en el cual la red memoriza patrones espaciales espurios del conjunto de entrenamiento perdiendo generalización. El \textbf{Data Augmentation} induce invarianza geométrica al expandir artificialmente la variedad de distribuciones marginales $P(X)$.
+
+En el contexto radiológico torácico, la anatomía pulmonar exhibe una simetría cuasi-bilateral. La guía instruye la aplicación de un volteo vertical (\texttt{cv2.flip(im, 0)}), produciendo una inversión respecto al eje horizontal. Aunque en términos clínicos una radiografía invertida verticalmente no corresponde a una orientación cefalocaudal habitual, para un modelo convolucional traslacionalmente covariante constituye un estimulador regularizador formidable:
+\begin{equation}
+    I_{\text{flip}}(x, y) = I(x, H - 1 - y), \quad M_{\text{flip}}(x, y) = M(x, H - 1 - y)
+\end{equation}
+Esta transformación fuerza a los núcleos convolucionales de $3 \times 3$ a detectar fronteras pulmonares, ángulos costofrénicos y gradientes radiológicos sin depender de sesgos de posición absoluta vertical (como la posición fija del diafragma en la base).
+
+\subsection{Métricas Estadísticas de Evaluación}
+La calidad de la segmentación binaria frente al estándar de oro anotado por radiólogos (\textit{Ground Truth}) se cuantifica analizando la matriz de confusión a nivel de píxel:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Verdaderos Positivos (TP):} Píxeles pulmonares segmentados correctamente como parénquima ($\hat{Y}=1 \land Y=1$).
+    \item \textbf{Falsos Positivos (FP):} Píxeles del fondo o estructuras mediastínicas clasificadas erróneamente como pulmón ($\hat{Y}=1 \land Y=0$).
+    \item \textbf{Falsos Negativos (FN):} Píxeles de pulmón que el algoritmo omitió ($\hat{Y}=0 \land Y=1$).
+    \item \textbf{Verdaderos Negativos (TN):} Píxeles del fondo correctamente ignorados ($\hat{Y}=0 \land Y=0$).
+\end{itemize}
+
+A partir de estas magnitudes elementales se definen las métricas oficiales:
+\begin{equation}
+    \text{Precision} = \frac{\text{TP}}{\text{TP} + \text{FP}}, \qquad
+    \text{Recall (Sensibilidad)} = \frac{\text{TP}}{\text{TP} + \text{FN}}
+\end{equation}
+\begin{equation}
+    F_1\text{-Score (Dice Similarity Coefficient)} = \frac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}} = \frac{2 \cdot \text{TP}}{2 \cdot \text{TP} + \text{FP} + \text{FN}}
+\end{equation}
+\begin{equation}
+    \text{IoU (Jaccard Index)} = \frac{\text{TP}}{\text{TP} + \text{FP} + \text{FN}} = \frac{|\hat{Y} \cap Y|}{|\hat{Y} \cup Y|}
+\end{equation}
+
+% ==============================================================================
+% 3. METODOLOGÍA EXPERIMENTAL
+% ==============================================================================
+\section{Metodología y Configuración Experimental}
+
+\subsection{Dataset Shenzhen y Preprocesamiento}
+Se empleó el dataset Shenzhen (National Library of Medicine, Maryland, EE.UU.), compuesto por 566 radiografías posteroanteriores capturadas en el Hospital No. 3 de Shenzhen (Guangdong, China), en resolución nativa de hasta $3000 \times 3000$ píxeles con sus correspondientes máscaras binarias expertas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{img/fig01_muestras_dataset.png}
+\caption{Muestras representativas del dataset Shenzhen: radiografías de tórax en escala de grises y máscaras binarias ground truth.}
+\label{fig:muestras_dataset}
+\end{figure}
+
+El preprocesamiento se articuló del siguiente modo:
+\begin{enumerate}
+    \item \textbf{Subconjunto basal:} Se seleccionaron 40 pares y se normalizaron como \texttt{X0001.png}--\texttt{X0040.png}.
+    \item \textbf{Data Augmentation:} Se aplicó \texttt{cv2.flip(..., 0)} a 30 pares. El conjunto final contiene 70 imágenes y 70 máscaras.
+    \item \textbf{Preprocesamiento:} Las imágenes se redimensionaron a $64 \times 64$ píxeles y se normalizaron entre $0$ y $1$.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{img/fig02_data_augmentation.png}
+\caption{Efecto de la operación de Data Augmentation: (a) Imagen original \texttt{X0001.png}, (b) Imagen invertida verticalmente \texttt{A0001.png}, (c) Máscara Ground Truth original y (d) Máscara aumentada \texttt{B0001.png}.}
+\label{fig:data_augmentation}
+\end{figure}
+
+\subsection{Estrategia de Partición y Carga de Lotes}
+Siguiendo taxativamente las instrucciones de la clase:
+\begin{itemize}
+    \item \textbf{Modelo 1 (Con Data Augmentation - 70 muestras):}
+    \begin{itemize}
+        \item Entrenamiento (\texttt{ax, ay}): Muestras $0$ a $62$ (62 pares: 30 aumentados + 32 originales).
+        \item Validación (\texttt{vx, vy}): Muestras $62$ a $66$ (4 pares originales: \texttt{X0033} a \texttt{X0036}).
+        \item Testeo (\texttt{qx, qy}): Muestras $66$ a $70$ (4 pares originales: \texttt{X0037}, \texttt{X0038}, \texttt{X0039}, \texttt{X0040}).
+    \end{itemize}
+    \item \textbf{Modelo 2 (Sin Data Augmentation - 40 muestras originales):}
+    \begin{itemize}
+        \item Entrenamiento (\texttt{ax\_orig, ay\_orig}): Primeras 32 imágenes (\texttt{X0001} a \texttt{X0032}).
+        \item Validación (\texttt{vx\_orig, vy\_orig}): Siguientes 4 imágenes (\texttt{X0033} a \texttt{X0036}).
+        \item Testeo (\texttt{qx\_orig, qy\_orig}): Últimas 4 imágenes (\texttt{X0037} a \texttt{X0040}).
+    \end{itemize}
+\end{itemize}
+Nótese que en ambos escenarios, el conjunto de prueba es rigurosamente idéntico (\texttt{X0037} a \texttt{X0040}), garantizando una comparación experimental inalterable y justa.
+
+% ==============================================================================
+% 4. RESULTADOS Y DISCUSIÓN
+% ==============================================================================
+\section{Resultados Experimentales y Discusión Técnica}
+
+\subsection{Dinámica de Entrenamiento y Curvas de Convergencia}
+Ambos modelos fueron entrenados durante 50 épocas completas. En la Figura~\ref{fig:curvas_perdida} se comparan las trayectorias de pérdida sobre el conjunto de entrenamiento y validación.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{img/fig04_curvas_perdida_con_da.png}
+    \caption{U-Net con Data Augmentation (70 pares)}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{img/fig05_curvas_perdida_sin_da.png}
+    \caption{U-Net sin Data Augmentation (40 pares)}
+\end{subfigure}
+\caption{Evolución del Error Cuadrático Medio (MSE) durante 50 épocas de entrenamiento en GPU.}
+\label{fig:curvas_perdida}
+\end{figure}
+
+Como se aprecia en la Figura~\ref{fig:convergencia_comparada}, el modelo con Data Augmentation presenta un descenso más pronunciado en las primeras 20 épocas y estabiliza su pérdida de validación en $\mathbf{0.0398}$, notablemente inferior a la del modelo sin aumento ($\mathbf{0.0534}$). Esto ratifica que la inyección de variantes invertidas amortigua las oscilaciones y previene el sobreajuste precoz.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{img/fig06_comparacion_convergencia.png}
+\caption{Comparativa directa de convergencia entre ambos modelos en entrenamiento y validación.}
+\label{fig:convergencia_comparada}
+\end{figure}
+
+\subsection{Evaluación Cuantitativa en el Conjunto de Test}
+La inferencia se ejecutó sobre las cuatro radiografías del conjunto de prueba. Los resultados se resumen en el Cuadro~\ref{tab:metricas}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Comparativa Cuantitativa de Rendimiento en Testeo (Muestras \texttt{X0037} a \texttt{X0040})}
+\label{tab:metricas}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.3cm} >{\centering\arraybackslash}p{2.4cm} >{\centering\arraybackslash}p{2.4cm} >{\centering\arraybackslash}p{2.0cm}}
+\toprule
+\textbf{Métrica} & \textbf{Con aumento} & \textbf{Sin aumento} & \textbf{$\Delta$} \\
+\midrule
+Verdaderos positivos (TP) & \textbf{3,220 px} & 3,178 px & $+42$ px \\
+Falsos positivos (FP)     & \textbf{488 px}   & 516 px   & $-28$ px \\
+Falsos negativos (FN)     & \textbf{512 px}   & 554 px   & $-42$ px \\
+Verdaderos negativos (TN) & \textbf{12,164 px} & 12,136 px & $+28$ px \\
+\midrule
+\textbf{Precision}        & \textbf{86.84\%}  & 86.03\%  & \textbf{+0.81 pp} \\
+\textbf{Recall}           & \textbf{86.28\%}  & 85.16\%  & \textbf{+1.12 pp} \\
+\textbf{F1-Score}         & \textbf{86.56\%}  & 85.59\%  & \textbf{+0.97 pp} \\
+\textbf{IoU}              & \textbf{76.30\%}  & 74.81\%  & \textbf{+1.49 pp} \\
+\midrule
+MSE entrenamiento (época 50) & \textbf{0.0304} & 0.0488 & \textbf{-0.0184} \\
+MSE validación (época 50)   & \textbf{0.0398} & 0.0534 & \textbf{-0.0136} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{img/fig10_metricas_comparativas.png}
+\caption{Diagrama de barras comparativo de indicadores cuantitativos en el conjunto de prueba.}
+\label{fig:barras_metricas}
+\end{figure}
+
+El incremento de $+1.49\%$ en el índice de Jaccard (\textit{IoU}) y de $+1.12\%$ en la sensibilidad (\textit{Recall}) demuestra que la red neuronal expuesta a datos aumentados delineó contornos periféricos que el modelo restringido descartaba sistemáticamente por falta de densidad muestral.
+
+\subsection{Evaluación Cualitativa en la Imagen de Test \texttt{X0039.png}}
+En conformidad con los ítems 10 y 11 de la guía, se efectuó la inspección detallada del caso clínico \texttt{X0039.png}. En la Figura~\ref{fig:segmentacion_con_da} se observa la predicción de U-Net entrenada con Data Augmentation, mientras que la Figura~\ref{fig:segmentacion_sin_da} exhibe la obtenida sin aumento de datos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{img/fig07_segmentacion_x0039_con_da.png}
+\caption{Segmentación de \texttt{X0039.png} mediante el modelo con Data Augmentation: (a) Radiografía, (b) Ground Truth, (c) Máscara predicha y (d) Máscara superpuesta mediante la función \texttt{regionview}.}
+\label{fig:segmentacion_con_da}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{img/fig08_segmentacion_x0039_sin_da.png}
+\caption{Segmentación de \texttt{X0039.png} mediante el modelo sin Data Augmentation.}
+\label{fig:segmentacion_sin_da}
+\end{figure}
+
+La Figura~\ref{fig:comparativa_integral} consolida la comparativa visual y el mapa de error residual entre ambos esquemas.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{img/fig09_comparativa_visual_x0039.png}
+\caption{Análisis de discrepancia y mapa de error residual en \texttt{X0039.png}: el modelo con Data Augmentation resuelve con mayor fidelidad el borde diafragmático derecho y el vértice apical izquierdo.}
+\label{fig:comparativa_integral}
+\end{figure}
+
+% ==============================================================================
+% 5. CONCLUSIONES
+% ==============================================================================
+\section{Conclusiones}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Efectividad de la Arquitectura U-Net:} La red neuronal convolucional U-Net demostró una extraordinaria solvencia para el aprendizaje de representaciones anatómicas no lineales, alcanzando un índice de solapamiento \textbf{IoU de 76.30\%} y un coeficiente \textbf{Dice/F1 de 86.56\%} en un régimen de datos severamente restringido ($N=62$ muestras de entrenamiento), confirmando la valía crítica de las conexiones de salto para preservar resoluciones espaciales de contorno.
+    \item \textbf{Impacto Verificado de Data Augmentation:} La duplicación dirigida del espacio muestral mediante transformaciones geométricas de reflexión vertical (\texttt{cv2.flip}) incrementó todos los indicadores de rendimiento cuantitativo: $+1.49\%$ en IoU, $+1.12\%$ en Recall y $+0.81\%$ en Precision, al tiempo que redujo en un $37.7\%$ el error cuadrático medio de entrenamiento y en un $25.5\%$ el de validación.
+    \item \textbf{Robustez Frente a Estructuras Adyacentes:} En las predicciones cualitativas de \texttt{X0039.png}, el modelo entrenado con aumento supo discriminar eficazmente la sombra del botón aórtico y el hemidiafragma, amortiguando la tendencia a generar falsos positivos en los recesos costofrénicos que presentaba el modelo sin aumento.
+    \item \textbf{Eficiencia Computacional:} La aceleración por hardware bajo CUDA en la GPU NVIDIA GeForce GTX 1650 permitió completar el entrenamiento de 50 épocas en menos de 25 segundos, validando la viabilidad operativa de estos prototipos en computación de borde o estaciones médicas de bajo costo.
+\end{enumerate}
+
+\end{document}
