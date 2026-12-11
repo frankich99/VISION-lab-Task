@@ -1,0 +1,67 @@
+{
+  "notebook_path": "F:\\unsaac\\vision\\TAREAS\\TAREA 09\\proceso\\colab\\Practica_10_SearchFace_NoeChoquenaira_133962.ipynb",
+  "require_executed": true,
+  "sections": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "total_cells": 46,
+  "markdown_cells": 24,
+  "code_cells_total": 22,
+  "code_cells_executed": 22,
+  "markdown_base64_images": 0,
+  "multi_panel_figures": 0,
+  "single_image_per_visual_cell": true,
+  "expected_individual_figures": 12,
+  "rendered_png_outputs": 12,
+  "visual_cell_image_counts": {
+    "9": 1,
+    "11": 1,
+    "21": 1,
+    "23": 1,
+    "27": 1,
+    "29": 1,
+    "31": 1,
+    "33": 1,
+    "35": 1,
+    "37": 1,
+    "41": 1,
+    "43": 1
+  },
+  "figures_by_section": {
+    "0": [],
+    "1": [],
+    "2": [],
+    "3": [
+      "01_enrolamiento_original",
+      "02_enrolamiento_crop_mtcnn"
+    ],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": [
+      "09_scores_por_rostro_galeria",
+      "10_distribucion_scores_y_umbral"
+    ],
+    "8": [
+      "03_galeria_ing01_deteccion",
+      "04_galeria_ing02_deteccion",
+      "05_galeria_ing03_deteccion",
+      "06_galeria_ing04_deteccion",
+      "07_galeria_ing05_deteccion",
+      "08_tira_enrolada_y_hallazgos"
+    ],
+    "9": [
+      "11_sensibilidad_resolucion_gan",
+      "12_comparativa_arquitecturas_gan"
+    ]
+  }
+}

@@ -1,0 +1,252 @@
+{
+  "aprobado": true,
+  "a_material_original": {
+    "intacto": true,
+    "total_archivos_originales": 2,
+    "archivos": {
+      "Practica_10_SearchFace.ipynb": {
+        "bytes": 3416513,
+        "sha256": "f2756c3839d8f67e192f32bddb0d1251fbb0759e7e443d5ec95af547a38e63c2",
+        "intacto": true
+      },
+      "loreto.zip": {
+        "bytes": 4587406,
+        "sha256": "2e073494b7bf5a7325b2695fd5643a098767336dffa6dd3dab4d472eb6ae4a98",
+        "intacto": true
+      }
+    }
+  },
+  "b_figuras_img_y_latex": {
+    "img_pares_verificados": 12,
+    "img_total_archivos": 24,
+    "latex_img_escudo": {
+      "bytes": 140973,
+      "size_px": [
+        553,
+        712
+      ]
+    },
+    "latex_img_pdfs_verificados": 12,
+    "todas_dimensiones_positivas": true,
+    "figuras": {
+      "01_enrolamiento_original": {
+        "png_bytes": 243284,
+        "png_size_px": [
+          1327,
+          1341
+        ],
+        "pdf_bytes": 191337,
+        "pdf_size_pt": [
+          396.668,
+          402.301
+        ]
+      },
+      "02_enrolamiento_crop_mtcnn": {
+        "png_bytes": 162372,
+        "png_size_px": [
+          1529,
+          1461
+        ],
+        "pdf_bytes": 105807,
+        "pdf_size_pt": [
+          459.4,
+          438.698
+        ]
+      },
+      "03_galeria_ing01_deteccion": {
+        "png_bytes": 3283415,
+        "png_size_px": [
+          1941,
+          1412
+        ],
+        "pdf_bytes": 2840436,
+        "pdf_size_pt": [
+          582.188,
+          423.84
+        ]
+      },
+      "04_galeria_ing02_deteccion": {
+        "png_bytes": 3299304,
+        "png_size_px": [
+          2012,
+          1413
+        ],
+        "pdf_bytes": 2843743,
+        "pdf_size_pt": [
+          607.633,
+          424.215
+        ]
+      },
+      "05_galeria_ing03_deteccion": {
+        "png_bytes": 2955999,
+        "png_size_px": [
+          2024,
+          1413
+        ],
+        "pdf_bytes": 2538000,
+        "pdf_size_pt": [
+          611.32,
+          424.215
+        ]
+      },
+      "06_galeria_ing04_deteccion": {
+        "png_bytes": 2445517,
+        "png_size_px": [
+          2007,
+          1220
+        ],
+        "pdf_bytes": 2112832,
+        "pdf_size_pt": [
+          605.958,
+          366.246
+        ]
+      },
+      "07_galeria_ing05_deteccion": {
+        "png_bytes": 3006985,
+        "png_size_px": [
+          2110,
+          1154
+        ],
+        "pdf_bytes": 2580070,
+        "pdf_size_pt": [
+          637.006,
+          346.352
+        ]
+      },
+      "08_tira_enrolada_y_hallazgos": {
+        "png_bytes": 1397868,
+        "png_size_px": [
+          2709,
+          826
+        ],
+        "pdf_bytes": 1237664,
+        "pdf_size_pt": [
+          812.736,
+          247.886
+        ]
+      },
+      "09_scores_por_rostro_galeria": {
+        "png_bytes": 173106,
+        "png_size_px": [
+          2468,
+          1244
+        ],
+        "pdf_bytes": 31642,
+        "pdf_size_pt": [
+          741.893,
+          373.174
+        ]
+      },
+      "10_distribucion_scores_y_umbral": {
+        "png_bytes": 186058,
+        "png_size_px": [
+          2345,
+          1266
+        ],
+        "pdf_bytes": 36479,
+        "pdf_size_pt": [
+          699.975,
+          381.402
+        ]
+      },
+      "11_sensibilidad_resolucion_gan": {
+        "png_bytes": 273279,
+        "png_size_px": [
+          2108,
+          1269
+        ],
+        "pdf_bytes": 36844,
+        "pdf_size_pt": [
+          634.932,
+          380.947
+        ]
+      },
+      "12_comparativa_arquitecturas_gan": {
+        "png_bytes": 158981,
+        "png_size_px": [
+          2411,
+          1220
+        ],
+        "pdf_bytes": 32506,
+        "pdf_size_pt": [
+          720.283,
+          366.07
+        ]
+      }
+    }
+  },
+  "c_cuaderno_colab": {
+    "notebook_path": "COLAB/Practica_10_SearchFace_NoeChoquenaira_133962.ipynb",
+    "total_cells": 46,
+    "markdown_cells": 24,
+    "code_cells": 22,
+    "executed_code_cells": 22,
+    "error_outputs": 0,
+    "markdown_base64_images": 0,
+    "max_image_png_per_code_cell": 1,
+    "total_image_png_outputs": 12,
+    "single_image_rule_satisfied": true
+  },
+  "d_latex_y_overleaf": {
+    "figure_environments_found": 3,
+    "max_includegraphics_per_figure": 1,
+    "subfigure_or_subcaption_present": false,
+    "canonical_figures_referenced_in_tex": 12,
+    "latex_main_pdf_pages": 14,
+    "latex_main_pdf_undefined_qq": false,
+    "overleaf_zip_entries": 22,
+    "overleaf_clean_compile_ok": true,
+    "overleaf_compiled_pdf_pages": 14
+  },
+  "e_coherencia_metricas": {
+    "coherente": true,
+    "total_macros_tex": 150,
+    "anclas_verificadas": 11,
+    "detalle_anclas": {
+      "GaleriaTotalRostros": {
+        "latex": "32",
+        "json_value": 32.0
+      },
+      "GaleriaTotalMatches": {
+        "latex": "5",
+        "json_value": 5.0
+      },
+      "MatchBbAuc": {
+        "latex": "1{,}0000",
+        "json_value": 1.0
+      },
+      "MatchBbGenMin": {
+        "latex": "0{,}5036",
+        "json_value": 0.50359
+      },
+      "MatchBbGenMax": {
+        "latex": "0{,}6713",
+        "json_value": 0.671281
+      },
+      "MatchBbImpMax": {
+        "latex": "0{,}1696",
+        "json_value": 0.169577
+      },
+      "MatchBbMargen": {
+        "latex": "0{,}3340",
+        "json_value": 0.334013
+      },
+      "MatchAlnGenMean": {
+        "latex": "0{,}7295",
+        "json_value": 0.729535
+      },
+      "MatchAlnMargen": {
+        "latex": "0{,}5742",
+        "json_value": 0.574227
+      },
+      "DcganParamsTotal": {
+        "latex": "6\\,342\\,272",
+        "json_value": 6342272.0
+      },
+      "FanoganParamsTotal": {
+        "latex": "28\\,489\\,156",
+        "json_value": 28489156.0
+      }
+    }
+  }
+}

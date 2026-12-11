@@ -1,0 +1,98 @@
+{
+  "fecha_auditoria": "2026-12-10 23:07:32",
+  "tiempo_ejecucion_seg": 0.587,
+  "extraccion_zip": {
+    "zip_origen": "MATERIAL-DE-DESARROLLO/loreto.zip",
+    "zip_bytes": 4587406,
+    "total_entradas_zip": 13,
+    "entradas_basura_excluidas": 6,
+    "archivos_extraidos": 6
+  },
+  "total_imagenes_validas": 6,
+  "archivos_corruptos": 0,
+  "enrolamiento": {
+    "rol": "enrolamiento",
+    "archivo": "loreto.jpg",
+    "ruta": "proceso/datos/loreto/loreto.jpg",
+    "bytes": 50004,
+    "ancho_px": 256,
+    "alto_px": 256,
+    "resolucion": "256x256",
+    "megapixeles": 0.066,
+    "modo_pil": "RGB",
+    "canales_raw": 3,
+    "corrupto": false
+  },
+  "galeria": [
+    {
+      "rol": "galeria",
+      "archivo": "ing01.jpg",
+      "ruta": "proceso/datos/loreto/fotos/ing01.jpg",
+      "bytes": 548426,
+      "ancho_px": 2048,
+      "alto_px": 1365,
+      "resolucion": "2048x1365",
+      "megapixeles": 2.796,
+      "modo_pil": "RGB",
+      "canales_raw": 3,
+      "corrupto": false,
+      "k": 1
+    },
+    {
+      "rol": "galeria",
+      "archivo": "ing02.jpg",
+      "ruta": "proceso/datos/loreto/fotos/ing02.jpg",
+      "bytes": 581419,
+      "ancho_px": 2048,
+      "alto_px": 1365,
+      "resolucion": "2048x1365",
+      "megapixeles": 2.796,
+      "modo_pil": "RGB",
+      "canales_raw": 3,
+      "corrupto": false,
+      "k": 2
+    },
+    {
+      "rol": "galeria",
+      "archivo": "ing03.jpg",
+      "ruta": "proceso/datos/loreto/fotos/ing03.jpg",
+      "bytes": 515122,
+      "ancho_px": 2048,
+      "alto_px": 1365,
+      "resolucion": "2048x1365",
+      "megapixeles": 2.796,
+      "modo_pil": "RGB",
+      "canales_raw": 3,
+      "corrupto": false,
+      "k": 3
+    },
+    {
+      "rol": "galeria",
+      "archivo": "ing04.jpg",
+      "ruta": "proceso/datos/loreto/fotos/ing04.jpg",
+      "bytes": 463751,
+      "ancho_px": 2500,
+      "alto_px": 1418,
+      "resolucion": "2500x1418",
+      "megapixeles": 3.545,
+      "modo_pil": "RGB",
+      "canales_raw": 3,
+      "corrupto": false,
+      "k": 4
+    },
+    {
+      "rol": "galeria",
+      "archivo": "ing05.jpg",
+      "ruta": "proceso/datos/loreto/fotos/ing05.jpg",
+      "bytes": 2434988,
+      "ancho_px": 4536,
+      "alto_px": 2165,
+      "resolucion": "4536x2165",
+      "megapixeles": 9.82,
+      "modo_pil": "RGB",
+      "canales_raw": 3,
+      "corrupto": false,
+      "k": 5
+    }
+  ]
+}

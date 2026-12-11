@@ -1,0 +1,130 @@
+{
+  "aprobado": true,
+  "pdf_ruta": "latex/main.pdf",
+  "pdf_bytes": 15258022,
+  "n_paginas": 14,
+  "directorio_miniaturas": "pruebas/paginas_pdf",
+  "paginas_con_doble_interrogacion": [],
+  "bloques_fuera_de_pagina": [],
+  "auditoria_log": {
+    "log_presente": true,
+    "errores": [],
+    "referencias_indefinidas": [],
+    "overfull_todos": [],
+    "overfull_graves": []
+  },
+  "paginas": [
+    {
+      "pagina": 1,
+      "archivo_png": "pruebas/paginas_pdf/pagina_01.png",
+      "ancho_px": 893,
+      "alto_px": 1263,
+      "caracteres_texto": 607,
+      "imagenes_xobject": 1
+    },
+    {
+      "pagina": 2,
+      "archivo_png": "pruebas/paginas_pdf/pagina_02.png",
+      "ancho_px": 893,
+      "alto_px": 1263,
+      "caracteres_texto": 2669,
+      "imagenes_xobject": 0
+    },
+    {
+      "pagina": 3,
+      "archivo_png": "pruebas/paginas_pdf/pagina_03.png",
+      "ancho_px": 893,
+      "alto_px": 1263,
+      "caracteres_texto": 1817,
+      "imagenes_xobject": 2
+    },
+    {
+      "pagina": 4,
+      "archivo_png": "pruebas/paginas_pdf/pagina_04.png",
+      "ancho_px": 893,
+      "alto_px": 1263,
+      "caracteres_texto": 2277,
+      "imagenes_xobject": 0
+    },
+    {
+      "pagina": 5,
+      "archivo_png": "pruebas/paginas_pdf/pagina_05.png",
+      "ancho_px": 893,
+      "alto_px": 1263,
+      "caracteres_texto": 1150,
+      "imagenes_xobject": 0
+    },
+    {
+      "pagina": 6,
+      "archivo_png": "pruebas/paginas_pdf/pagina_06.png",
+      "ancho_px": 893,
+      "alto_px": 1263,
+      "caracteres_texto": 1976,
+      "imagenes_xobject": 0
+    },
+    {
+      "pagina": 7,
+      "archivo_png": "pruebas/paginas_pdf/pagina_07.png",
+      "ancho_px": 893,
+      "alto_px": 1263,
+      "caracteres_texto": 1097,
+      "imagenes_xobject": 0
+    },
+    {
+      "pagina": 8,
+      "archivo_png": "pruebas/paginas_pdf/pagina_08.png",
+      "ancho_px": 893,
+      "alto_px": 1263,
+      "caracteres_texto": 1622,
+      "imagenes_xobject": 2
+    },
+    {
+      "pagina": 9,
+      "archivo_png": "pruebas/paginas_pdf/pagina_09.png",
+      "ancho_px": 893,
+      "alto_px": 1263,
+      "caracteres_texto": 1402,
+      "imagenes_xobject": 2
+    },
+    {
+      "pagina": 10,
+      "archivo_png": "pruebas/paginas_pdf/pagina_10.png",
+      "ancho_px": 893,
+      "alto_px": 1263,
+      "caracteres_texto": 1486,
+      "imagenes_xobject": 2
+    },
+    {
+      "pagina": 11,
+      "archivo_png": "pruebas/paginas_pdf/pagina_11.png",
+      "ancho_px": 893,
+      "alto_px": 1263,
+      "caracteres_texto": 2621,
+      "imagenes_xobject": 0
+    },
+    {
+      "pagina": 12,
+      "archivo_png": "pruebas/paginas_pdf/pagina_12.png",
+      "ancho_px": 893,
+      "alto_px": 1263,
+      "caracteres_texto": 1646,
+      "imagenes_xobject": 0
+    },
+    {
+      "pagina": 13,
+      "archivo_png": "pruebas/paginas_pdf/pagina_13.png",
+      "ancho_px": 893,
+      "alto_px": 1263,
+      "caracteres_texto": 3009,
+      "imagenes_xobject": 0
+    },
+    {
+      "pagina": 14,
+      "archivo_png": "pruebas/paginas_pdf/pagina_14.png",
+      "ancho_px": 893,
+      "alto_px": 1263,
+      "caracteres_texto": 3103,
+      "imagenes_xobject": 0
+    }
+  ]
+}

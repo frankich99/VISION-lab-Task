@@ -1,0 +1,49 @@
+{
+  "total_archivos_publicados": 63,
+  "overleaf_zip": "proceso/entrega_latex_overleaf.zip",
+  "overleaf_zip_bytes": 14700519,
+  "overleaf_zip_sha256": "bdb90e983594739057d3c2509125a7e3e9c6b419ed2e10ff8d90424ff1f79ea4",
+  "overleaf_zip_archivos": [
+    "autor.tex",
+    "datos_resultados.tex",
+    "img/01_enrolamiento_original.pdf",
+    "img/02_enrolamiento_crop_mtcnn.pdf",
+    "img/03_galeria_ing01_deteccion.pdf",
+    "img/04_galeria_ing02_deteccion.pdf",
+    "img/05_galeria_ing03_deteccion.pdf",
+    "img/06_galeria_ing04_deteccion.pdf",
+    "img/07_galeria_ing05_deteccion.pdf",
+    "img/08_tira_enrolada_y_hallazgos.pdf",
+    "img/09_scores_por_rostro_galeria.pdf",
+    "img/10_distribucion_scores_y_umbral.pdf",
+    "img/11_sensibilidad_resolucion_gan.pdf",
+    "img/12_comparativa_arquitecturas_gan.pdf",
+    "img/escudo.png",
+    "main.tex",
+    "tabla_ablacion.tex",
+    "tabla_datasets.tex",
+    "tabla_gan_arquitecturas.tex",
+    "tabla_hallazgos.tex",
+    "tabla_resolucion_gan.tex",
+    "tabla_sensibilidad.tex"
+  ],
+  "material_original_sha256": {
+    "loreto.zip": "2e073494b7bf5a7325b2695fd5643a098767336dffa6dd3dab4d472eb6ae4a98",
+    "Practica_10_SearchFace.ipynb": "f2756c3839d8f67e192f32bddb0d1251fbb0759e7e443d5ec95af547a38e63c2"
+  },
+  "scripts_python_sha256": {
+    "adaface_utils.py": "c2cb9f22a72b97d320298ecd88549a025d626cca2e886637082357c93dea399d",
+    "auditar_cuaderno.py": "b3b189b87f578d4e450f662aace7389113907d374274c944d14fce7ef327b7ae",
+    "ejecutar_cuaderno.py": "313b5c68b6b61a2f1ae813032638bea9aee6e8d778cb23d025468b44b1c83f0c",
+    "ejecutar_experimentos.py": "adc7a24d54c2292e457100192f663de1509cfc49b9cecf848cf357500704b451",
+    "gan_arquitecturas.py": "97078c48c32acde224e56fd863adfb8e5f8b6f20e454c409b0ffbf8fc9b3e08a",
+    "generar_cuaderno.py": "93c0a16fbe5e38386c5d6376cae14505d87d6cf07a6e575831158ce2df38df09",
+    "generar_figuras.py": "e7c95ad8ceae4c06c408109644231776722a02081e52c46c5f381e86f01ce2b0",
+    "generar_informe.py": "c51c9d8fc81d54e838f263e98a673dc0f37a59b1f887338b51ca034e87ff5294",
+    "net.py": "b4db4eb0174a385fd29e5f616391b50d443f455990c8b88dcab1f8021af8ba4c",
+    "preparar_datos.py": "fb9b7aa18c6884f7f26b2fb27edc2a89f29b55c74c937caf9af169bd664658e7",
+    "publicar.py": "57ea30652915bd143e9cd06a66aa3bcf61414564248fe0ab89692ac9500383a7",
+    "revisar_pdf.py": "18d67941dfc050a15ab34d51106c6b0e5cb452482eac725c01fbffe7086b316e",
+    "verificar_entrega.py": "39f2e7255be0bd234b22b9f2b91903729b334193eb767d9d153d7d89cd18dbd5"
+  }
+}
