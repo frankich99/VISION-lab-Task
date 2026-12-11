@@ -1,0 +1,526 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage[margin=1.8cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{subcaption}
+\usepackage[most]{tcolorbox}
+
+% Paleta de colores formal y amigable
+\definecolor{unsaacblue}{RGB}{12, 45, 95}
+\definecolor{accentblue}{RGB}{20, 85, 150}
+\definecolor{boxbg}{RGB}{246, 249, 253}
+\definecolor{boxframe}{RGB}{180, 205, 235}
+\definecolor{codebg}{RGB}{250, 250, 252}
+\definecolor{bordercolor}{RGB}{220, 225, 235}
+\definecolor{mathred}{RGB}{175, 35, 35}
+\definecolor{pygreen}{RGB}{35, 125, 60}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=unsaacblue,
+    citecolor=accentblue,
+    urlcolor=accentblue
+}
+
+% Cabecera y pie de página
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small \textcolor{gray}{\textbf{UNSAAC} -- Visión por Computador}}
+\fancyhead[R]{\small \textcolor{gray}{Tarea 01: Resolución Manuscrita y Validación}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Configuración de tcolorbox
+\tcbset{
+    enunciadobox/.style={
+        colback=boxbg,
+        colframe=accentblue,
+        fonttitle=\bfseries,
+        coltitle=white,
+        arc=2.5mm,
+        left=8pt, right=8pt, top=6pt, bottom=6pt,
+        boxrule=1.1pt
+    }
+}
+
+% Configuración de listings para código Python
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\color{unsaacblue}\bfseries,
+    stringstyle=\color{mathred},
+    commentstyle=\color{pygreen}\itshape,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=5pt,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{bordercolor},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4
+}
+
+% Control de profundidad de índice: Compacto y limpio
+\setcounter{tocdepth}{1}
+
+\begin{document}
+
+% ==============================================================================
+% PORTADA INSTITUCIONAL
+% ==============================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{0.2cm}
+    
+    {\scshape\Large \textbf{UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO}} \\[0.2cm]
+    {\scshape\large Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica} \\[0.15cm]
+    {\scshape\large Escuela Profesional de Ingeniería Informática y de Sistemas} \\[1.0cm]
+    \includegraphics[width=3.2cm]{img/escudo.png} \\[0.3cm]
+    
+    \rule{\linewidth}{1.2pt} \\[0.35cm]
+    {\huge \bfseries \textcolor{unsaacblue}{RESOLUCIÓN PASO A PASO: TAREA 01}} \\[0.25cm]
+    {\Large \bfseries Histogramas, Ecualización y Filtrado Espacial Matricial} \\[0.15cm]
+    {\large \bfseries \textcolor{accentblue}{Desarrollo Matemático Manuscrito y Validación Numérica en Python}} \\[0.15cm]
+    \rule{\linewidth}{1.2pt} \\[1.5cm]
+    
+    \begin{tcolorbox}[colback=white,colframe=accentblue,width=0.92\textwidth,arc=3mm,boxrule=1.2pt]
+        \centering \large \vspace{0.2cm}
+        \textbf{Asignatura:} \quad Visión por Computador \\[0.3cm]
+        \textbf{Docente del Curso:} \quad Docente de Visión por Computador \\[0.3cm]
+        \textbf{Presentado por:} \quad \textbf{Noe Franklin Choquenaira Quispe} \\[0.3cm]
+        \textbf{Semestre Académico:} \quad 2026-II \vspace{0.2cm}
+    \end{tcolorbox}
+    
+    \vfill
+    {\large Cusco, Perú \\ \textbf{2026}}
+    \vspace*{0.5cm}
+\end{titlepage}
+
+% ==============================================================================
+% PÁGINA 2: ÍNDICE GENERAL COMPACTO Y FORMULARIO BASE
+% ==============================================================================
+\tableofcontents
+\vspace{0.6cm}
+
+\section{Formulario Base y Operadores del Docente}
+
+\begin{tcolorbox}[enunciadobox, title=Compendio Matemático de Fórmulas y Núcleos]
+\begin{itemize}[leftmargin=0.6cm, itemsep=2pt]
+    \item \textbf{Histograma discreto y normalizado (Frecuencia relativa):}
+    \[
+    h(r_k) = n_k, \qquad p(r_k) = \frac{n_k}{M \cdot N}, \qquad \sum_{k=0}^{L-1} p(r_k) = 1
+    \]
+    \item \textbf{Función de Distribución Acumulada (CDF) y Ecualización:}
+    \[
+    \text{CDF}(r_k) = \sum_{j=0}^k p(r_j), \qquad s_k = \text{round}\Big( (L - 1) \cdot \text{CDF}(r_k) \Big)
+    \]
+    \item \textbf{Convolución espacial 2D (con padding de ceros en frontera):}
+    \[
+    g(x, y) = \sum_{s=-a}^a \sum_{t=-b}^b w(s, t) \cdot f(x + s, y + t)
+    \]
+    \item \textbf{Filtros Pasa Bajo (Suavizado):}
+    \[
+    w_{PB} = \frac{1}{9} \begin{pmatrix} 1 & 1 & 1 \\ 1 & 1 & 1 \\ 1 & 1 & 1 \end{pmatrix}, \qquad
+    w_{G} = \frac{1}{16} \begin{pmatrix} 1 & 2 & 1 \\ 2 & 4 & 2 \\ 1 & 2 & 1 \end{pmatrix}
+    \]
+    \item \textbf{Filtros Pasa Alto (Detección de Bordes):}
+    \[
+    w_{\text{Lap}} = \begin{pmatrix} 0 & -1 & 0 \\ -1 & 4 & -1 \\ 0 & -1 & 0 \end{pmatrix}, \quad
+    G_x = \begin{pmatrix} -1 & 0 & 1 \\ -2 & 0 & 2 \\ -1 & 0 & 1 \end{pmatrix}, \quad
+    G_y = \begin{pmatrix} -1 & -2 & -1 \\ 0 & 0 & 0 \\ 1 & 2 & 1 \end{pmatrix}
+    \]
+    \item \textbf{Filtro Pasa Banda $5 \times 5$ (Ganancia DC cero, $\sum w = 0$):}
+    \[
+    w_{BP} = \frac{1}{25} \begin{pmatrix}
+    -1 & -1 & -1 & -1 & -1 \\
+    -1 &  1 &  1 &  1 & -1 \\
+    -1 &  1 &  8 &  1 & -1 \\
+    -1 &  1 &  1 &  1 & -1 \\
+    -1 & -1 & -1 & -1 & -1
+    \end{pmatrix}
+    \]
+\end{itemize}
+\end{tcolorbox}
+
+\newpage
+
+% ==============================================================================
+% SECCIÓN 2: EJERCICIO 1
+% ==============================================================================
+\section{Ejercicio 1: Histograma y Frecuencia Relativa}
+
+\begin{tcolorbox}[enunciadobox, title=Enunciado del Ejercicio 1]
+Dada la matriz de imagen $I$ de dimensiones $4 \times 4$:
+\[
+I = \begin{pmatrix}
+0 & 1 & 2 & 3 \\
+0 & 1 & 2 & 3 \\
+0 & 1 & 2 & 3 \\
+0 & 1 & 2 & 3
+\end{pmatrix}
+\]
+\textbf{Preguntas a resolver:}
+\begin{enumerate}[label=\textbf{\alph*)}, noitemsep]
+    \item Calcular el histograma $h(r_k)$.
+    \item Calcular la frecuencia relativa $p(r_k)$.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection*{Desarrollo Matemático Manuscrito (Paso a Paso)}
+\begin{center}
+    \includegraphics[width=0.72\textwidth, height=14.0cm, keepaspectratio]{img/manual/ejercicio1_manual.jpg} \\[0.15cm]
+    \small \textbf{Figura 1:} Resolución matemática manual del Ejercicio 1: Conteo por columnas, cálculo de $h(r_k)$, frecuencias $p(r_k)$ y tabla resumen.
+\end{center}
+
+\newpage
+
+\subsection*{Código en Python y Validación Numérica (Ejercicio 1)}
+\begin{lstlisting}
+import numpy as np
+
+I1 = np.array([[0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3]])
+h1 = np.array([np.sum(I1 == k) for k in range(4)])
+p1 = h1 / I1.size
+print("Histograma h(rk):", h1)       # [4, 4, 4, 4]
+print("Frecuencias p(rk):", p1)      # [0.25, 0.25, 0.25, 0.25]
+\end{lstlisting}
+
+\subsection*{Gráfica del Ejercicio 1}
+\begin{center}
+    \includegraphics[width=0.76\textwidth]{img/ejercicio1_resultado.png} \\[0.15cm]
+    \small \textbf{Figura 2:} Visualización matricial e histograma uniforme resultante (Ejercicio 1).
+\end{center}
+
+\newpage
+
+% ==============================================================================
+% SECCIÓN 3: EJERCICIO 2
+% ==============================================================================
+\section{Ejercicio 2: Ecualización de Histogramas}
+
+\begin{tcolorbox}[enunciadobox, title=Enunciado del Ejercicio 2]
+Ecualizar la siguiente imagen de $5 \times 5$ con $L = 8$ niveles ($r_k \in \{0, 1, 2, \dots, 7\}$):
+\[
+I = \begin{pmatrix}
+0 & 0 & 1 & 1 & 2 \\
+0 & 1 & 1 & 2 & 2 \\
+1 & 1 & 2 & 2 & 3 \\
+1 & 2 & 2 & 3 & 3 \\
+2 & 2 & 3 & 3 & 4
+\end{pmatrix}
+\]
+\textbf{Preguntas a resolver:}
+\begin{enumerate}[label=\textbf{\alph*)}, noitemsep]
+    \item Calcular el histograma $h(r_k)$ y la función acumulada $\text{CDF}(r_k)$.
+    \item Obtener la función de transformación $s_k = \text{round}\Big( (L - 1) \cdot \text{CDF}(r_k) \Big)$.
+    \item Generar la matriz resultante ecualizada $I_{\text{eq}}$.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection*{Desarrollo Matemático Manuscrito (Paso a Paso)}
+\begin{center}
+    \includegraphics[width=0.72\textwidth, height=13.5cm, keepaspectratio]{img/manual/ejercicio2_manual_p1.jpg} \\[0.15cm]
+    \small \textbf{Figura 3:} Resolución manual -- Parte 1: Histograma, CDF, transformación $s_k = 7 \cdot \text{CDF}(r_k)$ y tabla de mapeo (Ejercicio 2).
+\end{center}
+
+\newpage
+
+\begin{center}
+    \includegraphics[width=0.82\textwidth, height=6.0cm, keepaspectratio]{img/manual/ejercicio2_manual_p2.jpg} \\[0.15cm]
+    \small \textbf{Figura 4:} Resolución manual -- Parte 2: Inciso c) Mapeo pixel a pixel y construcción de la matriz ecualizada $I_{\text{eq}}$ (Ejercicio 2).
+\end{center}
+\vspace{0.2cm}
+
+\subsection*{Código en Python y Validación Numérica (Ejercicio 2)}
+\begin{lstlisting}
+import numpy as np
+
+I2 = np.array([
+    [0, 0, 1, 1, 2], [0, 1, 1, 2, 2], [1, 1, 2, 2, 3], [1, 2, 2, 3, 3], [2, 2, 3, 3, 4]
+])
+L = 8
+counts = np.array([np.sum(I2 == k) for k in range(L)])
+p = counts / I2.size
+cdf = np.cumsum(p)
+sk = np.round((L - 1) * cdf).astype(int)
+I2_eq = sk[I2]
+print("Matriz Ecualizada I_eq:\n", I2_eq)
+\end{lstlisting}
+
+\subsection*{Gráfica del Ejercicio 2}
+\begin{center}
+    \includegraphics[width=0.78\textwidth]{img/ejercicio2_ecualizacion.png} \\[0.15cm]
+    \small \textbf{Figura 5:} Comparación de imagen original vs ecualizada y sus correspondientes histogramas (Ejercicio 2).
+\end{center}
+
+\newpage
+
+% ==============================================================================
+% SECCIÓN 4: EJERCICIO 3
+% ==============================================================================
+\section{Ejercicio 3: Filtros Espaciales Pasa Bajo (Suavizado)}
+
+\begin{tcolorbox}[enunciadobox, title=Enunciado del Ejercicio 3]
+Dada la imagen $5 \times 5$:
+\[
+I = \begin{pmatrix}
+0 & 0 & 0 & 0 & 0 \\
+0 & 9 & 9 & 9 & 0 \\
+0 & 9 & 9 & 9 & 0 \\
+0 & 9 & 9 & 9 & 0 \\
+0 & 0 & 0 & 0 & 0
+\end{pmatrix}
+\]
+\textbf{Preguntas a resolver:}
+\begin{enumerate}[label=\textbf{\alph*)}, noitemsep]
+    \item Aplicar el filtro promedio $3 \times 3$ en la esquina $(1, 1)$ y en el centro $(2, 2)$.
+    \item Aplicar el filtro Gaussiano $3 \times 3$ en las mismas posiciones y comparar.
+    \item Describir analíticamente qué efecto se observa en la zona central vs la frontera.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection*{Desarrollo Matemático Manuscrito (Paso a Paso)}
+\begin{center}
+    \includegraphics[width=0.72\textwidth, height=13.5cm, keepaspectratio]{img/manual/ejercicio3_manual_p1.jpg} \\[0.15cm]
+    \small \textbf{Figura 6:} Resolución manual -- Parte 1: Inciso a) Filtrado promedio $3\times 3$ en esquinas $(1,1)$ y centro $(2,2)$, e inicio de b) (Ejercicio 3).
+\end{center}
+
+\newpage
+
+\begin{center}
+    \includegraphics[width=0.72\textwidth, height=14.0cm, keepaspectratio]{img/manual/ejercicio3_manual_p2.jpg} \\[0.15cm]
+    \small \textbf{Figura 7:} Resolución manual -- Parte 2: Inciso b) Filtrado Gaussiano en $(1,1)$ y $(2,2)$, tabla comparativa e inciso c) Efecto de difuminado (Ejercicio 3).
+\end{center}
+
+\newpage
+
+\subsection*{Código en Python y Validación Numérica (Ejercicio 3)}
+\begin{lstlisting}
+import numpy as np
+
+I3 = np.zeros((5, 5))
+I3[1:4, 1:4] = 9.0
+w_box = np.ones((3, 3)) / 9.0
+w_gauss = np.array([[1, 2, 1], [2, 4, 2], [1, 2, 1]]) / 16.0
+
+for r, c in [(1, 1), (2, 2)]:
+    patch = I3[r-1:r+2, c-1:c+2]
+    print(f"({r},{c}) -> Promedio: {np.sum(patch*w_box):.4f}, Gauss: {np.sum(patch*w_gauss):.4f}")
+\end{lstlisting}
+
+\subsection*{Gráfica del Ejercicio 3}
+\begin{center}
+    \includegraphics[width=0.82\textwidth]{img/ejercicio3_pasabajo.png} \\[0.15cm]
+    \small \textbf{Figura 8:} Comparación espacial entre filtro promedio de caja y filtro Gaussiano ponderado (Ejercicio 3).
+\end{center}
+
+\newpage
+
+% ==============================================================================
+% SECCIÓN 5: EJERCICIO 4
+% ==============================================================================
+\section{Ejercicio 4: Filtros Pasa Alto (Laplaciano vs Sobel $G_y$)}
+
+\begin{tcolorbox}[enunciadobox, title=Enunciado del Ejercicio 4]
+Dada la imagen $4 \times 4$ con un borde horizontal abrupto:
+\[
+I = \begin{pmatrix}
+5 & 5 & 5 & 5 \\
+5 & 5 & 5 & 5 \\
+100 & 100 & 100 & 100 \\
+100 & 100 & 100 & 100
+\end{pmatrix}
+\]
+\textbf{Preguntas a resolver:}
+\begin{enumerate}[label=\textbf{\alph*)}, noitemsep]
+    \item Aplicar el filtro Laplaciano de 4-vecinos en las posiciones $(2, 1)$ y $(2, 2)$.
+    \item Aplicar el operador Sobel vertical $G_y$ sobre las mismas posiciones.
+    \item Comparar cuál operador responde con mayor magnitud ante el borde horizontal y justificar la diferencia.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection*{Desarrollo Matemático Manuscrito (Paso a Paso)}
+\begin{center}
+    \includegraphics[width=0.72\textwidth, height=13.5cm, keepaspectratio]{img/manual/ejercicio4_manual_p1.jpg} \\[0.15cm]
+    \small \textbf{Figura 9:} Resolución manual -- Parte 1: Incisos a) Laplaciano de 4-vecinos e inciso b) Sobel vertical $G_y$ en $(2,1)$ y $(2,2)$ (Ejercicio 4).
+\end{center}
+
+\newpage
+
+\begin{center}
+    \includegraphics[width=0.82\textwidth, height=5.5cm, keepaspectratio]{img/manual/ejercicio4_manual_p2.jpg} \\[0.15cm]
+    \small \textbf{Figura 10:} Resolución manual -- Parte 2: Inciso c) Comparación de magnitud y mayor sensibilidad direccional de Sobel frente a bordes horizontales (Ejercicio 4).
+\end{center}
+\vspace{0.2cm}
+
+\subsection*{Código en Python y Validación Numérica (Ejercicio 4)}
+\begin{lstlisting}
+import numpy as np
+
+I4 = np.array([[5, 5, 5, 5], [5, 5, 5, 5], [100, 100, 100, 100], [100, 100, 100, 100]], dtype=float)
+w_lap = np.array([[0, -1, 0], [-1, 4, -1], [0, -1, 0]])
+w_sobel_y = np.array([[-1, -2, -1], [0, 0, 0], [1, 2, 1]])
+
+sub = I4[1:4, 0:3]
+print("Laplaciano en (2,1):", np.sum(sub * w_lap))      # 95.0
+print("Sobel Gy en (2,1):", np.sum(sub * w_sobel_y))    # 380.0
+\end{lstlisting}
+
+\subsection*{Gráfica del Ejercicio 4}
+\begin{center}
+    \includegraphics[width=0.76\textwidth]{img/ejercicio4_pasaalto.png} \\[0.15cm]
+    \small \textbf{Figura 11:} Detección de bordes horizontales: Comparación entre Laplaciano y Sobel $G_y$ (Ejercicio 4).
+\end{center}
+
+\newpage
+
+% ==============================================================================
+% SECCIÓN 6: EJERCICIO 5
+% ==============================================================================
+\section{Ejercicio 5: Filtro Pasa Banda $5 \times 5$}
+
+\begin{tcolorbox}[enunciadobox, title=Enunciado del Ejercicio 5]
+Diseña un filtro pasa banda $5 \times 5$ que resalte estructuras de tamaño medio. Luego aplícalo a:
+\[
+I = \begin{pmatrix}
+0 & 0 & 0 & 0 & 0 \\
+0 & 100 & 100 & 100 & 0 \\
+0 & 100 & 0 & 100 & 0 \\
+0 & 100 & 100 & 100 & 0 \\
+0 & 0 & 0 & 0 & 0
+\end{pmatrix}
+\]
+\textbf{Preguntas a resolver:}
+\begin{enumerate}[label=\textbf{\alph*)}, noitemsep]
+    \item Calcular la respuesta en el centro $(2, 2)$ utilizando la máscara $W_{\text{BP}}$.
+    \item Comparar el resultado con la resta de dos filtros pasa bajo ($PB_{3\times 3} - PB_{5\times 5}$).
+    \item Explicar qué frecuencias espaciales deja pasar y por qué la respuesta DC es nula.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection*{Desarrollo Matemático Manuscrito (Paso a Paso)}
+\begin{center}
+    \includegraphics[width=0.72\textwidth, height=13.5cm, keepaspectratio]{img/manual/ejercicio5_manual_p1.jpg} \\[0.15cm]
+    \small \textbf{Figura 12:} Resolución manual -- Parte 1: Máscara pasa-banda $5\times 5$, inciso a) cálculo en centro $(2,2)$ e inciso b) comparación (Ejercicio 5).
+\end{center}
+
+\newpage
+
+\begin{center}
+    \includegraphics[width=0.82\textwidth, height=4.5cm, keepaspectratio]{img/manual/ejercicio5_manual_p2.jpg} \\[0.15cm]
+    \small \textbf{Figura 13:} Resolución manual -- Parte 2: Inciso c) Análisis conceptual: resonancia en frecuencias intermedias y anulación DC (Ejercicio 5).
+\end{center}
+\vspace{0.2cm}
+
+\subsection*{Código en Python y Validación Numérica (Ejercicio 5)}
+\begin{lstlisting}
+import numpy as np
+
+I5 = np.zeros((5, 5))
+I5[1:4, 1:4] = 100.0
+I5[2, 2] = 0.0
+
+w_bp = np.array([
+    [-1, -1, -1, -1, -1], [-1, 1, 1, 1, -1], [-1, 1, 8, 1, -1], [-1, 1, 1, 1, -1], [-1, -1, -1, -1, -1]
+]) / 25.0
+
+print("Pasa Banda en (2,2):", np.sum(I5 * w_bp))       # 32.0
+print("Promedio 5x5 en (2,2):", np.sum(I5) / 25.0)    # 32.0
+\end{lstlisting}
+
+\subsection*{Gráfica del Ejercicio 5}
+\begin{center}
+    \includegraphics[width=0.76\textwidth]{img/ejercicio5_pasabanda.png} \\[0.15cm]
+    \small \textbf{Figura 14:} Filtrado pasa-banda $5 \times 5$: Aislamiento de la estructura anular y anulación del fondo homogéneo (Ejercicio 5).
+\end{center}
+
+\newpage
+
+% ==============================================================================
+% SECCIÓN 7: EJERCICIO 6 (EJERCICIO INTEGRADOR 3)
+% ==============================================================================
+\section{Ejercicio 6: Ejercicio Integrador 3 -- Análisis Comparativo}
+
+\begin{tcolorbox}[enunciadobox, title=Enunciado del Ejercicio Integrador 3]
+Para la imagen con un escalón vertical marcado:
+\[
+I = \begin{pmatrix}
+0 & 0 & 0 & 255 & 255 \\
+0 & 0 & 0 & 255 & 255 \\
+0 & 0 & 0 & 255 & 255 \\
+0 & 0 & 0 & 255 & 255 \\
+0 & 0 & 0 & 255 & 255
+\end{pmatrix}
+\]
+\textbf{Operaciones y preguntas a resolver:}
+\begin{enumerate}[label=\textbf{\alph*)}, noitemsep]
+    \item Calcular histograma global y frecuencias relativas.
+    \item Ecualizar la imagen ($L=256$) y analizar el contraste resultante.
+    \item Aplicar filtro pasa bajo promedio $3 \times 3$ sobre la fila central $x = 2$.
+    \item Aplicar filtros pasa alto (Sobel $G_x$ y Laplaciano) y localizar el cruce por cero del borde.
+    \item Aplicar filtro pasa banda y evaluar su respuesta en zonas homogéneas vs discontinuidades.
+    \item Construir una tabla comparativa con los dominios espaciales/frecuenciales e información aportada por cada método.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection*{Desarrollo Matemático Manuscrito (Paso a Paso)}
+\begin{center}
+    \includegraphics[width=0.72\textwidth, height=13.0cm, keepaspectratio]{img/manual/ejercicio6_manual_p1.jpg} \\[0.15cm]
+    \small \textbf{Figura 15:} Resolución manual -- Parte 1: Incisos a) Histograma, b) Ecualizador $L=256$ y c) Filtro promedio $3\times 3$ sobre escalón (Ejercicio 6).
+\end{center}
+
+\newpage
+
+\begin{center}
+    \includegraphics[width=0.74\textwidth, height=15.0cm, keepaspectratio]{img/manual/ejercicio6_manual_p2.jpg} \\[0.15cm]
+    \small \textbf{Figura 16:} Resolución manual -- Parte 2: Incisos d) Sobel $G_x$ y Laplaciano (cruce por cero en $y=2.5$), e) Pasa banda, y f) Gran tabla comparativa (Ejercicio 6).
+\end{center}
+
+\newpage
+
+\subsection*{Código en Python y Validación Numérica (Ejercicio 6)}
+\begin{lstlisting}
+import numpy as np
+
+I6 = np.zeros((5, 5))
+I6[:, 3:] = 255.0
+
+# Ecualizacion
+s0 = np.round(255 * (15/25.0))
+I6_eq = np.where(I6 == 0, s0, 255.0)
+
+# Pasa Bajo (3x3) y Pasa Alto (Sobel Gx)
+w_box = np.ones((3, 3)) / 9.0
+w_sx = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]])
+
+print("s0 ecualizado:", s0)                              # 153.0
+print("Pasa bajo en (2,2):", np.sum(I6[1:4, 1:4] * w_box)) # 85.0
+print("Sobel Gx en (2,2):", np.sum(I6[1:4, 1:4] * w_sx))  # 1020.0
+\end{lstlisting}
+
+\subsection*{Gráficas Comparativas del Ejercicio Integrador}
+\begin{center}
+    \includegraphics[width=0.82\textwidth]{img/ejercicio6_integrador.png} \\[0.15cm]
+    \small \textbf{Figura 17:} Visualización matricial de las 6 transformaciones evaluadas sobre el escalón (Ejercicio Integrador 3).
+\end{center}
+
+\begin{center}
+    \includegraphics[width=0.72\textwidth]{img/ejercicio6_perfiles.png} \\[0.15cm]
+    \small \textbf{Figura 18:} Perfil transversal comparativo en la fila $x=2$ (Ejercicio Integrador 3).
+\end{center}
+
+\end{document}
