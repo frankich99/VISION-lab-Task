@@ -1,0 +1,62 @@
+[
+  {
+    "stem": "01_enrolamiento_original",
+    "section": 3,
+    "description": "Imagen de enrolamiento original (loreto.jpg) con detección MTCNN"
+  },
+  {
+    "stem": "02_enrolamiento_crop_mtcnn",
+    "section": 3,
+    "description": "Recorte facial MTCNN de la persona enrolada (Loreto)"
+  },
+  {
+    "stem": "09_scores_por_rostro_galeria",
+    "section": 7,
+    "description": "Similitud coseno s_j = Y_j · X^T para cada rostro detectado en la galería"
+  },
+  {
+    "stem": "10_distribucion_scores_y_umbral",
+    "section": 7,
+    "description": "Separación genuinos vs. distractores (flujo BB directo vs. ablación Umeyama 5 pts)"
+  },
+  {
+    "stem": "03_galeria_ing01_deteccion",
+    "section": 8,
+    "description": "Localización de Loreto en galería k=1 (ing01.jpg) con rectángulo rojo"
+  },
+  {
+    "stem": "04_galeria_ing02_deteccion",
+    "section": 8,
+    "description": "Localización de Loreto en galería k=2 (ing02.jpg) con rectángulo rojo"
+  },
+  {
+    "stem": "05_galeria_ing03_deteccion",
+    "section": 8,
+    "description": "Localización de Loreto en galería k=3 (ing03.jpg) con rectángulo rojo"
+  },
+  {
+    "stem": "06_galeria_ing04_deteccion",
+    "section": 8,
+    "description": "Localización de Loreto en galería k=4 (ing04.jpg) con rectángulo rojo"
+  },
+  {
+    "stem": "07_galeria_ing05_deteccion",
+    "section": 8,
+    "description": "Localización de Loreto en galería k=5 (ing05.jpg) con rectángulo rojo"
+  },
+  {
+    "stem": "08_tira_enrolada_y_hallazgos",
+    "section": 8,
+    "description": "Imagen compuesta: cara enrolada a la izquierda y 5 caras halladas a la derecha"
+  },
+  {
+    "stem": "11_sensibilidad_resolucion_gan",
+    "section": 9,
+    "description": "Estrés de resolución (112->56->28->14 px) y régimen crítico de SRGAN"
+  },
+  {
+    "stem": "12_comparativa_arquitecturas_gan",
+    "section": 9,
+    "description": "Comparativa de parámetros: DCGAN, f-AnoGAN (Unidad III) y AdaFace IR-101"
+  }
+]

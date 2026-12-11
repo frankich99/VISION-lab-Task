@@ -1,0 +1,92 @@
+{
+  "estudiante": "Noe Franklin Choquenaira Quispe",
+  "codigo": "133962",
+  "cuaderno": "Practica_10_SearchFace_NoeChoquenaira_133962.ipynb",
+  "dispositivo": "cuda:0",
+  "modelo": {
+    "arch": "ir_101",
+    "dataset": "webface12m",
+    "parametros": 65150912,
+    "use_flip": true
+  },
+  "enrolamiento": {
+    "bbox": [
+      62,
+      48,
+      200,
+      235
+    ],
+    "prob_mtcnn": 0.998953,
+    "norma_bb": 24.4752
+  },
+  "galeria": {
+    "N": 32,
+    "forma_BB": [
+      32,
+      5
+    ],
+    "forma_Y": [
+      32,
+      512
+    ],
+    "umbral": 0.45,
+    "indices_match": [
+      0,
+      7,
+      10,
+      15,
+      18
+    ],
+    "roc_auc_bb": 1.0,
+    "margen_bb": 0.334013,
+    "d_prime_bb": 9.143,
+    "roc_auc_umeyama": 1.0,
+    "margen_umeyama": 0.574227,
+    "d_prime_umeyama": 16.3887
+  },
+  "anexo_gan": {
+    "dcgan_params_total": 6342272,
+    "fanogan_params_total": 28489156,
+    "shuriken_bug_demo": {
+      "buggy_uint8": [
+        5,
+        129,
+        0,
+        214
+      ],
+      "fixed_uint8": [
+        2,
+        64,
+        128,
+        235
+      ]
+    },
+    "estres_resolucion": [
+      {
+        "etiqueta": "112×112",
+        "score_medio": 0.5926,
+        "matches": 5,
+        "retencion_pct": 100.0
+      },
+      {
+        "etiqueta": "56×56",
+        "score_medio": 0.5862,
+        "matches": 5,
+        "retencion_pct": 100.0
+      },
+      {
+        "etiqueta": "28×28",
+        "score_medio": 0.527,
+        "matches": 4,
+        "retencion_pct": 80.0
+      },
+      {
+        "etiqueta": "14×14",
+        "score_medio": 0.2998,
+        "matches": 0,
+        "retencion_pct": 0.0
+      }
+    ]
+  },
+  "figuras_individuales": 12
+}

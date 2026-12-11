@@ -1,0 +1,117 @@
+{
+  "project": "TAREA 09 — Práctica 10: Búsqueda Facial (MTCNN + AdaFace) y Anexo Técnico de Arquitecturas GAN (Unidad III)",
+  "student": {
+    "name": "Noe Franklin Choquenaira Quispe",
+    "code": "133962",
+    "university": "Universidad Nacional de San Antonio Abad del Cusco (UNSAAC)",
+    "school": "Escuela Profesional de Ingeniería Informática y de Sistemas",
+    "course": "Visión por Computador",
+    "semester": "2026-II",
+    "instructor": "Mg. Hans Harley Ccacyahuillca Bejar"
+  },
+  "seed": 42,
+  "single_image_per_figure": true,
+  "figure_policy": {
+    "single_image_per_figure": true,
+    "max_images_per_notebook_cell": 1,
+    "max_includegraphics_per_latex_figure": 1,
+    "forbid_subfigure_and_subcaption": true,
+    "forbid_markdown_base64_images": true,
+    "formats": [
+      "png",
+      "pdf"
+    ],
+    "total_canonical_figures": 12
+  },
+  "model": {
+    "name": "AdaFace",
+    "architecture": "ir_101",
+    "pretrained_dataset": "webface12m",
+    "hf_repo": "VishalMishraTss/AdaFace",
+    "checkpoint": "adaface_ir101_webface12m.ckpt",
+    "input_size": [
+      112,
+      112
+    ],
+    "color_order": "BGR",
+    "normalization_range": [
+      -1.0,
+      1.0
+    ],
+    "embedding_dim": 512,
+    "l2_normalized": true,
+    "use_flip": true,
+    "batch_size": 32
+  },
+  "detector": {
+    "name": "MTCNN",
+    "package": "facenet-pytorch==2.6.0",
+    "keep_all": true,
+    "min_det_prob": 0.9,
+    "min_box_size": 24
+  },
+  "matching": {
+    "similarity_metric": "cosine_dot_product",
+    "threshold": 0.45,
+    "decision_rule": "score > 0.45",
+    "expected_matches": 5
+  },
+  "dataset": {
+    "zip_source": "MATERIAL-DE-DESARROLLO/loreto.zip",
+    "directory": "proceso/datos/loreto",
+    "enrolled_image": "loreto.jpg",
+    "gallery_dir": "fotos",
+    "gallery_images": [
+      "ing01.jpg",
+      "ing02.jpg",
+      "ing03.jpg",
+      "ing04.jpg",
+      "ing05.jpg"
+    ]
+  },
+  "gan_reference": {
+    "source_dir": "F:/unsaac/vision/UNIDAD III/GAN",
+    "slides": "14_GAN.pptx.pdf",
+    "dcgan_notebook": "DCGAN_Shuriken.ipynb",
+    "fanogan_notebook": "AnomalyDetection_f_AnoGan.ipynb",
+    "shuriken_dataset": "shuriken_64x64.npy.zip",
+    "resolutions_stress_test": [
+      112,
+      56,
+      28,
+      14
+    ]
+  },
+  "canonical_figures": [
+    "01_enrolamiento_original",
+    "02_enrolamiento_crop_mtcnn",
+    "03_galeria_ing01_deteccion",
+    "04_galeria_ing02_deteccion",
+    "05_galeria_ing03_deteccion",
+    "06_galeria_ing04_deteccion",
+    "07_galeria_ing05_deteccion",
+    "08_tira_enrolada_y_hallazgos",
+    "09_scores_por_rostro_galeria",
+    "10_distribucion_scores_y_umbral",
+    "11_sensibilidad_resolucion_gan",
+    "12_comparativa_arquitecturas_gan"
+  ],
+  "material_original": {
+    "Practica_10_SearchFace.ipynb": {
+      "bytes": 3416513,
+      "sha256": "f2756c3839d8f67e192f32bddb0d1251fbb0759e7e443d5ec95af547a38e63c2"
+    },
+    "loreto.zip": {
+      "bytes": 4587406,
+      "sha256": "2e073494b7bf5a7325b2695fd5643a098767336dffa6dd3dab4d472eb6ae4a98"
+    }
+  },
+  "deliverables": {
+    "notebook": "COLAB/Practica_10_SearchFace_NoeChoquenaira_133962.ipynb",
+    "report_pdf": "LATEX/main.pdf",
+    "report_tex": "LATEX/main.tex",
+    "overleaf_zip": "proceso/entrega_latex_overleaf.zip",
+    "images_dir": "IMG",
+    "python_dir": "PYTHON"
+  }
+}
