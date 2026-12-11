@@ -1,0 +1,33 @@
+{
+  "practica": "09.02",
+  "alumno": "Yaranga Achahui, Aldo",
+  "codigo": "103179",
+  "modelo": "yolov8s",
+  "epochs": 10,
+  "batch": 8,
+  "imgsz": 256,
+  "dataset": {
+    "total_imagenes": 198,
+    "anotaciones_mascarilla": 99,
+    "split": {
+      "train": 125,
+      "val": 14,
+      "test": 59
+    }
+  },
+  "metricas_test": {
+    "Precision": 0.9645,
+    "Recall": 1.0,
+    "mAP@50": 0.994,
+    "mAP@50-95": 0.7335
+  },
+  "prediccion_155": {
+    "detecciones": 1,
+    "carpeta": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\runs\\predict_test"
+  },
+  "prediccion_testface": {
+    "detecciones": 1,
+    "carpeta": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\runs\\predict_testface"
+  },
+  "pesos": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\runs\\mask_yolov8s\\weights\\best.pt"
+}

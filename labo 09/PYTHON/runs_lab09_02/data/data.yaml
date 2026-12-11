@@ -1,0 +1,6 @@
+path: C:/Users/madar/Downloads/UND3/PYTHON/runs_lab09_02/data
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: mascarilla

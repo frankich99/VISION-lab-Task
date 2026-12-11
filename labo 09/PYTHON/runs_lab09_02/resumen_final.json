@@ -1,0 +1,80 @@
+{
+  "practica": "09.02",
+  "modelo": "yolov8s.pt",
+  "epochs": 10,
+  "batch": 8,
+  "imgsz": 256,
+  "seed": 0,
+  "pesos_entrenados": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\runs\\mask_yolov8s\\weights\\best.pt",
+  "preparacion": {
+    "workdir": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02",
+    "dataset_zip": "C:\\Users\\madar\\Downloads\\UND3\\MATERIAL\\YOLOimages_eye_mouth.zip",
+    "images_dir": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\raw\\images",
+    "anotaciones_csv": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\anotaciones_mascarilla.csv",
+    "yaml": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\data\\data.yaml",
+    "caja_mascarilla": {
+      "x1": 50,
+      "x2": 206,
+      "y1": 110,
+      "y2": 226
+    },
+    "splits": {
+      "total_imagenes": 198,
+      "train": {
+        "imagenes": 125,
+        "positivas": 62,
+        "negativas": 63,
+        "primera": "FM000008_01.jpg",
+        "ultima": "FM000132_05.jpg"
+      },
+      "val": {
+        "imagenes": 14,
+        "positivas": 7,
+        "negativas": 7,
+        "primera": "FM000132_06.jpg",
+        "ultima": "FM000145_01.jpg"
+      },
+      "test": {
+        "imagenes": 59,
+        "positivas": 30,
+        "negativas": 29,
+        "primera": "FM000145_02.jpg",
+        "ultima": "FM000164_06.jpg",
+        "contiene_FM000155_04": true
+      }
+    }
+  },
+  "evaluacion_test": {
+    "precision": 0.9645,
+    "recall": 1.0,
+    "mAP50": 0.994,
+    "mAP50_95": 0.7335,
+    "clases": {
+      "mascarilla": {
+        "precision": 0.9645,
+        "recall": 1.0,
+        "mAP50": 0.994,
+        "mAP50-95": 0.7335
+      }
+    },
+    "split": "test",
+    "pesos": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\runs\\mask_yolov8s\\weights\\best.pt",
+    "curva_pr": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\runs\\val_test\\BoxPR_curve.png"
+  },
+  "predicciones": {
+    "FM000155_04": {
+      "source": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\data\\images\\test\\FM000155_04.jpg",
+      "detecciones": 1,
+      "confianza_media": 0.9731,
+      "imagen_anotada": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\runs\\predict_FM000155_04\\FM000155_04.jpg",
+      "carpeta_salida": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\runs\\predict_FM000155_04"
+    },
+    "testface": {
+      "source": "C:\\Users\\madar\\Downloads\\UND3\\MATERIAL\\testface.png",
+      "detecciones": 1,
+      "confianza_media": 0.7966,
+      "imagen_anotada": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\runs\\predict_testface\\testface.jpg",
+      "carpeta_salida": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\runs\\predict_testface"
+    }
+  }
+}

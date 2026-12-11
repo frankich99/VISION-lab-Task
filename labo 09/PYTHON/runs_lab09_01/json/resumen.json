@@ -1,0 +1,70 @@
+{
+  "practica": "09.01",
+  "modo": "pesos preentrenados COCO — sin entrenamiento",
+  "pesos": "yolov8s.pt",
+  "conf": 0.25,
+  "iou": 0.45,
+  "imgsz": 640,
+  "imagenes": [
+    {
+      "archivo": "urbanview.jpg",
+      "ruta": "C:\\Users\\madar\\Downloads\\UND3\\MATERIAL\\urbanview.jpg",
+      "ancho": 880,
+      "alto": 587,
+      "detecciones": 13,
+      "clases": {
+        "persona": 1,
+        "perro": 1,
+        "auto": 9,
+        "camión": 1,
+        "potted plant": 1
+      },
+      "confianza_media": 0.5728,
+      "confianza_max": 0.9196,
+      "tiempo_total_ms": 5883.09,
+      "imagen_anotada": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_01\\images\\urbanview_pred.jpg"
+    },
+    {
+      "archivo": "street_test.jpg",
+      "ruta": "C:\\Users\\madar\\Downloads\\UND3\\MATERIAL\\street_test.jpg",
+      "ancho": 810,
+      "alto": 1080,
+      "detecciones": 5,
+      "clases": {
+        "bus": 1,
+        "persona": 4
+      },
+      "confianza_media": 0.838,
+      "confianza_max": 0.9213,
+      "tiempo_total_ms": 92.11,
+      "imagen_anotada": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_01\\images\\street_test_pred.jpg"
+    }
+  ],
+  "video": {
+    "archivo": "traffic_test.mp4",
+    "ruta": "C:\\Users\\madar\\Downloads\\UND3\\MATERIAL\\traffic_test.mp4",
+    "fps": 12.0,
+    "ancho": 768,
+    "alto": 432,
+    "frames_procesados": 647,
+    "frames_totales_declarados": 647,
+    "frames_con_detecciones": 286,
+    "detecciones_totales": 490,
+    "max_objetos_simultaneos": 5,
+    "clases": {
+      "persona": 235,
+      "patineta": 10,
+      "avión": 5,
+      "bote": 9,
+      "celular": 15,
+      "auto": 85,
+      "bicicleta": 80,
+      "tennis racket": 45,
+      "maleta": 6
+    },
+    "confianza_media": 0.6615,
+    "tiempo_total_s": 25.1,
+    "fps_procesamiento": 25.78,
+    "video_anotado": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_01\\video\\traffic_test_pred.mp4"
+  }
+}

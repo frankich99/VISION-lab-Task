@@ -1,0 +1,38 @@
+{
+  "workdir": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02",
+  "dataset_zip": "C:\\Users\\madar\\Downloads\\UND3\\MATERIAL\\YOLOimages_eye_mouth.zip",
+  "images_dir": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\raw\\images",
+  "anotaciones_csv": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\anotaciones_mascarilla.csv",
+  "yaml": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\data\\data.yaml",
+  "caja_mascarilla": {
+    "x1": 50,
+    "x2": 206,
+    "y1": 110,
+    "y2": 226
+  },
+  "splits": {
+    "total_imagenes": 198,
+    "train": {
+      "imagenes": 125,
+      "positivas": 62,
+      "negativas": 63,
+      "primera": "FM000008_01.jpg",
+      "ultima": "FM000132_05.jpg"
+    },
+    "val": {
+      "imagenes": 14,
+      "positivas": 7,
+      "negativas": 7,
+      "primera": "FM000132_06.jpg",
+      "ultima": "FM000145_01.jpg"
+    },
+    "test": {
+      "imagenes": 59,
+      "positivas": 30,
+      "negativas": 29,
+      "primera": "FM000145_02.jpg",
+      "ultima": "FM000164_06.jpg",
+      "contiene_FM000155_04": true
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "video": "traffic_test.mp4",
+  "frames": 647,
+  "fps": 12.0,
+  "resolucion": "768x432",
+  "detecciones_totales": 490,
+  "clases": {
+    "persona": 235,
+    "auto": 85,
+    "bicicleta": 80,
+    "tennis racket": 45,
+    "celular": 15,
+    "patineta": 10,
+    "bote": 9,
+    "suitcase": 6,
+    "avión": 5
+  },
+  "max_objetos_frame": 5,
+  "confianza_media": 0.6615,
+  "video_anotado": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_01\\video\\traffic_test_pred.mp4"
+}

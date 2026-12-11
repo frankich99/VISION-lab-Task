@@ -1,0 +1,21 @@
+# Prácticas 09.01 y 09.02 — detección de objetos con YOLOv8
+# Instalación:  pip install -r PYTHON/requirements.txt
+#
+# Nota: para GPU instala la versión de torch compatible con tu CUDA.
+# En Google Colab, torch ya viene preinstalado.
+
+ultralytics>=8.4.0
+torch>=2.0
+torchvision>=0.15
+opencv-python>=4.9
+numpy>=1.26
+pandas>=2.0
+matplotlib>=3.8
+pillow>=10.0
+pyyaml>=6.0
+tqdm>=4.66
+
+# Para ejecutar/regenerar los cuadernos localmente
+nbformat>=5.10
+nbclient>=0.10
+ipykernel>=6.29

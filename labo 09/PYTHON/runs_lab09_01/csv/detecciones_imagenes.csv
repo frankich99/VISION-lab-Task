@@ -1,0 +1,19 @@
+imagen,clase_id,clase,clase_es,confianza,x1,y1,x2,y2,ancho_px,alto_px
+urbanview.jpg,0,person,persona,0.9196,360.32,76.28,533.21,452.24,172.89,375.96
+urbanview.jpg,16,dog,perro,0.9075,313.29,283.77,417.02,402.99,103.73,119.22
+urbanview.jpg,2,car,auto,0.8967,0.3,174.72,141.55,271.07,141.24,96.35
+urbanview.jpg,2,car,auto,0.8428,523.83,158.74,690.14,268.7,166.31,109.96
+urbanview.jpg,2,car,auto,0.7861,638.49,161.32,730.63,236.94,92.14,75.62
+urbanview.jpg,2,car,auto,0.5646,784.66,167.8,821.13,198.41,36.47,30.61
+urbanview.jpg,2,car,auto,0.487,704.47,153.04,781.22,218.53,76.75,65.49
+urbanview.jpg,2,car,auto,0.4278,240.52,157.3,407.86,303.78,167.35,146.48
+urbanview.jpg,2,car,auto,0.3825,808.38,165.4,852.83,198.53,44.45,33.13
+urbanview.jpg,7,truck,camión,0.3729,705.04,152.94,781.21,218.25,76.17,65.31
+urbanview.jpg,58,potted plant,potted plant,0.2977,95.66,157.85,143.65,203.62,47.99,45.77
+urbanview.jpg,2,car,auto,0.2884,479.01,218.42,540.62,301.42,61.61,83.0
+urbanview.jpg,2,car,auto,0.2734,783.12,170.4,808.75,212.32,25.63,41.93
+street_test.jpg,5,bus,bus,0.9213,15.0,228.49,808.18,748.12,793.18,519.63
+street_test.jpg,0,person,persona,0.8929,667.3,389.65,809.67,878.52,142.36,488.87
+street_test.jpg,0,person,persona,0.8865,49.88,401.85,244.54,901.79,194.65,499.95
+street_test.jpg,0,person,persona,0.8778,222.12,408.19,345.48,860.69,123.36,452.5
+street_test.jpg,0,person,persona,0.6114,0.16,550.82,65.18,869.0,65.01,318.18

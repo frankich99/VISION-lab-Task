@@ -1,0 +1,16 @@
+{
+  "precision": 0.9645,
+  "recall": 1.0,
+  "mAP50": 0.994,
+  "mAP50_95": 0.7335,
+  "clases": {
+    "mascarilla": {
+      "precision": 0.9645,
+      "recall": 1.0,
+      "mAP50": 0.994,
+      "mAP50-95": 0.7335
+    }
+  },
+  "split": "test",
+  "pesos": "C:\\Users\\madar\\Downloads\\UND3\\PYTHON\\runs_lab09_02\\runs\\mask_yolov8s\\weights\\best.pt"
+}
